@@ -1,4 +1,4 @@
-package com.changaya.changaya_backend.controllers;
+package com.changaya.changaya_backend.controladores;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.changaya.changaya_backend.DTOs.UsuarioRegistroDTO;
-import com.changaya.changaya_backend.services.UsuarioServicio;
+import com.changaya.changaya_backend.servicios.UsuarioServicio;
 
 @RestController
 @RequestMapping("/api/usuarios")

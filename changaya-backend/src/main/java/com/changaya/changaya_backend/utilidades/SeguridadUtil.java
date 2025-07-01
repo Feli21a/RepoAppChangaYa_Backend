@@ -1,4 +1,4 @@
-package com.changaya.changaya_backend.utils;
+package com.changaya.changaya_backend.utilidades;
 
 import org.springframework.security.crypto.bcrypt.BCrypt;
 

@@ -1,4 +1,4 @@
-package com.changaya.changaya_backend.models;
+package com.changaya.changaya_backend.modelos;
 
 import java.time.LocalDateTime;
 

@@ -1,4 +1,4 @@
-package com.changaya.changaya_backend.services;
+package com.changaya.changaya_backend.servicios;
 
 import java.time.LocalDateTime;
 
@@ -6,9 +6,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.changaya.changaya_backend.DTOs.UsuarioRegistroDTO;
-import com.changaya.changaya_backend.models.Usuario;
-import com.changaya.changaya_backend.repositories.UsuarioRepositorio;
-import com.changaya.changaya_backend.utils.SeguridadUtil;
+import com.changaya.changaya_backend.modelos.Usuario;
+import com.changaya.changaya_backend.repositorios.UsuarioRepositorio;
+import com.changaya.changaya_backend.utilidades.SeguridadUtil;
 
 @Service
 public class UsuarioServicio {
