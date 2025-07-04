@@ -55,7 +55,7 @@ public class Usuario {
     private LocalDateTime fechaRegistro;
 
     @ManyToOne
-    @JoinColumn(name = "suscripcion_id")
+    @JoinColumn(name = "id_suscripcion")
     private Suscripcion suscripcion;
 
     // === Constructor vacío ===

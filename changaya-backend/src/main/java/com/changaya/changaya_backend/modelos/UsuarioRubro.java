@@ -15,36 +15,36 @@ public class UsuarioRubro {
     @Id
     @ManyToOne
     @JoinColumn(name = "id_usuario", nullable = false)
-    private Usuario usuario;
+    private Usuario idUsuario;
 
     @Id
     @ManyToOne
     @JoinColumn(name = "id_rubro", nullable = false)
-    private Rubro rubro;
+    private Rubro idRubro;
 
     // === Constructor vacío ===
     public UsuarioRubro() {}
 
     // === Constructor completo ===
     public UsuarioRubro(Usuario usuario, Rubro rubro) {
-        this.usuario = usuario;
-        this.rubro = rubro;
+        this.idUsuario = usuario;
+        this.idRubro = rubro;
     }
 
     // === Getters y Setters ===
     public Usuario getUsuario() {
-        return usuario;
+        return idUsuario;
     }
 
     public void setUsuario(Usuario usuario) {
-        this.usuario = usuario;
+        this.idUsuario = usuario;
     }
 
     public Rubro getRubro() {
-        return rubro;
+        return idRubro;
     }
 
     public void setRubro(Rubro rubro) {
-        this.rubro = rubro;
+        this.idRubro = rubro;
     }
 }

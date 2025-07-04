@@ -4,14 +4,14 @@ import java.util.Objects;
 
 public class SuscripcionVentajaId implements Serializable {
 
-    private Long suscripcion;
-    private Long ventaja;
+    private Long idSuscripcion;
+    private Long idVentaja; // <-- minúscula la "i"
 
     public SuscripcionVentajaId() {}
 
-    public SuscripcionVentajaId(Long suscripcion, Long ventaja) {
-        this.suscripcion = suscripcion;
-        this.ventaja = ventaja;
+    public SuscripcionVentajaId(Long idSuscripcion, Long idVentaja) {
+        this.idSuscripcion = idSuscripcion;
+        this.idVentaja = idVentaja;
     }
 
     @Override
@@ -19,12 +19,12 @@ public class SuscripcionVentajaId implements Serializable {
         if (this == o) return true;
         if (!(o instanceof SuscripcionVentajaId)) return false;
         SuscripcionVentajaId that = (SuscripcionVentajaId) o;
-        return Objects.equals(suscripcion, that.suscripcion) &&
-               Objects.equals(ventaja, that.ventaja);
+        return Objects.equals(idSuscripcion, that.idSuscripcion) &&
+               Objects.equals(idVentaja, that.idVentaja);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(suscripcion, ventaja);
+        return Objects.hash(idSuscripcion, idVentaja);
     }
 }
