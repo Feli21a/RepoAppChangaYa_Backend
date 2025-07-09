@@ -1,9 +1,17 @@
 package com.changaya.changaya_backend.servicios;
 
+import java.time.LocalDateTime;
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.stereotype.Service;
+
 import com.changaya.changaya_backend.DTOs.RegistroChangueroDTO;
 import com.changaya.changaya_backend.DTOs.RegistroClienteDTO;
 import com.changaya.changaya_backend.modelos.PerfilPublico;
 import com.changaya.changaya_backend.modelos.Rubro;
+import com.changaya.changaya_backend.modelos.TokenVerificacion;
 import com.changaya.changaya_backend.modelos.Usuario;
 import com.changaya.changaya_backend.modelos.UsuarioChanguero;
 import com.changaya.changaya_backend.modelos.UsuarioRubro;
@@ -11,13 +19,6 @@ import com.changaya.changaya_backend.repositorios.RubroRepositorio;
 import com.changaya.changaya_backend.repositorios.UsuarioChangueroRepositorio;
 import com.changaya.changaya_backend.repositorios.UsuarioRepositorio;
 import com.changaya.changaya_backend.repositorios.UsuarioRubroRepositorio;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.stereotype.Service;
-
-import java.time.LocalDateTime;
-import java.util.List;
 
 @Service
 public class RegistroServicio {
@@ -34,17 +35,23 @@ public class RegistroServicio {
     @Autowired
     private UsuarioRubroRepositorio usuarioRubroRepositorio;
 
+    @Autowired
+    private TokenVerificacionServicio tokenVerificacionService;
+
+    @Autowired
+    private CorreoServicio correoService;
+
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+
+    private final String URL_VERIFICACION = "http://localhost:8080/api/verificar?token=";
 
     public String registrarUsuario(RegistroClienteDTO dto) {
         if (usuarioRepositorio.existsByEmail(dto.getEmail())) {
             return "Ya existe un usuario con este email.";
         }
-
         if (usuarioRepositorio.existsByNombreUsuario(dto.getNombreUsuario())) {
             return "El nombre de usuario ya está en uso.";
         }
-
         if (usuarioRepositorio.existsByCedula(dto.getCedula())) {
             return "Ya existe un usuario con esta cédula.";
         }
@@ -57,11 +64,9 @@ public class RegistroServicio {
         nuevo.setFechaNacimiento(dto.getFechaNacimiento());
         nuevo.setPais(dto.getPais());
         nuevo.setTelefono(dto.getTelefono());
-
         nuevo.setNombreUsuario(dto.getNombreUsuario());
         nuevo.setEmail(dto.getEmail());
         nuevo.setContrasena(passwordEncoder.encode(dto.getContrasena()));
-
         nuevo.setEstadoConexion(false);
         nuevo.setEstadoDisponibilidad("No Disponible");
         nuevo.setVerificado(false);
@@ -69,19 +74,29 @@ public class RegistroServicio {
         nuevo.setFechaRegistro(LocalDateTime.now());
 
         usuarioRepositorio.save(nuevo);
-        return "Registro exitoso";
+
+        // Crear token y enviar correo
+        TokenVerificacion token = tokenVerificacionService.generarToken(nuevo);
+        String enlace = URL_VERIFICACION + token.getToken();
+
+        correoService.enviarCorreo(
+            nuevo.getEmail(),
+            "Verificación de cuenta",
+            "Hola " + nuevo.getNombreUsuario() + ",\n\n" +
+            "Gracias por registrarte en ChangaYa. Por favor verificá tu cuenta haciendo clic en el siguiente enlace:\n\n" +
+            enlace + "\n\nEste enlace es válido por 24 horas."
+        );
+
+        return "Registro exitoso. Por favor verificá tu correo.";
     }
 
     public String registrarChanguero(RegistroChangueroDTO dto) {
-
-        // Validaciones previas
         if (usuarioRepositorio.existsByEmail(dto.getEmail()) ||
                 usuarioRepositorio.existsByNombreUsuario(dto.getNombreUsuario()) ||
                 usuarioRepositorio.existsByCedula(dto.getCedula())) {
             return "Ya existe un usuario con estos datos.";
         }
 
-        // Crear y guardar el usuario base
         Usuario usuario = new Usuario();
         usuario.setCedula(dto.getCedula());
         usuario.setNombre(dto.getNombre());
@@ -101,24 +116,32 @@ public class RegistroServicio {
 
         usuarioRepositorio.save(usuario);
 
-        // Crear UsuarioChanguero
         PerfilPublico perfil = new PerfilPublico();
         perfil.setUsuario(usuario);
         perfil.setDescripcion(dto.getDescripcion());
         perfil.setPromedioValoracion(null);
-        // Guardar perfil (si usás repositorio de PerfilPublico)
-        // perfilPublicoRepositorio.save(perfil);
 
         UsuarioChanguero changuero = new UsuarioChanguero(perfil);
         usuarioChangueroRepositorio.save(changuero);
 
-        // Asociar rubros seleccionados
         List<Rubro> rubros = rubroRepositorio.findAllById(dto.getRubrosSeleccionados());
         for (Rubro rubro : rubros) {
             UsuarioRubro usuarioRubro = new UsuarioRubro(usuario, rubro);
             usuarioRubroRepositorio.save(usuarioRubro);
         }
 
-        return "Registro de changuero exitoso.";
+        // Crear token y enviar correo
+        TokenVerificacion token = tokenVerificacionService.generarToken(usuario);
+        String enlace = URL_VERIFICACION + token.getToken();
+
+        correoService.enviarCorreo(
+            usuario.getEmail(),
+            "Verificación de cuenta",
+            "Hola " + usuario.getNombreUsuario() + ",\n\n" +
+            "Gracias por registrarte en ChangaYa. Por favor verificá tu cuenta haciendo clic en el siguiente enlace:\n\n" +
+            enlace + "\n\nEste enlace es válido por 24 horas."
+        );
+
+        return "Registro de changuero exitoso. Por favor verificá tu correo.";
     }
 }
