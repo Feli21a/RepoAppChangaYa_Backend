@@ -1,4 +1,5 @@
 package com.changaya.changaya_backend.modelos;
+
 import java.math.BigDecimal;
 
 import jakarta.persistence.Column;
@@ -29,7 +30,8 @@ public class PerfilPublico {
     private BigDecimal promedioValoracion;
 
     // === Constructor vacío ===
-    public PerfilPublico() {}
+    public PerfilPublico() {
+    }
 
     // === Constructor completo ===
     public PerfilPublico(Usuario usuario, String descripcion, BigDecimal promedioValoracion) {
