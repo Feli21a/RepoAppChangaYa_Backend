@@ -1,11 +1,11 @@
-package com.changaya.changaya_backend.validation;
+package com.changaya.changaya_backend.validadores;
 
 import jakarta.validation.Constraint;
 import jakarta.validation.Payload;
 import java.lang.annotation.*;
 
 @Documented
-@Constraint(validatedBy = CedulaValidator.class)
+@Constraint(validatedBy = CedulaValidador.class)
 @Target({ ElementType.FIELD })
 @Retention(RetentionPolicy.RUNTIME)
 public @interface CedulaValida {

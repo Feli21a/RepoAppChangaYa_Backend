@@ -1,17 +1,18 @@
-package com.changaya.changaya_backend.controller;
+package com.changaya.changaya_backend.controladores;
 
-import com.changaya.changaya_backend.validation.CedulaValidator;
-import com.changaya.changaya_backend.dto.CedulaRequest;
+import com.changaya.changaya_backend.DTOs.CedulaRequest;
+import com.changaya.changaya_backend.validadores.CedulaValidador;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api")
-public class ValidacionController {
+public class ValidacionControlador {
 
     @PostMapping("/validar-cedula")
     public ResponseEntity<?> validarCedula(@RequestBody CedulaRequest request) {
-        boolean esValida = CedulaValidator.validarCedulaUruguaya(request.getCedula());
+        boolean esValida = CedulaValidador.validarCedulaUruguaya(request.getCedula());
         return ResponseEntity.ok().body("{\"valida\": " + esValida + "}");
     }
 }

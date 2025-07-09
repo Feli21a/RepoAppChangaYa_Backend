@@ -1,4 +1,4 @@
-package com.changaya.changaya_backend.dto;
+package com.changaya.changaya_backend.DTOs;
 
 public class CedulaRequest {
     private String cedula;

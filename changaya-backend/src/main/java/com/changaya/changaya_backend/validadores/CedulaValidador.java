@@ -1,9 +1,9 @@
-package com.changaya.changaya_backend.validation;
+package com.changaya.changaya_backend.validadores;
 
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 
-public class CedulaValidator implements ConstraintValidator<CedulaValida, String> {
+public class CedulaValidador implements ConstraintValidator<CedulaValida, String> {
 
     @Override
     public boolean isValid(String cedula, ConstraintValidatorContext context) {
