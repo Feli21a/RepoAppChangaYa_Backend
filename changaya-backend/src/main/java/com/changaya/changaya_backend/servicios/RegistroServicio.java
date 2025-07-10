@@ -80,12 +80,12 @@ public class RegistroServicio {
         String enlace = URL_VERIFICACION + token.getToken();
 
         correoService.enviarCorreo(
-            nuevo.getEmail(),
-            "Verificación de cuenta",
-            "Hola " + nuevo.getNombreUsuario() + ",\n\n" +
-            "Gracias por registrarte en ChangaYa. Por favor verificá tu cuenta haciendo clic en el siguiente enlace:\n\n" +
-            enlace + "\n\nEste enlace es válido por 24 horas."
-        );
+                nuevo.getEmail(),
+                "Verificación de cuenta",
+                "Hola " + nuevo.getNombreUsuario() + ",\n\n" +
+                        "Gracias por registrarte en ChangaYa. Por favor verificá tu cuenta haciendo clic en el siguiente enlace:\n\n"
+                        +
+                        enlace + "\n\nEste enlace es válido por 24 horas.");
 
         return "Registro exitoso. Por favor verificá tu correo.";
     }
@@ -135,13 +135,14 @@ public class RegistroServicio {
         String enlace = URL_VERIFICACION + token.getToken();
 
         correoService.enviarCorreo(
-            usuario.getEmail(),
-            "Verificación de cuenta",
-            "Hola " + usuario.getNombreUsuario() + ",\n\n" +
-            "Gracias por registrarte en ChangaYa. Por favor verificá tu cuenta haciendo clic en el siguiente enlace:\n\n" +
-            enlace + "\n\nEste enlace es válido por 24 horas."
-        );
+                usuario.getEmail(),
+                "Verificación de cuenta",
+                "Hola " + usuario.getNombreUsuario() + ",\n\n" +
+                        "Gracias por registrarte en ChangaYa. Por favor verificá tu cuenta haciendo clic en el siguiente enlace:\n\n"
+                        +
+                        enlace + "\n\nEste enlace es válido por 24 horas.");
 
         return "Registro de changuero exitoso. Por favor verificá tu correo.";
     }
+
 }
