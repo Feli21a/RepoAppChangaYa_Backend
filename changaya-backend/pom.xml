@@ -30,38 +30,52 @@
 		<java.version>21</java.version>
 	</properties>
 	<dependencies>
+
+	<!-- Para consistencia -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-data-jpa</artifactId>
 		</dependency>
+
+		<!-- Seguridad -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-security</artifactId>
 		</dependency>
+
+		<!-- Para web -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-web</artifactId>
 		</dependency>
+
+		<!-- Para email -->
 		<dependency>
     		<groupId>org.springframework.boot</groupId>
     		<artifactId>spring-boot-starter-mail</artifactId>
 		</dependency>
+		<!-- Herramientas de springboot -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-devtools</artifactId>
 			<scope>runtime</scope>
 			<optional>true</optional>
 		</dependency>
+
+		<!-- Postgre -->
 		<dependency>
 			<groupId>org.postgresql</groupId>
 			<artifactId>postgresql</artifactId>
 			<scope>runtime</scope>
 		</dependency>
+
+		<!-- Testing -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-test</artifactId>
 			<scope>test</scope>
 		</dependency>
+
 		<dependency>
 			<groupId>org.springframework.security</groupId>
 			<artifactId>spring-security-test</artifactId>
@@ -80,6 +94,25 @@
     		<artifactId>hibernate-validator</artifactId>
     		<version>7.0.5.Final</version>
 		</dependency>
+
+		    <!-- JWT Dependencies -->
+    	<dependency>
+    	    <groupId>io.jsonwebtoken</groupId>
+    	    <artifactId>jjwt-api</artifactId>
+    	    <version>0.11.5</version>
+    	</dependency>
+    	<dependency>
+    	    <groupId>io.jsonwebtoken</groupId>
+    	    <artifactId>jjwt-impl</artifactId>
+    	    <version>0.11.5</version>
+    	    <scope>runtime</scope>
+    	</dependency>
+    	<dependency>
+    	    <groupId>io.jsonwebtoken</groupId>
+    	    <artifactId>jjwt-jackson</artifactId> <!-- or jjwt-gson, jjwt-orgjson -->
+    	    <version>0.11.5</version>
+    	    <scope>runtime</scope>
+    	</dependency>
 
 	</dependencies>
 

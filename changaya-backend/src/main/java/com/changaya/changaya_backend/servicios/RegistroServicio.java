@@ -36,10 +36,10 @@ public class RegistroServicio {
     private UsuarioRubroRepositorio usuarioRubroRepositorio;
 
     @Autowired
-    private TokenVerificacionServicio tokenVerificacionService;
+    private TokenVerificacionServicio tokenVerificacionServicio;
 
     @Autowired
-    private CorreoServicio correoService;
+    private CorreoServicio correoServicio;
 
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
@@ -76,10 +76,10 @@ public class RegistroServicio {
         usuarioRepositorio.save(nuevo);
 
         // Crear token y enviar correo
-        TokenVerificacion token = tokenVerificacionService.generarToken(nuevo);
+        TokenVerificacion token = tokenVerificacionServicio.generarToken(nuevo);
         String enlace = URL_VERIFICACION + token.getToken();
 
-        correoService.enviarCorreo(
+        correoServicio.enviarCorreo(
                 nuevo.getEmail(),
                 "Verificación de cuenta",
                 "Hola " + nuevo.getNombreUsuario() + ",\n\n" +
@@ -131,10 +131,10 @@ public class RegistroServicio {
         }
 
         // Crear token y enviar correo
-        TokenVerificacion token = tokenVerificacionService.generarToken(usuario);
+        TokenVerificacion token = tokenVerificacionServicio.generarToken(usuario);
         String enlace = URL_VERIFICACION + token.getToken();
 
-        correoService.enviarCorreo(
+        correoServicio.enviarCorreo(
                 usuario.getEmail(),
                 "Verificación de cuenta",
                 "Hola " + usuario.getNombreUsuario() + ",\n\n" +

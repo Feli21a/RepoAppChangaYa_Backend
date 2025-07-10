@@ -18,4 +18,5 @@ public class CorreoServicio{
         mensaje.setText(cuerpo);
         mailSender.send(mensaje);
     }
+    
 }

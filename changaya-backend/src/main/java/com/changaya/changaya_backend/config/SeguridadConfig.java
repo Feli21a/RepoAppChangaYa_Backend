@@ -15,7 +15,8 @@ public class SeguridadConfig {
                 http
                                 .csrf(csrf -> csrf.disable())
                                 .authorizeHttpRequests(auth -> auth
-                                                .requestMatchers("/api/auth/registro", "/api/auth/registro/changuero")
+                                                .requestMatchers("/api/auth/registro", "/api/auth/registro/changuero",
+                                                                "/api/auth/login")
                                                 .permitAll()
                                                 .anyRequest().permitAll() // <-- Cambia esto para pruebas, luego vuelve
                                                                           // a authenticated()
