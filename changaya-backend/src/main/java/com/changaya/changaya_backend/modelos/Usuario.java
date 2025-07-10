@@ -71,6 +71,10 @@ public class Usuario {
     @JoinColumn(name = "id_suscripcion")
     private Suscripcion suscripcion;
 
+    @ManyToOne
+    @JoinColumn(name = "id_rol", nullable = false)
+    private Rol rol;
+
     // === Constructor vacío ===
     public Usuario() {
     }
@@ -245,4 +249,13 @@ public class Usuario {
     public void setSuscripcion(Suscripcion suscripcion) {
         this.suscripcion = suscripcion;
     }
+
+    public Rol getRol() {
+        return rol;
+    }
+
+    public void setRol(Rol rol) {
+        this.rol = rol;
+    }
+
 }

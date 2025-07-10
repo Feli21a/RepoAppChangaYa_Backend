@@ -45,6 +45,7 @@ public class AutenticacionServicio {
         claims.put("id", usuario.getIdUsuario());
         claims.put("nombreUsuario", usuario.getNombreUsuario());
         claims.put("email", usuario.getEmail());
+        claims.put("rol", usuario.getRol().getNombre());
 
         return jwtServicio.generarToken(usuario.getNombreUsuario(), claims);
     }

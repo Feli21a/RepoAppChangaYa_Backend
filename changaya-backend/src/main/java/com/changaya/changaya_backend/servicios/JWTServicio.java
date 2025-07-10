@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
+import io.jsonwebtoken.Claims;
 
 import javax.crypto.SecretKey;
 
@@ -29,4 +30,13 @@ public class JWTServicio {
                 .signWith(SECRET_KEY)
                 .compact();
     }
+
+    public Claims validarTokenYObtenerClaims(String token) {
+        return Jwts.parserBuilder()
+                .setSigningKey(SECRET_KEY)
+                .build()
+                .parseClaimsJws(token)
+                .getBody();
+    }
+
 }
