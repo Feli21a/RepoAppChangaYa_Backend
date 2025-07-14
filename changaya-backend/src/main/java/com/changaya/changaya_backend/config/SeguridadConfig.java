@@ -5,6 +5,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
@@ -14,26 +16,30 @@ import com.changaya.changaya_backend.servicios.JWTServicio;
 @EnableWebSecurity
 public class SeguridadConfig {
 
-        @Autowired
-        private JWTServicio jwtServicio;
+    @Autowired
+    private JWTServicio jwtServicio;
 
-        @Bean
-        public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-                http
-                                .csrf(csrf -> csrf.disable())
-                                .authorizeHttpRequests(auth -> auth
-                                                .requestMatchers(
-                                                                "/api/auth/registro",
-                                                                "/api/auth/registro/changuero",
-                                                                "/api/auth/login")
-                                                .permitAll()
-                                                .anyRequest().authenticated())
-                                .addFilterBefore(new JWTAutenticacionFiltro(jwtServicio),
-                                                UsernamePasswordAuthenticationFilter.class)
-                                .formLogin(form -> form.disable())
-                                .httpBasic(httpBasic -> httpBasic.disable());
+    @Bean
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+        http
+                .csrf(csrf -> csrf.disable())
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/api/auth/registro", "/api/auth/registro/changuero", "/api/auth/recuperar",
+                                "/api/auth/recuperar/actualizar")
+                        .permitAll()
+                        .anyRequest().permitAll()
+                        .anyRequest().authenticated())
+                .addFilterBefore(new JWTAutenticacionFiltro(jwtServicio),
+                        UsernamePasswordAuthenticationFilter.class)
+                .formLogin(form -> form.disable())
+                .httpBasic(httpBasic -> httpBasic.disable());
 
-                return http.build();
-        }
+        return http.build();
+    }
 
+    // 🔒 Bean requerido para encriptar/validar contraseñas
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
 }
