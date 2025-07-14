@@ -74,7 +74,7 @@ public class RecuperacionServicioContrasenia {
         return "Se ha enviado un correo con instrucciones para restablecer la contraseña.";
     }
 
-    // Paso 2: Usar el token para cambiar la contraseña
+    //  Usar el token para cambiar la contraseña
     public String actualizarContrasenia(String token, NuevaContrasenia nuevaContrasenia) {
         Optional<TokenRecuperacion> tokenOpt = tokenRepo.findByToken(token);
 

@@ -17,7 +17,7 @@ public class RegistroClienteDTO {
     private String email;
     private String contrasena;
 
-    // Getters y Setters
+   
 
     public String getCedula() {
         return cedula;

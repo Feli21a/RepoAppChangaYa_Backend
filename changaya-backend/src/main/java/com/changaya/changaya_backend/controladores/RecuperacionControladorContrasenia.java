@@ -20,13 +20,13 @@ public class RecuperacionControladorContrasenia {
     @Autowired
     private RecuperacionServicioContrasenia recuperacionServicio;
 
-    // Paso 1: Iniciar recuperación (envía el correo con el token)
+    
     @PostMapping("/recuperar")
     public String iniciarRecuperacion(@RequestParam String email) {
         return recuperacionServicio.iniciarRecuperacion(email);
     }
 
-    // Paso 2: Actualizar la contraseña usando el token y la nueva contraseña
+    
     @PostMapping("/restablecer/{token}")
 public String actualizarContrasenia(@PathVariable String token, @RequestBody NuevaContrasenia nuevaContrasenia) {
     return recuperacionServicio.actualizarContrasenia(token, nuevaContrasenia);
