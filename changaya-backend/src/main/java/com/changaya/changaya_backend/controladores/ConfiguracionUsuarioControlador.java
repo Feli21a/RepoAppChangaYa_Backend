@@ -1,0 +1,29 @@
+package com.changaya.changaya_backend.controladores;
+
+import com.changaya.changaya_backend.DTO.ConfiguracionUsuarioDTO;
+import com.changaya.changaya_backend.service.ConfiguracionUsuarioService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/configuracion")
+public class ConfiguracionUsuarioControlador {
+
+    @Autowired
+    private ConfiguracionUsuarioService configuracionUsuarioService;
+
+    // Obtener configuración de notificaciones de un usuario por su ID
+    @GetMapping("/{idUsuario}")
+    public ResponseEntity<ConfiguracionUsuarioDTO> obtenerConfiguracion(@PathVariable Long idUsuario) {
+        ConfiguracionUsuarioDTO dto = configuracionUsuarioService.obtenerConfiguracionPorUsuario(idUsuario);
+        return ResponseEntity.ok(dto);
+    }
+
+    // Actualizar configuración de notificaciones
+    @PutMapping("/actualizar")
+    public ResponseEntity<ConfiguracionUsuarioDTO> actualizarConfiguracion(@RequestBody ConfiguracionUsuarioDTO dto) {
+        ConfiguracionUsuarioDTO actualizado = configuracionUsuarioService.actualizarConfiguracion(dto);
+        return ResponseEntity.ok(actualizado);
+    }
+}
