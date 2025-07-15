@@ -1,4 +1,4 @@
-package com.changaya.changaya_backend.controlador;
+package com.changaya.changaya_backend.controladores;
 
 import com.changaya.changaya_backend.DTO.ConfiguracionUsuarioDTO;
 import com.changaya.changaya_backend.service.ConfiguracionUsuarioService;
