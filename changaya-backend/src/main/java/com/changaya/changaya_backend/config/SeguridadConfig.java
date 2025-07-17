@@ -24,13 +24,15 @@ public class SeguridadConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/registro", "/api/auth/registro/changuero", "/api/auth/recuperar",
-                                "/api/auth/recuperar/actualizar")
-                        .permitAll()
-                        .anyRequest().permitAll()
-                        .anyRequest().authenticated())
-                .addFilterBefore(new JWTAutenticacionFiltro(jwtServicio),
-                        UsernamePasswordAuthenticationFilter.class)
+                .requestMatchers(
+                        "/api/auth/registro",
+                        "/api/auth/registro/changuero",
+                        "/api/auth/recuperar",
+                        "/api/auth/recuperar/actualizar"
+                ).permitAll()
+                .anyRequest().authenticated() // ⬅️ solo esta
+                )
+                .addFilterBefore(new JWTAutenticacionFiltro(jwtServicio), UsernamePasswordAuthenticationFilter.class)
                 .formLogin(form -> form.disable())
                 .httpBasic(httpBasic -> httpBasic.disable());
 

@@ -1,4 +1,4 @@
-package com.changaya.changaya_backend.service;
+package com.changaya.changaya_backend.servicios;
 
 import com.changaya.changaya_backend.DTO.ConfiguracionUsuarioDTO;
 import com.changaya.changaya_backend.modelos.ConfiguracionUsuario;
@@ -11,7 +11,7 @@ import org.springframework.stereotype.Service;
 import java.util.Optional;
 
 @Service
-public class ConfiguracionUsuarioService {
+public class ConfiguracionUsuarioServicio {
 
     @Autowired
     private ConfiguracionUsuarioRepositorio configuracionUsuarioRepositorio;
