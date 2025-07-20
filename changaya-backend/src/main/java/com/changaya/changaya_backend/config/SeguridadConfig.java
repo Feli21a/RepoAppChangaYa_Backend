@@ -28,7 +28,10 @@ public class SeguridadConfig {
                         "/api/auth/registro",
                         "/api/auth/registro/changuero",
                         "/api/auth/recuperar",
-                        "/api/auth/recuperar/actualizar"
+                        "/api/auth/recuperar/actualizar",
+                        "/api/validar-cedula",
+                        "/api/configuracion/**",
+                        "/api/distintivo/verificado/**"
                 ).permitAll()
                 .anyRequest().authenticated() // ⬅️ solo esta
                 )

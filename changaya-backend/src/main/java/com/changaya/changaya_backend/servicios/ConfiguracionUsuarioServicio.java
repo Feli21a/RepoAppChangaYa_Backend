@@ -19,26 +19,28 @@ public class ConfiguracionUsuarioServicio {
     @Autowired
     private UsuarioRepositorio usuarioRepositorio;
 
-    // Obtener la configuración actual por idUsuario
     public ConfiguracionUsuarioDTO obtenerConfiguracionPorUsuario(Long idUsuario) {
+        Optional<Usuario> usuarioOpt = usuarioRepositorio.findById(idUsuario);
+        if (usuarioOpt.isEmpty()) {
+            throw new RuntimeException("No existe el usuario con id: " + idUsuario);
+        }
+
         Optional<ConfiguracionUsuario> configOpt = configuracionUsuarioRepositorio.findByUsuarioIdUsuario(idUsuario);
         if (configOpt.isPresent()) {
             ConfiguracionUsuario config = configOpt.get();
             return new ConfiguracionUsuarioDTO(
-                config.getUsuario().getIdUsuario(),
-                config.getNotificacionesEmail(),
-                config.getNotificacionesPush(),
-                config.getRadioGeolocalizacion()
+                    config.getUsuario().getIdUsuario(),
+                    config.getNotificacionesEmail(),
+                    config.getNotificacionesPush(),
+                    config.getRadioGeolocalizacion(),
+                    config.getRecibirNotificacionesChangueando(),
+                    config.getRecibirNotificacionesOffline()
             );
         } else {
-            // Si no existe, devolver DTO con valores por defecto
-            return new ConfiguracionUsuarioDTO(
-                idUsuario, true, true, 0
-            );
+            throw new RuntimeException("No existe configuración para el usuario con id: " + idUsuario);
         }
     }
 
-    // Actualizar o crear la configuración del usuario
     public ConfiguracionUsuarioDTO actualizarConfiguracion(ConfiguracionUsuarioDTO dto) {
         Optional<Usuario> usuarioOpt = usuarioRepositorio.findById(dto.getIdUsuario());
         if (usuarioOpt.isEmpty()) {
@@ -54,10 +56,15 @@ public class ConfiguracionUsuarioServicio {
         config.setNotificacionesEmail(dto.getNotificacionesEmail());
         config.setNotificacionesPush(dto.getNotificacionesPush());
         config.setRadioGeolocalizacion(dto.getRadioGeolocalizacion());
+        config.setRecibirNotificacionesChangueando(dto.getRecibirNotificacionesChangueando());
+        config.setRecibirNotificacionesOffline(dto.getRecibirNotificacionesOffline());
 
         configuracionUsuarioRepositorio.save(config);
 
         return dto;
     }
 }
+
+
+
 
