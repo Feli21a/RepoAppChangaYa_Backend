@@ -24,10 +24,10 @@ public class AutenticacionServicio {
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
     public String autenticar(LoginDTO dto) {
-        Optional<Usuario> usuarioOpt = usuarioRepositorio.findByEmail(dto.getContrasena());
+        Optional<Usuario> usuarioOpt = usuarioRepositorio.findByEmail(dto.getEmail());
 
         if (usuarioOpt.isEmpty()) {
-            usuarioOpt = usuarioRepositorio.findByEmail(dto.getContrasena());
+            usuarioOpt = usuarioRepositorio.findByEmail(dto.getEmail());
         }
 
         if (usuarioOpt.isEmpty()) {

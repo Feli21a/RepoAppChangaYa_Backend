@@ -1,14 +1,15 @@
 package com.changaya.changaya_backend.servicios;
 
-import com.changaya.changaya_backend.DTO.ConfiguracionUsuarioDTO;
+import java.util.Optional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.changaya.changaya_backend.DTOs.ConfiguracionUsuarioDTO;
 import com.changaya.changaya_backend.modelos.ConfiguracionUsuario;
 import com.changaya.changaya_backend.modelos.Usuario;
 import com.changaya.changaya_backend.repositorios.ConfiguracionUsuarioRepositorio;
 import com.changaya.changaya_backend.repositorios.UsuarioRepositorio;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
-import java.util.Optional;
 
 @Service
 public class ConfiguracionUsuarioServicio {

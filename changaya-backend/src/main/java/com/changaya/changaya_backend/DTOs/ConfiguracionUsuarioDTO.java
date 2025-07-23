@@ -1,4 +1,4 @@
-package com.changaya.changaya_backend.DTO;
+package com.changaya.changaya_backend.DTOs;
 
 public class ConfiguracionUsuarioDTO {
     private Long idUsuario;
