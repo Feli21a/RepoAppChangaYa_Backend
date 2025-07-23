@@ -2,22 +2,22 @@ package com.changaya.changaya_backend.DTOs;
 
 public class LoginDTO {
 
-    private String identificador; // puede ser email o nombre de usuario
+    private String email; // puede ser email o nombre de usuario
     private String contrasena;
 
     public LoginDTO() {}
 
-    public LoginDTO(String identificador, String contrasena) {
-        this.identificador = identificador;
+    public LoginDTO(String email, String contrasena) {
+        this.email = email;
         this.contrasena = contrasena;
     }
 
-    public String getIdentificador() {
-        return identificador;
+    public String getEmail() {
+        return email;
     }
 
-    public void setIdentificador(String identificador) {
-        this.identificador = identificador;
+    public void setEmail(String email) {
+        this.email = email;
     }
 
     public String getContrasena() {
