@@ -20,15 +20,13 @@ public class RecuperacionControladorContrasenia {
     @Autowired
     private RecuperacionServicioContrasenia recuperacionServicio;
 
-    
     @PostMapping("/recuperar")
     public String iniciarRecuperacion(@RequestParam String email) {
         return recuperacionServicio.iniciarRecuperacion(email);
     }
 
-    
     @PostMapping("/restablecer/{token}")
-public String actualizarContrasenia(@PathVariable String token, @RequestBody NuevaContrasenia nuevaContrasenia) {
-    return recuperacionServicio.actualizarContrasenia(token, nuevaContrasenia);
-}
+    public String actualizarContrasenia(@PathVariable String token, @RequestBody NuevaContrasenia nuevaContrasenia) {
+        return recuperacionServicio.actualizarContrasenia(token, nuevaContrasenia);
+    }
 }
