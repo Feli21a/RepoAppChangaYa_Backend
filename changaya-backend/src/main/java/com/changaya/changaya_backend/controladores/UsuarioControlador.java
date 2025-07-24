@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -11,6 +12,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.changaya.changaya_backend.DTOs.LoginDTO;
+import com.changaya.changaya_backend.DTOs.PerfilPublicoDTO;
+import com.changaya.changaya_backend.DTOs.RegistroChangueroDTO;
 import com.changaya.changaya_backend.DTOs.RegistroClienteDTO;
 import com.changaya.changaya_backend.DTOs.UsuarioPerfilDTO;
 import com.changaya.changaya_backend.servicios.AutenticacionServicio;
@@ -61,10 +64,16 @@ public class UsuarioControlador {
         }
     }
 
-    //@PostMapping("/registro/changuero")
-    //public String registrarChanguero(@RequestBody RegistroChangueroDTO dto) {
-    //    return registroServicio.registrarChanguero(dto);
-    //}
+    @PostMapping("/registro/changuero")
+    public ResponseEntity<?> registrarChanguero(@RequestBody RegistroChangueroDTO dto) {
+        try {
+            String token = registroServicio.registrarChanguero(dto);
+            return ResponseEntity.ok(token);
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
     @GetMapping("/perfil")
     public ResponseEntity<?> obtenerPerfil(@RequestHeader("Authorization") String token) {
         try {
@@ -72,6 +81,16 @@ public class UsuarioControlador {
             UsuarioPerfilDTO perfil = usuarioServicio.obtenerPerfilPorEmail(email);
             return ResponseEntity.ok(perfil);
         } catch (Exception e) {
+            return ResponseEntity.status(404).body(e.getMessage());
+        }
+    }
+
+    @GetMapping("/{id}/publico")
+    public ResponseEntity<?> obtenerPerfilPublico(@PathVariable Long id) {
+        try {
+            PerfilPublicoDTO perfil = usuarioServicio.obtenerPerfilPublico(id);
+            return ResponseEntity.ok(perfil);
+        } catch (RuntimeException e) {
             return ResponseEntity.status(404).body(e.getMessage());
         }
     }

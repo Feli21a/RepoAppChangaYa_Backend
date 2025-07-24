@@ -4,9 +4,10 @@ import java.math.BigDecimal;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.MapsId;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
@@ -15,12 +16,12 @@ import jakarta.persistence.Table;
 public class PerfilPublico {
 
     @Id
-    @Column(name = "id_usuario")
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_perfil_publico")
     private Long idPerfilPublico;
 
     @OneToOne
-    @MapsId
-    @JoinColumn(name = "id_usuario")
+    @JoinColumn(name = "id_usuario", referencedColumnName = "id_usuario", nullable = false, unique = true)
     private Usuario usuario;
 
     @Column(name = "descripcion")
@@ -28,6 +29,9 @@ public class PerfilPublico {
 
     @Column(name = "promedio_valoracion")
     private BigDecimal promedioValoracion;
+
+    @Column(name = "rubros")
+    private String rubros; // Almacena "Electricista,Plomero" como string
 
     // === Constructor vacío ===
     public PerfilPublico() {
@@ -71,5 +75,13 @@ public class PerfilPublico {
 
     public void setPromedioValoracion(BigDecimal promedioValoracion) {
         this.promedioValoracion = promedioValoracion;
+    }
+
+    public String getRubros() {
+        return rubros;
+    }
+
+    public void setRubros(String rubros) {
+        this.rubros = rubros;
     }
 }

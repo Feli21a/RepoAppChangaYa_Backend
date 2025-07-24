@@ -2,49 +2,44 @@ package com.changaya.changaya_backend.modelos;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.MapsId;
-import jakarta.persistence.OneToOne;
+import jakarta.persistence.PrimaryKeyJoinColumn;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "usuariochanguero") // nombre exacto de la tabla en SQL
-public class UsuarioChanguero {
+@Table(name = "usuariochanguero")
+@PrimaryKeyJoinColumn(name = "id_usuario") // comparte la PK con Usuario
+public class UsuarioChanguero extends Usuario {
 
-    @Id
-    @Column(name = "id_usuario")
-    private Long idUsuarioChanguero;
+    @Column(name = "rubros")
+    private String rubros;
 
-    @OneToOne
-    @MapsId
-    @JoinColumn(name = "id_usuario")
-    private PerfilPublico perfilPublico;
-
-    // === Constructor vacío ===
-    public UsuarioChanguero() {}
-
-    // === Constructor completo ===
-    public UsuarioChanguero(PerfilPublico perfilPublico) {
-        this.perfilPublico = perfilPublico;
-        this.idUsuarioChanguero = perfilPublico.getIdPerfilPublico();
+    public UsuarioChanguero() {
     }
 
-    // === Getters y Setters ===
-    public Long getIdUsuarioChanguero() {
-        return idUsuarioChanguero;
+    public UsuarioChanguero(Usuario usuarioBase, String rubros) {
+        // Copiar atributos del usuario base a este
+        this.setIdUsuario(usuarioBase.getIdUsuario());
+        this.setCedula(usuarioBase.getCedula());
+        this.setNombre(usuarioBase.getNombre());
+        this.setApellido(usuarioBase.getApellido());
+        this.setGenero(usuarioBase.getGenero());
+        this.setFechaNacimiento(usuarioBase.getFechaNacimiento());
+        this.setTelefono(usuarioBase.getTelefono());
+        this.setPais(usuarioBase.getPais());
+        this.setEmail(usuarioBase.getEmail());
+        this.setNombreUsuario(usuarioBase.getNombreUsuario());
+        this.setContrasena(usuarioBase.getContrasena());
+        this.setTerminosAceptados(usuarioBase.isTerminosAceptados());
+        this.setRol(usuarioBase.getRol());
+
+        this.rubros = rubros;
     }
 
-    public void setIdUsuarioChanguero(Long idUsuarioChanguero) {
-        this.idUsuarioChanguero = idUsuarioChanguero;
+    public String getRubros() {
+        return rubros;
     }
 
-    public PerfilPublico getPerfilPublico() {
-        return perfilPublico;
-    }
-
-    public void setPerfilPublico(PerfilPublico perfilPublico) {
-        this.perfilPublico = perfilPublico;
-        this.idUsuarioChanguero = perfilPublico.getIdPerfilPublico();
+    public void setRubros(String rubros) {
+        this.rubros = rubros;
     }
 }

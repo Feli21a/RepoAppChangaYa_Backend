@@ -1,29 +1,45 @@
 package com.changaya.changaya_backend.DTOs;
 
-import java.time.LocalDate;
 import java.util.List;
 
 public class RegistroChangueroDTO {
+
     // === Datos personales ===
     private String cedula;
     private String nombre;
     private String apellido;
     private String genero;
-    private LocalDate fechaNacimiento;
+    private String fechaNacimiento;
     private String pais;
     private String telefono;
+    private boolean terminosAceptados;
 
     // === Datos de acceso ===
     private String nombreUsuario;
     private String email;
     private String contrasena;
 
-    // === Datos del changuero ===
-    private String descripcion;
-    private List<Long> rubrosSeleccionados;
+    private List<String> rubros;
+
+    public RegistroChangueroDTO(String cedula, String nombre, String apellido, String genero,
+            String fechaNacimiento, String telefono, String pais,
+            String email, String nombreUsuario, String contrasena,
+            boolean terminosAceptados, List<String> rubros) {
+        this.cedula = cedula;
+        this.nombre = nombre;
+        this.apellido = apellido;
+        this.genero = genero;
+        this.fechaNacimiento = fechaNacimiento;
+        this.telefono = telefono;
+        this.pais = pais;
+        this.email = email;
+        this.nombreUsuario = nombreUsuario;
+        this.contrasena = contrasena;
+        this.terminosAceptados = terminosAceptados;
+        this.rubros = rubros;
+    }
 
     // Getters y Setters
-
     public String getCedula() {
         return cedula;
     }
@@ -56,11 +72,11 @@ public class RegistroChangueroDTO {
         this.genero = genero;
     }
 
-    public LocalDate getFechaNacimiento() {
+    public String getFechaNacimiento() {
         return fechaNacimiento;
     }
 
-    public void setFechaNacimiento(LocalDate fechaNacimiento) {
+    public void setFechaNacimiento(String fechaNacimiento) {
         this.fechaNacimiento = fechaNacimiento;
     }
 
@@ -104,19 +120,19 @@ public class RegistroChangueroDTO {
         this.contrasena = contrasena;
     }
 
-    public String getDescripcion() {
-        return descripcion;
+    public boolean isTerminosAceptados() {
+        return terminosAceptados;
     }
 
-    public void setDescripcion(String descripcion) {
-        this.descripcion = descripcion;
+    public void setTerminosAceptados(boolean terminosAceptados) {
+        this.terminosAceptados = terminosAceptados;
     }
 
-    public List<Long> getRubrosSeleccionados() {
-        return rubrosSeleccionados;
+    public List<String> getRubros() {
+        return rubros;
     }
 
-    public void setRubrosSeleccionados(List<Long> rubrosSeleccionados) {
-        this.rubrosSeleccionados = rubrosSeleccionados;
+    public void setRubros(List<String> rubros) {
+        this.rubros = rubros;
     }
 }
