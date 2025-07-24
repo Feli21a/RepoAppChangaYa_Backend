@@ -20,6 +20,9 @@ public class UsuarioServicio {
     @Autowired
     private UsuarioRepositorio usuarioRepositorio;
 
+    @Autowired
+    private PerfilPublicoRepositorio perfilPublicoRepositorio;
+
     public UsuarioPerfilDTO obtenerPerfilPorEmail(String email) {
         Usuario usuario = usuarioRepositorio.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
@@ -27,22 +30,34 @@ public class UsuarioServicio {
         // Edad
         int edad = Period.between(usuario.getFechaNacimiento(), LocalDate.now()).getYears();
 
-        // Descripción por defecto
+        // Descripción
         String descripcion = usuario.getDescripcionPerfil();
         if (descripcion == null || descripcion.isBlank()) {
             descripcion = "Hola mi nombre es " + usuario.getNombre();
         }
 
-        // Imagen genérica
+        // Imagen por defecto
         String imagenPerfilUrl = "https://cdn-icons-png.flaticon.com/512/149/149071.png";
 
-        // Tipo de cuenta (basado en Rol)
+        // Tipo de cuenta
         String tipoCuenta = usuario.getRol().getNombre().equalsIgnoreCase("CHANGUERO")
                 ? "changuero"
                 : "cliente";
 
-        // Valoración (por ahora en 0)
+        // Valoración por defecto (luego podemos calcularla)
         double valoracion = 0.0;
+
+        // === NUEVO: obtener rubros si es changuero ===
+        List<String> rubros = new java.util.ArrayList<>();
+        if (tipoCuenta.equals("changuero")) {
+            perfilPublicoRepositorio.findByUsuarioIdUsuario(usuario.getIdUsuario())
+                    .ifPresent(perfil -> {
+                        if (perfil.getRubros() != null && !perfil.getRubros().isBlank()) {
+                            rubros.clear();
+                            rubros.addAll(List.of(perfil.getRubros().split(",")));
+                        }
+                    });
+        }
 
         return new UsuarioPerfilDTO(
                 usuario.getIdUsuario(),
@@ -54,12 +69,10 @@ public class UsuarioServicio {
                 valoracion,
                 descripcion,
                 imagenPerfilUrl,
-                tipoCuenta
+                tipoCuenta,
+                rubros
         );
     }
-
-    @Autowired
-    private PerfilPublicoRepositorio perfilPublicoRepositorio;
 
     public PerfilPublicoDTO obtenerPerfilPublico(Long idUsuario) {
         PerfilPublico perfil = perfilPublicoRepositorio.findByUsuarioIdUsuario(idUsuario)

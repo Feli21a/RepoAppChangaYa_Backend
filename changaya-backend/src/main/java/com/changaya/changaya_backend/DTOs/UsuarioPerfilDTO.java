@@ -1,5 +1,7 @@
 package com.changaya.changaya_backend.DTOs;
 
+import java.util.List;
+
 public class UsuarioPerfilDTO {
 
     private Long idUsuario;
@@ -12,10 +14,12 @@ public class UsuarioPerfilDTO {
     private String descripcionPerfil;
     private String imagenPerfilUrl;
     private String tipoCuenta;
+    private List<String> rubros; // Nuevo campo
 
     public UsuarioPerfilDTO(Long idUsuario, String email, String nombreCompleto,
             String nombreUsuario, int edad, String pais, double valoracion,
-            String descripcionPerfil, String imagenPerfilUrl, String tipoCuenta) {
+            String descripcionPerfil, String imagenPerfilUrl, String tipoCuenta,
+            List<String> rubros) {
         this.idUsuario = idUsuario;
         this.email = email;
         this.nombreCompleto = nombreCompleto;
@@ -26,6 +30,7 @@ public class UsuarioPerfilDTO {
         this.descripcionPerfil = descripcionPerfil;
         this.imagenPerfilUrl = imagenPerfilUrl;
         this.tipoCuenta = tipoCuenta;
+        this.rubros = rubros;
     }
 
     // Getters y setters
@@ -108,4 +113,13 @@ public class UsuarioPerfilDTO {
     public void setTipoCuenta(String tipoCuenta) {
         this.tipoCuenta = tipoCuenta;
     }
+
+    public List<String> getRubros() {
+        return rubros;
+    }
+
+    public void setRubros(List<String> rubros) {
+        this.rubros = rubros;
+    }
+
 }
