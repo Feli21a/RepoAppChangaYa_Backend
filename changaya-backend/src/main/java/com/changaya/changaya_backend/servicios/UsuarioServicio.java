@@ -1,0 +1,56 @@
+package com.changaya.changaya_backend.servicios;
+
+import java.time.LocalDate;
+import java.time.Period;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.changaya.changaya_backend.DTOs.UsuarioPerfilDTO;
+import com.changaya.changaya_backend.modelos.Usuario;
+import com.changaya.changaya_backend.repositorios.UsuarioRepositorio;
+
+@Service
+public class UsuarioServicio {
+
+    @Autowired
+    private UsuarioRepositorio usuarioRepositorio;
+
+    public UsuarioPerfilDTO obtenerPerfilPorEmail(String email) {
+        Usuario usuario = usuarioRepositorio.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+
+        // Edad
+        int edad = Period.between(usuario.getFechaNacimiento(), LocalDate.now()).getYears();
+
+        // Descripción por defecto
+        String descripcion = usuario.getDescripcionPerfil();
+        if (descripcion == null || descripcion.isBlank()) {
+            descripcion = "Hola mi nombre es " + usuario.getNombre();
+        }
+
+        // Imagen genérica
+        String imagenPerfilUrl = "https://cdn-icons-png.flaticon.com/512/149/149071.png";
+
+        // Tipo de cuenta (basado en Rol)
+        String tipoCuenta = usuario.getRol().getNombre().equalsIgnoreCase("CHANGUERO")
+                ? "changuero"
+                : "cliente";
+
+        // Valoración (por ahora en 0)
+        double valoracion = 0.0;
+
+        return new UsuarioPerfilDTO(
+                usuario.getIdUsuario(),
+                usuario.getEmail(),
+                usuario.getNombre() + " " + usuario.getApellido(),
+                usuario.getNombreUsuario(),
+                edad,
+                usuario.getPais(),
+                valoracion,
+                descripcion,
+                imagenPerfilUrl,
+                tipoCuenta
+        );
+    }
+}

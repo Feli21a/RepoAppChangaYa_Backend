@@ -50,6 +50,9 @@ public class Usuario {
 
     private String telefono;
 
+    @Column(name = "descripcionPerfil")
+    private String descripcionPerfil;
+
     @Column(name = "estado_conexion")
     private Boolean estadoConexion;
 
@@ -81,7 +84,7 @@ public class Usuario {
 
     // === Constructor completo ===
     public Usuario(Long idUsuario, String cedula, String nombre, String apellido, String genero,
-            LocalDate fechaNacimiento, String pais, String nombreUsuario, String email,
+            LocalDate fechaNacimiento, String pais, String nombreUsuario, String email, String descripcionPerfil,
             String contrasena, String telefono, Boolean estadoConexion, String estadoDisponibilidad,
             Boolean verificado, LocalDateTime ultimaConexion, Boolean emailConfirmado,
             LocalDateTime fechaRegistro, Suscripcion suscripcion) {
@@ -96,6 +99,7 @@ public class Usuario {
         this.email = email;
         this.contrasena = contrasena;
         this.telefono = telefono;
+        this.descripcionPerfil = descripcionPerfil;
         this.estadoConexion = estadoConexion;
         this.estadoDisponibilidad = estadoDisponibilidad;
         this.verificado = verificado;
@@ -192,6 +196,14 @@ public class Usuario {
 
     public void setContrasena(String contrasena) {
         this.contrasena = contrasena;
+    }
+
+    public String getDescripcionPerfil() {
+        return descripcionPerfil;
+    }
+
+    public void setDescripcionPerfil(String descripcionPerfil) {
+        this.descripcionPerfil = descripcionPerfil;
     }
 
     public Boolean getEstadoConexion() {

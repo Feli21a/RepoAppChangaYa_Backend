@@ -3,14 +3,14 @@ package com.changaya.changaya_backend.servicios;
 import java.util.Date;
 import java.util.Map;
 
+import javax.crypto.SecretKey;
+
 import org.springframework.stereotype.Service;
 
+import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
-import io.jsonwebtoken.Claims;
-
-import javax.crypto.SecretKey;
 
 @Service
 public class JWTServicio {
@@ -37,6 +37,12 @@ public class JWTServicio {
                 .build()
                 .parseClaimsJws(token)
                 .getBody();
+    }
+
+    // === Nuevo método para extraer email (subject) ===
+    public String extraerEmail(String token) {
+        Claims claims = validarTokenYObtenerClaims(token);
+        return claims.getSubject(); // El email guardado como subject
     }
 
 }
