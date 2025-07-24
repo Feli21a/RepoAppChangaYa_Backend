@@ -54,8 +54,8 @@ public class UsuarioControlador {
     @PostMapping("/registro/cliente")
     public ResponseEntity<?> registrarCliente(@RequestBody RegistroClienteDTO dto) {
         try {
-            String mensaje = registroServicio.registrarUsuario(dto);
-            return ResponseEntity.ok(mensaje);
+            String token = registroServicio.registrarUsuario(dto);
+            return ResponseEntity.ok(token); // devolvemos el JWT
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
@@ -65,7 +65,6 @@ public class UsuarioControlador {
     //public String registrarChanguero(@RequestBody RegistroChangueroDTO dto) {
     //    return registroServicio.registrarChanguero(dto);
     //}
-
     @GetMapping("/perfil")
     public ResponseEntity<?> obtenerPerfil(@RequestHeader("Authorization") String token) {
         try {

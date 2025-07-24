@@ -2,6 +2,8 @@ package com.changaya.changaya_backend.servicios;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -21,6 +23,9 @@ public class RegistroServicio {
 
     @Autowired
     private RolRepositorio rolRepositorio;
+
+    @Autowired
+    private JWTServicio jwtServicio;
 
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
@@ -66,6 +71,13 @@ public class RegistroServicio {
 
         usuarioRepositorio.save(usuario);
 
-        return "Usuario cliente registrado correctamente.";
+        // Generar JWT para login automático
+        Map<String, Object> claims = new HashMap<>();
+        claims.put("id", usuario.getIdUsuario());
+        claims.put("nombreUsuario", usuario.getNombreUsuario());
+        claims.put("email", usuario.getEmail());
+        claims.put("rol", usuario.getRol().getNombre());
+
+        return jwtServicio.generarToken(usuario.getEmail(), claims);
     }
 }
