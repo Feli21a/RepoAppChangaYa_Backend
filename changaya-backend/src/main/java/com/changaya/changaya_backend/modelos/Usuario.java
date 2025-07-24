@@ -67,6 +67,9 @@ public class Usuario {
     @Column(name = "email_confirmado")
     private Boolean emailConfirmado;
 
+    @Column(name = "terminos_aceptados", nullable = false)
+    private Boolean terminosAceptados = false;
+
     @Column(name = "fecha_registro")
     private LocalDateTime fechaRegistro;
 
@@ -228,6 +231,14 @@ public class Usuario {
 
     public void setVerificado(Boolean verificado) {
         this.verificado = verificado;
+    }
+
+    public void setTerminosAceptados(Boolean terminosAceptados) {
+        this.terminosAceptados = terminosAceptados;
+    }
+
+    public Boolean getTerminosAceptados() {
+        return terminosAceptados;
     }
 
     public LocalDateTime getUltimaConexion() {

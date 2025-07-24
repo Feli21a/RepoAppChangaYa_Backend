@@ -25,12 +25,12 @@ public class SeguridadConfig {
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
                 .requestMatchers(
-                        "/api/usuarios/registro",
-                        "/api/auth/registro/changuero",
+                        "/api/usuarios/registro/cliente",
+                        "/api/usuarios/registro/changuero",
                         "/api/auth/recuperar",
                         "/api/auth/recuperar/actualizar",
                         "/api/usuarios/login",
-                        "/api/usuarios/perfil" // <- Esta es la clave para el login
+                        "/api/usuarios/perfil"// <- Esta es la clave para el login
                 ).permitAll()
                 .anyRequest().authenticated() // ⬅️ solo esta
                 )

@@ -1,24 +1,42 @@
 package com.changaya.changaya_backend.DTOs;
 
-import java.time.LocalDate;
-
 public class RegistroClienteDTO {
-    // === Datos personales ===
+
     private String cedula;
     private String nombre;
     private String apellido;
     private String genero;
-    private LocalDate fechaNacimiento;
-    private String pais;
+    private String fechaNacimiento; // la recibimos como String (DD/MM/YYYY)
     private String telefono;
+    private String pais;
 
-    // === Datos de acceso ===
-    private String nombreUsuario;
     private String email;
+    private String nombreUsuario;
     private String contrasena;
 
-   
+    private boolean terminosAceptados;
 
+    public RegistroClienteDTO() {
+    }
+
+    public RegistroClienteDTO(String cedula, String nombre, String apellido, String genero,
+            String fechaNacimiento, String telefono, String pais,
+            String email, String nombreUsuario, String contrasena,
+            boolean terminosAceptados) {
+        this.cedula = cedula;
+        this.nombre = nombre;
+        this.apellido = apellido;
+        this.genero = genero;
+        this.fechaNacimiento = fechaNacimiento;
+        this.telefono = telefono;
+        this.pais = pais;
+        this.email = email;
+        this.nombreUsuario = nombreUsuario;
+        this.contrasena = contrasena;
+        this.terminosAceptados = terminosAceptados;
+    }
+
+    // Getters y setters
     public String getCedula() {
         return cedula;
     }
@@ -51,20 +69,12 @@ public class RegistroClienteDTO {
         this.genero = genero;
     }
 
-    public LocalDate getFechaNacimiento() {
+    public String getFechaNacimiento() {
         return fechaNacimiento;
     }
 
-    public void setFechaNacimiento(LocalDate fechaNacimiento) {
+    public void setFechaNacimiento(String fechaNacimiento) {
         this.fechaNacimiento = fechaNacimiento;
-    }
-
-    public String getPais() {
-        return pais;
-    }
-
-    public void setPais(String pais) {
-        this.pais = pais;
     }
 
     public String getTelefono() {
@@ -75,12 +85,12 @@ public class RegistroClienteDTO {
         this.telefono = telefono;
     }
 
-    public String getNombreUsuario() {
-        return nombreUsuario;
+    public String getPais() {
+        return pais;
     }
 
-    public void setNombreUsuario(String nombreUsuario) {
-        this.nombreUsuario = nombreUsuario;
+    public void setPais(String pais) {
+        this.pais = pais;
     }
 
     public String getEmail() {
@@ -91,6 +101,14 @@ public class RegistroClienteDTO {
         this.email = email;
     }
 
+    public String getNombreUsuario() {
+        return nombreUsuario;
+    }
+
+    public void setNombreUsuario(String nombreUsuario) {
+        this.nombreUsuario = nombreUsuario;
+    }
+
     public String getContrasena() {
         return contrasena;
     }
@@ -99,4 +117,11 @@ public class RegistroClienteDTO {
         this.contrasena = contrasena;
     }
 
+    public boolean isTerminosAceptados() {
+        return terminosAceptados;
+    }
+
+    public void setTerminosAceptados(boolean terminosAceptados) {
+        this.terminosAceptados = terminosAceptados;
+    }
 }

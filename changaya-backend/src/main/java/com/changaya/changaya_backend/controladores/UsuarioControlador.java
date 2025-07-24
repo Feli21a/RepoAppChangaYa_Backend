@@ -11,7 +11,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.changaya.changaya_backend.DTOs.LoginDTO;
-import com.changaya.changaya_backend.DTOs.RegistroChangueroDTO;
 import com.changaya.changaya_backend.DTOs.RegistroClienteDTO;
 import com.changaya.changaya_backend.DTOs.UsuarioPerfilDTO;
 import com.changaya.changaya_backend.servicios.AutenticacionServicio;
@@ -52,15 +51,20 @@ public class UsuarioControlador {
         return ResponseEntity.ok("Sesión cerrada");
     }
 
-    @PostMapping("/registro")
-    public String registrarUsuario(@RequestBody RegistroClienteDTO dto) {
-        return registroServicio.registrarUsuario(dto);
+    @PostMapping("/registro/cliente")
+    public ResponseEntity<?> registrarCliente(@RequestBody RegistroClienteDTO dto) {
+        try {
+            String mensaje = registroServicio.registrarUsuario(dto);
+            return ResponseEntity.ok(mensaje);
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 
-    @PostMapping("/registro/changuero")
-    public String registrarChanguero(@RequestBody RegistroChangueroDTO dto) {
-        return registroServicio.registrarChanguero(dto);
-    }
+    //@PostMapping("/registro/changuero")
+    //public String registrarChanguero(@RequestBody RegistroChangueroDTO dto) {
+    //    return registroServicio.registrarChanguero(dto);
+    //}
 
     @GetMapping("/perfil")
     public ResponseEntity<?> obtenerPerfil(@RequestHeader("Authorization") String token) {
