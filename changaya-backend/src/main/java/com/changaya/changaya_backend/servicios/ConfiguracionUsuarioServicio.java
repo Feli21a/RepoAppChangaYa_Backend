@@ -1,6 +1,6 @@
 package com.changaya.changaya_backend.servicios;
 
-import com.changaya.changaya_backend.DTO.ConfiguracionUsuarioDTO;
+import com.changaya.changaya_backend.DTOs.ConfiguracionUsuarioDTO;
 import com.changaya.changaya_backend.modelos.ConfiguracionUsuario;
 import com.changaya.changaya_backend.modelos.Usuario;
 import com.changaya.changaya_backend.repositorios.ConfiguracionUsuarioRepositorio;

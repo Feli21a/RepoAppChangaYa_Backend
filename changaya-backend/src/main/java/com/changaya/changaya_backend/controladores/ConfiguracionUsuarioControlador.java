@@ -1,6 +1,6 @@
 package com.changaya.changaya_backend.controladores;
 
-import com.changaya.changaya_backend.DTO.ConfiguracionUsuarioDTO;
+import com.changaya.changaya_backend.DTOs.ConfiguracionUsuarioDTO;
 import com.changaya.changaya_backend.servicios.ConfiguracionUsuarioServicio;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
