@@ -31,17 +31,25 @@ public class ConfiguracionUsuario {
     @Column(name = "notificaciones_push")
     private Boolean notificacionesPush;
 
+    @Column(name = "notificaciones_changueando")
+    private Boolean recibirNotificacionesChangueando;
+
+    @Column(name = "notificaciones_offline")
+    private Boolean recibirNotificacionesOffline;
+
     // === Constructor vacío ===
     public ConfiguracionUsuario() {}
 
     // === Constructor completo ===
     public ConfiguracionUsuario(Long id, Usuario usuario, Integer radioGeolocalizacion,
-                                Boolean notificacionesEmail, Boolean notificacionesPush) {
+                                Boolean notificacionesEmail, Boolean notificacionesPush, Boolean recibirNotificacionesChangueando, Boolean recibirNotificacionesOffline) {
         this.idConfiguracion = id;
         this.usuario = usuario;
         this.radioGeolocalizacion = radioGeolocalizacion;
         this.notificacionesEmail = notificacionesEmail;
         this.notificacionesPush = notificacionesPush;
+        this.recibirNotificacionesChangueando = recibirNotificacionesChangueando;
+        this.recibirNotificacionesOffline = recibirNotificacionesOffline;
     }
 
     // === Getters y Setters ===
@@ -65,4 +73,15 @@ public class ConfiguracionUsuario {
     public void setNotificacionesPush(Boolean notificacionesPush) {
         this.notificacionesPush = notificacionesPush;
     }
+
+    public Boolean getRecibirNotificacionesChangueando() { return recibirNotificacionesChangueando;}
+    public void setRecibirNotificacionesChangueando(Boolean recibirNotificacionesChangueando) {
+        this.recibirNotificacionesChangueando = recibirNotificacionesChangueando;
+    }
+
+    public Boolean getRecibirNotificacionesOffline() {return recibirNotificacionesOffline;}
+    public void setRecibirNotificacionesOffline(Boolean recibirNotificacionesOffline) {
+        this.recibirNotificacionesOffline = recibirNotificacionesOffline;
+    }
+    
 }

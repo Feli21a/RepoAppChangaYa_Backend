@@ -29,23 +29,22 @@ public class ConfiguracionUsuarioServicio {
                 config.getUsuario().getIdUsuario(),
                 config.getNotificacionesEmail(),
                 config.getNotificacionesPush(),
-                config.getRadioGeolocalizacion()
+                config.getRadioGeolocalizacion(),
+                config.getRecibirNotificacionesChangueando(),
+                config.getRecibirNotificacionesOffline()
             );
         } else {
-            // Si no existe, devolver DTO con valores por defecto
+            // Valores por defecto si no existe
             return new ConfiguracionUsuarioDTO(
-                idUsuario, true, true, 0
+                idUsuario, true, true, 0, true, false
             );
         }
     }
 
     // Actualizar o crear la configuración del usuario
     public ConfiguracionUsuarioDTO actualizarConfiguracion(ConfiguracionUsuarioDTO dto) {
-        Optional<Usuario> usuarioOpt = usuarioRepositorio.findById(dto.getIdUsuario());
-        if (usuarioOpt.isEmpty()) {
-            throw new RuntimeException("No se encontró el usuario con id: " + dto.getIdUsuario());
-        }
-        Usuario usuario = usuarioOpt.get();
+        Usuario usuario = usuarioRepositorio.findById(dto.getIdUsuario())
+                .orElseThrow(() -> new RuntimeException("No se encontró el usuario con id: " + dto.getIdUsuario()));
 
         ConfiguracionUsuario config = configuracionUsuarioRepositorio
                 .findByUsuarioIdUsuario(dto.getIdUsuario())
@@ -55,6 +54,8 @@ public class ConfiguracionUsuarioServicio {
         config.setNotificacionesEmail(dto.getNotificacionesEmail());
         config.setNotificacionesPush(dto.getNotificacionesPush());
         config.setRadioGeolocalizacion(dto.getRadioGeolocalizacion());
+        config.setRecibirNotificacionesChangueando(dto.getRecibirNotificacionesChangueando());
+        config.setRecibirNotificacionesOffline(dto.getRecibirNotificacionesOffline());
 
         configuracionUsuarioRepositorio.save(config);
 

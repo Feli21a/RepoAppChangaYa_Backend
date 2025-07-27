@@ -32,6 +32,7 @@ public class SeguridadConfig {
                         "/api/usuarios/login",
                         "/api/usuarios/perfil",
                         "/api/estado-disponibilidad/actualizar",
+                        "/api/configuracion/**",
                         "/api/usuarios/2/publico"// <- Esta es la clave para el login
                 ).permitAll()
                 .anyRequest().authenticated() // ⬅️ solo esta
