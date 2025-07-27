@@ -1,6 +1,7 @@
 package com.changaya.changaya_backend.DTOs;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 public class RegistroChangaDTO {
@@ -12,8 +13,17 @@ public class RegistroChangaDTO {
     private String estado;        // ejemplo: "ACTIVA"
     private String tipoChanga;    // "EXPRESS" o "TRADICIONAL"
 
+    // Atributos para changa tradicional
+    private LocalDate fechaInicioEstimada;
+    private Integer duracionEstimada;
+
+    // Atributos para changa express
+    private LocalDateTime fechaRealizacion;
+    private BigDecimal duracionHoras;
+
     public RegistroChangaDTO() {}
 
+    // Getters y Setters
     public Long getIdUsuario() {
         return idUsuario;
     }
@@ -60,5 +70,37 @@ public class RegistroChangaDTO {
 
     public void setTipoChanga(String tipoChanga) {
         this.tipoChanga = tipoChanga;
+    }
+
+    public LocalDate getFechaInicioEstimada() {
+        return fechaInicioEstimada;
+    }
+
+    public void setFechaInicioEstimada(LocalDate fechaInicioEstimada) {
+        this.fechaInicioEstimada = fechaInicioEstimada;
+    }
+
+    public Integer getDuracionEstimada() {
+        return duracionEstimada;
+    }
+
+    public void setDuracionEstimada(Integer duracionEstimada) {
+        this.duracionEstimada = duracionEstimada;
+    }
+
+    public LocalDateTime getFechaRealizacion() {
+        return fechaRealizacion;
+    }
+
+    public void setFechaRealizacion(LocalDateTime fechaRealizacion) {
+        this.fechaRealizacion = fechaRealizacion;
+    }
+
+    public BigDecimal getDuracionHoras() {
+        return duracionHoras;
+    }
+
+    public void setDuracionHoras(BigDecimal duracionHoras) {
+        this.duracionHoras = duracionHoras;
     }
 }

@@ -6,45 +6,43 @@ import org.springframework.stereotype.Service;
 
 import com.changaya.changaya_backend.DTOs.RegistroChangaDTO;
 import com.changaya.changaya_backend.modelos.Changa;
+import com.changaya.changaya_backend.modelos.ChangaExpress;
+import com.changaya.changaya_backend.modelos.ChangaTradicional;
 import com.changaya.changaya_backend.modelos.Rubro;
 import com.changaya.changaya_backend.modelos.Usuario;
+import com.changaya.changaya_backend.repositorios.ChangaExpressRepositorio;
 import com.changaya.changaya_backend.repositorios.ChangaRepositorio;
+import com.changaya.changaya_backend.repositorios.ChangaTradicionalRepositorio;
 import com.changaya.changaya_backend.repositorios.RubroRepositorio;
 import com.changaya.changaya_backend.repositorios.UsuarioRepositorio;
 
-/**
- * Servicio que gestiona la creación y operaciones relacionadas a changas.
- */
 @Service
 public class ChangaServicio {
 
     private final ChangaRepositorio changaRepositorio;
     private final UsuarioRepositorio usuarioRepositorio;
     private final RubroRepositorio rubroRepositorio;
+    private final ChangaTradicionalRepositorio changaTradicionalRepositorio;
+    private final ChangaExpressRepositorio changaExpressRepositorio;
 
-    /**
-     * Constructor con inyección de dependencias.
-     */
     public ChangaServicio(
         ChangaRepositorio changaRepositorio,
         UsuarioRepositorio usuarioRepositorio,
-        RubroRepositorio rubroRepositorio
+        RubroRepositorio rubroRepositorio,
+        ChangaTradicionalRepositorio changaTradicionalRepositorio,
+        ChangaExpressRepositorio changaExpressRepositorio
     ) {
         this.changaRepositorio = changaRepositorio;
         this.usuarioRepositorio = usuarioRepositorio;
         this.rubroRepositorio = rubroRepositorio;
+        this.changaTradicionalRepositorio = changaTradicionalRepositorio;
+        this.changaExpressRepositorio = changaExpressRepositorio;
     }
 
-    /**
-     * Crea una nueva changa a partir de un DTO de registro.
-     *
-     * @param dto Objeto con los datos necesarios para registrar una changa.
-     * @throws RuntimeException si el usuario o rubro no existen.
-     */
     public void crearChangaDesdeDTO(RegistroChangaDTO dto) {
         Usuario usuario = usuarioRepositorio.findById(dto.getIdUsuario())
             .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
-
+        
         Rubro rubro = rubroRepositorio.findById(dto.getIdRubro())
             .orElseThrow(() -> new RuntimeException("Rubro no encontrado"));
 
@@ -57,6 +55,24 @@ public class ChangaServicio {
         changa.setEstado(dto.getEstado());
         changa.setTipoChanga(dto.getTipoChanga());
 
-        changaRepositorio.save(changa);
+        Changa changaGuardada = changaRepositorio.save(changa);
+
+        if ("TRADICIONAL".equalsIgnoreCase(dto.getTipoChanga())) {
+            ChangaTradicional ct = new ChangaTradicional();
+            ct.setChanga(changaGuardada);
+            ct.setFechaInicioEstimada(dto.getFechaInicioEstimada());
+            ct.setDuracionEstimada(dto.getDuracionEstimada());
+            changaTradicionalRepositorio.save(ct);
+
+        } else if ("EXPRESS".equalsIgnoreCase(dto.getTipoChanga())) {
+            ChangaExpress ce = new ChangaExpress();
+            ce.setChanga(changaGuardada);
+            ce.setFechaRealizacion(dto.getFechaRealizacion());
+            ce.setDuracionHoras(dto.getDuracionHoras());
+            changaExpressRepositorio.save(ce);
+
+        } else {
+            throw new RuntimeException("Tipo de changa no válido: " + dto.getTipoChanga());
+        }
     }
 }

@@ -16,7 +16,7 @@ import jakarta.persistence.Table;
 public class ChangaExpress {
 
     @Id
-    private Integer idChangaExpress;
+    private Long idChangaExpress;
 
     @OneToOne
     @MapsId
@@ -41,13 +41,10 @@ public class ChangaExpress {
     }
 
     // Getters y setters
-    public Integer getIdChangaExpress() {
+    public Long getIdChangaExpress() {
         return idChangaExpress;
     }
-
-    public void setIdChangaExpress(Integer idChanga) {
-        this.idChangaExpress = idChanga;
-    }
+    
 
     public Changa getChanga() {
         return changa;
