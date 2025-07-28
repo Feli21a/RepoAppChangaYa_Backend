@@ -43,22 +43,21 @@ public class Changa {
     @Column(name = "tipo_changa", nullable = false)
     private String tipoChanga;
 
+    // ✅ NUEVOS CAMPOS
+    @Column(nullable = false)
+    private String titulo;
+
+    @Column(nullable = false, columnDefinition = "TEXT")
+    private String descripcion;
+
+    @Column(nullable = false)
+    private String ubicacion;
+
+    @Column(columnDefinition = "TEXT")
+    private String observaciones;
+
     // === Constructor vacío ===
     public Changa() {}
-
-    // === Constructor completo ===
-    public Changa(Long id, Usuario usuario, Rubro rubro, LocalDateTime fechaCreacion,
-                  LocalDateTime fechaLimite, BigDecimal presupuesto,
-                  String estado, String tipoChanga) {
-        this.idChanga = id;
-        this.usuario = usuario;
-        this.rubro = rubro;
-        this.fechaCreacion = fechaCreacion;
-        this.fechaLimite = fechaLimite;
-        this.presupuesto = presupuesto;
-        this.estado = estado;
-        this.tipoChanga = tipoChanga;
-    }
 
     // === Getters y Setters ===
     public Long getIdChanga() { return idChanga; }
@@ -84,4 +83,16 @@ public class Changa {
 
     public String getTipoChanga() { return tipoChanga; }
     public void setTipoChanga(String tipoChanga) { this.tipoChanga = tipoChanga; }
+
+    public String getTitulo() { return titulo; }
+    public void setTitulo(String titulo) { this.titulo = titulo; }
+
+    public String getDescripcion() { return descripcion; }
+    public void setDescripcion(String descripcion) { this.descripcion = descripcion; }
+
+    public String getUbicacion() { return ubicacion; }
+    public void setUbicacion(String ubicacion) { this.ubicacion = ubicacion; }
+
+    public String getObservaciones() { return observaciones; }
+    public void setObservaciones(String observaciones) { this.observaciones = observaciones; }
 }

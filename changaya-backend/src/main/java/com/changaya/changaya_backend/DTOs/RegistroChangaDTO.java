@@ -21,6 +21,12 @@ public class RegistroChangaDTO {
     private LocalDateTime fechaRealizacion;
     private BigDecimal duracionHoras;
 
+    // ✅ Nuevos campos comunes
+    private String titulo;
+    private String descripcion;
+    private String ubicacion;
+    private String observaciones;
+
     public RegistroChangaDTO() {}
 
     // Getters y Setters
@@ -102,5 +108,38 @@ public class RegistroChangaDTO {
 
     public void setDuracionHoras(BigDecimal duracionHoras) {
         this.duracionHoras = duracionHoras;
+    }
+
+    // ✅ Nuevos getters y setters
+    public String getTitulo() {
+        return titulo;
+    }
+
+    public void setTitulo(String titulo) {
+        this.titulo = titulo;
+    }
+
+    public String getDescripcion() {
+        return descripcion;
+    }
+
+    public void setDescripcion(String descripcion) {
+        this.descripcion = descripcion;
+    }
+
+    public String getUbicacion() {
+        return ubicacion;
+    }
+
+    public void setUbicacion(String ubicacion) {
+        this.ubicacion = ubicacion;
+    }
+
+    public String getObservaciones() {
+        return observaciones;
+    }
+
+    public void setObservaciones(String observaciones) {
+        this.observaciones = observaciones;
     }
 }

@@ -42,10 +42,11 @@ public class ChangaServicio {
     public void crearChangaDesdeDTO(RegistroChangaDTO dto) {
         Usuario usuario = usuarioRepositorio.findById(dto.getIdUsuario())
             .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
-        
+
         Rubro rubro = rubroRepositorio.findById(dto.getIdRubro())
             .orElseThrow(() -> new RuntimeException("Rubro no encontrado"));
 
+        // Crear instancia de Changa
         Changa changa = new Changa();
         changa.setUsuario(usuario);
         changa.setRubro(rubro);
@@ -55,8 +56,16 @@ public class ChangaServicio {
         changa.setEstado(dto.getEstado());
         changa.setTipoChanga(dto.getTipoChanga());
 
+        // ✅ Nuevos campos comunes
+        changa.setTitulo(dto.getTitulo());
+        changa.setDescripcion(dto.getDescripcion());
+        changa.setUbicacion(dto.getUbicacion());
+        changa.setObservaciones(dto.getObservaciones());
+
+        // Guardar changa base
         Changa changaGuardada = changaRepositorio.save(changa);
 
+        // Guardar detalles específicos según el tipo de changa
         if ("TRADICIONAL".equalsIgnoreCase(dto.getTipoChanga())) {
             ChangaTradicional ct = new ChangaTradicional();
             ct.setChanga(changaGuardada);
