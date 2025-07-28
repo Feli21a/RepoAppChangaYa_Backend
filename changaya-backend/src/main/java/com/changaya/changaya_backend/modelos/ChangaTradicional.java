@@ -29,7 +29,8 @@ public class ChangaTradicional {
     @Column(name = "duracion_estimada")
     private Integer duracionEstimada;
 
-    public ChangaTradicional() {}
+    public ChangaTradicional() {
+    }
 
     public ChangaTradicional(Changa changa, LocalDate fechaInicioEstimada, Integer duracionEstimada) {
         this.changa = changa;
@@ -37,15 +38,35 @@ public class ChangaTradicional {
         this.duracionEstimada = duracionEstimada;
     }
 
-    public Long getIdChangaTradicional() { return idChangaTradicional; }
-    public void setIdChangaTradicional(Long idChanga) { this.idChangaTradicional = idChanga; }
+    public Long getIdChangaTradicional() {
+        return idChangaTradicional;
+    }
 
-    public Changa getChanga() { return changa; }
-    public void setChanga(Changa changa) { this.changa = changa; }
+    public void setIdChangaTradicional(Long idChanga) {
+        this.idChangaTradicional = idChanga;
+    }
 
-    public LocalDate getFechaInicioEstimada() { return fechaInicioEstimada; }
-    public void setFechaInicioEstimada(LocalDate fechaInicioEstimada) { this.fechaInicioEstimada = fechaInicioEstimada; }
+    public Changa getChanga() {
+        return changa;
+    }
 
-    public Integer getDuracionEstimada() { return duracionEstimada; }
-    public void setDuracionEstimada(Integer duracionEstimada) { this.duracionEstimada = duracionEstimada; }
+    public void setChanga(Changa changa) {
+        this.changa = changa;
+    }
+
+    public LocalDate getFechaInicioEstimada() {
+        return fechaInicioEstimada;
+    }
+
+    public void setFechaInicioEstimada(LocalDate fechaInicioEstimada) {
+        this.fechaInicioEstimada = fechaInicioEstimada;
+    }
+
+    public Integer getDuracionEstimada() {
+        return duracionEstimada;
+    }
+
+    public void setDuracionEstimada(Integer duracionEstimada) {
+        this.duracionEstimada = duracionEstimada;
+    }
 }

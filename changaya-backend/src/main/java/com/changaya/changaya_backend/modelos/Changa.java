@@ -57,42 +57,103 @@ public class Changa {
     private String observaciones;
 
     // === Constructor vacío ===
-    public Changa() {}
+    public Changa() {
+    }
 
     // === Getters y Setters ===
-    public Long getIdChanga() { return idChanga; }
-    public void setId(Long id) { this.idChanga = id; }
+    public Long getIdChanga() {
+        return idChanga;
+    }
 
-    public Usuario getUsuario() { return usuario; }
-    public void setUsuario(Usuario usuario) { this.usuario = usuario; }
+    public void setId(Long id) {
+        this.idChanga = id;
+    }
 
-    public Rubro getRubro() { return rubro; }
-    public void setRubro(Rubro rubro) { this.rubro = rubro; }
+    public Usuario getUsuario() {
+        return usuario;
+    }
 
-    public LocalDateTime getFechaCreacion() { return fechaCreacion; }
-    public void setFechaCreacion(LocalDateTime fechaCreacion) { this.fechaCreacion = fechaCreacion; }
+    public void setUsuario(Usuario usuario) {
+        this.usuario = usuario;
+    }
 
-    public LocalDateTime getFechaLimite() { return fechaLimite; }
-    public void setFechaLimite(LocalDateTime fechaLimite) { this.fechaLimite = fechaLimite; }
+    public Rubro getRubro() {
+        return rubro;
+    }
 
-    public BigDecimal getPresupuesto() { return presupuesto; }
-    public void setPresupuesto(BigDecimal presupuesto) { this.presupuesto = presupuesto; }
+    public void setRubro(Rubro rubro) {
+        this.rubro = rubro;
+    }
 
-    public String getEstado() { return estado; }
-    public void setEstado(String estado) { this.estado = estado; }
+    public LocalDateTime getFechaCreacion() {
+        return fechaCreacion;
+    }
 
-    public String getTipoChanga() { return tipoChanga; }
-    public void setTipoChanga(String tipoChanga) { this.tipoChanga = tipoChanga; }
+    public void setFechaCreacion(LocalDateTime fechaCreacion) {
+        this.fechaCreacion = fechaCreacion;
+    }
 
-    public String getTitulo() { return titulo; }
-    public void setTitulo(String titulo) { this.titulo = titulo; }
+    public LocalDateTime getFechaLimite() {
+        return fechaLimite;
+    }
 
-    public String getDescripcion() { return descripcion; }
-    public void setDescripcion(String descripcion) { this.descripcion = descripcion; }
+    public void setFechaLimite(LocalDateTime fechaLimite) {
+        this.fechaLimite = fechaLimite;
+    }
 
-    public String getUbicacion() { return ubicacion; }
-    public void setUbicacion(String ubicacion) { this.ubicacion = ubicacion; }
+    public BigDecimal getPresupuesto() {
+        return presupuesto;
+    }
 
-    public String getObservaciones() { return observaciones; }
-    public void setObservaciones(String observaciones) { this.observaciones = observaciones; }
+    public void setPresupuesto(BigDecimal presupuesto) {
+        this.presupuesto = presupuesto;
+    }
+
+    public String getEstado() {
+        return estado;
+    }
+
+    public void setEstado(String estado) {
+        this.estado = estado;
+    }
+
+    public String getTipoChanga() {
+        return tipoChanga;
+    }
+
+    public void setTipoChanga(String tipoChanga) {
+        this.tipoChanga = tipoChanga;
+    }
+
+    public String getTitulo() {
+        return titulo;
+    }
+
+    public void setTitulo(String titulo) {
+        this.titulo = titulo;
+    }
+
+    public String getDescripcion() {
+        return descripcion;
+    }
+
+    public void setDescripcion(String descripcion) {
+        this.descripcion = descripcion;
+    }
+
+    public String getUbicacion() {
+        return ubicacion;
+    }
+
+    public void setUbicacion(String ubicacion) {
+        this.ubicacion = ubicacion;
+    }
+
+    public String getObservaciones() {
+        return observaciones;
+    }
+
+    public void setObservaciones(String observaciones) {
+        this.observaciones = observaciones;
+    }
 }

@@ -44,7 +44,6 @@ public class ChangaExpress {
     public Long getIdChangaExpress() {
         return idChangaExpress;
     }
-    
 
     public Changa getChanga() {
         return changa;

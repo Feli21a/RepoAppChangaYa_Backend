@@ -16,7 +16,7 @@ import com.changaya.changaya_backend.servicios.ChangaServicio;
  */
 @RestController
 @RequestMapping("/api/changas")
-@CrossOrigin(origins = "*") 
+@CrossOrigin(origins = "*")
 public class ChangaControlador {
 
     private final ChangaServicio changaServicio;
