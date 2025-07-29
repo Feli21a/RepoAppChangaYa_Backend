@@ -26,12 +26,11 @@ public class ChangaServicio {
     private final ChangaExpressRepositorio changaExpressRepositorio;
 
     public ChangaServicio(
-        ChangaRepositorio changaRepositorio,
-        UsuarioRepositorio usuarioRepositorio,
-        RubroRepositorio rubroRepositorio,
-        ChangaTradicionalRepositorio changaTradicionalRepositorio,
-        ChangaExpressRepositorio changaExpressRepositorio
-    ) {
+            ChangaRepositorio changaRepositorio,
+            UsuarioRepositorio usuarioRepositorio,
+            RubroRepositorio rubroRepositorio,
+            ChangaTradicionalRepositorio changaTradicionalRepositorio,
+            ChangaExpressRepositorio changaExpressRepositorio) {
         this.changaRepositorio = changaRepositorio;
         this.usuarioRepositorio = usuarioRepositorio;
         this.rubroRepositorio = rubroRepositorio;
@@ -41,47 +40,49 @@ public class ChangaServicio {
 
     public void crearChangaDesdeDTO(RegistroChangaDTO dto) {
         Usuario usuario = usuarioRepositorio.findById(dto.getIdUsuario())
-            .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
 
         Rubro rubro = rubroRepositorio.findById(dto.getIdRubro())
-            .orElseThrow(() -> new RuntimeException("Rubro no encontrado"));
+                .orElseThrow(() -> new RuntimeException("Rubro no encontrado"));
 
-        // Crear instancia de Changa
+        LocalDateTime ahora = LocalDateTime.now();
+
+        // Crear Changa base
         Changa changa = new Changa();
         changa.setUsuario(usuario);
         changa.setRubro(rubro);
-        changa.setFechaCreacion(LocalDateTime.now());
-        changa.setFechaLimite(dto.getFechaLimite());
+        changa.setFechaCreacion(ahora);
+
+        // Calculamos fecha límite automáticamente (+20 días)
+        changa.setFechaLimite(ahora.plusDays(20));
+
+        // La fecha de realización se sigue obteniendo del DTO (obligatoria en Express, opcional en Tradicional)
+        changa.setFechaRealizacion(dto.getFechaRealizacion());
+
         changa.setPresupuesto(dto.getPresupuesto());
         changa.setEstado(dto.getEstado());
         changa.setTipoChanga(dto.getTipoChanga());
 
-        // ✅ Nuevos campos comunes
         changa.setTitulo(dto.getTitulo());
         changa.setDescripcion(dto.getDescripcion());
         changa.setUbicacion(dto.getUbicacion());
         changa.setObservaciones(dto.getObservaciones());
 
-        // Guardar changa base
         Changa changaGuardada = changaRepositorio.save(changa);
 
-        // Guardar detalles específicos según el tipo de changa
         if ("TRADICIONAL".equalsIgnoreCase(dto.getTipoChanga())) {
             ChangaTradicional ct = new ChangaTradicional();
             ct.setChanga(changaGuardada);
-            ct.setFechaInicioEstimada(dto.getFechaInicioEstimada());
             ct.setDuracionEstimada(dto.getDuracionEstimada());
             changaTradicionalRepositorio.save(ct);
-
         } else if ("EXPRESS".equalsIgnoreCase(dto.getTipoChanga())) {
             ChangaExpress ce = new ChangaExpress();
             ce.setChanga(changaGuardada);
-            ce.setFechaRealizacion(dto.getFechaRealizacion());
             ce.setDuracionHoras(dto.getDuracionHoras());
             changaExpressRepositorio.save(ce);
-
         } else {
             throw new RuntimeException("Tipo de changa no válido: " + dto.getTipoChanga());
         }
     }
+
 }

@@ -33,7 +33,8 @@ public class SeguridadConfig {
                         "/api/usuarios/perfil",
                         "/api/usuarios/2/publico",// <- Esta es la clave para el login
                         "/api/changas/registrar",
-                        "/api/changas/changas"
+                        "/api/changas/changas",
+                        "/api/rubros"
                 ).permitAll()
                 .anyRequest().authenticated() // ⬅️ solo esta
                 )
