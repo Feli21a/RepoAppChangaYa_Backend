@@ -1,7 +1,6 @@
 package com.changaya.changaya_backend.modelos;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -23,9 +22,6 @@ public class ChangaExpress {
     @JoinColumn(name = "id_changa")
     private Changa changa;
 
-    @Column(name = "fecha_realizacion", nullable = false)
-    private LocalDateTime fechaRealizacion;
-
     @Column(name = "duracion_horas")
     private BigDecimal duracionHoras;
 
@@ -34,9 +30,8 @@ public class ChangaExpress {
     }
 
     // Constructor con campos
-    public ChangaExpress(Changa changa, LocalDateTime fechaRealizacion, BigDecimal duracionHoras) {
+    public ChangaExpress(Changa changa, BigDecimal duracionHoras) {
         this.changa = changa;
-        this.fechaRealizacion = fechaRealizacion;
         this.duracionHoras = duracionHoras;
     }
 
@@ -51,14 +46,6 @@ public class ChangaExpress {
 
     public void setChanga(Changa changa) {
         this.changa = changa;
-    }
-
-    public LocalDateTime getFechaRealizacion() {
-        return fechaRealizacion;
-    }
-
-    public void setFechaRealizacion(LocalDateTime fechaRealizacion) {
-        this.fechaRealizacion = fechaRealizacion;
     }
 
     public BigDecimal getDuracionHoras() {

@@ -29,11 +29,14 @@ public class Changa {
     @JoinColumn(name = "id_rubro", nullable = false)
     private Rubro rubro;
 
-    @Column(name = "fecha_creacion")
+    @Column(name = "fecha_creacion", nullable = false)
     private LocalDateTime fechaCreacion;
 
-    @Column(name = "fecha_limite")
-    private LocalDateTime fechaLimite;
+    @Column(name = "fecha_limite", nullable = false)
+    private LocalDateTime fechaLimite; // Calculada automáticamente (+20 días)
+
+    @Column(name = "fecha_realizacion", nullable = true)
+    private LocalDateTime fechaRealizacion; // Obligatoria en Express, opcional en Tradicional
 
     private BigDecimal presupuesto;
 
@@ -43,7 +46,6 @@ public class Changa {
     @Column(name = "tipo_changa", nullable = false)
     private String tipoChanga;
 
-    // ✅ NUEVOS CAMPOS
     @Column(nullable = false)
     private String titulo;
 
@@ -55,10 +57,6 @@ public class Changa {
 
     @Column(columnDefinition = "TEXT")
     private String observaciones;
-
-    // === Constructor vacío ===
-    public Changa() {
-    }
 
     // === Getters y Setters ===
     public Long getIdChanga() {
@@ -99,6 +97,14 @@ public class Changa {
 
     public void setFechaLimite(LocalDateTime fechaLimite) {
         this.fechaLimite = fechaLimite;
+    }
+
+    public LocalDateTime getFechaRealizacion() {
+        return fechaRealizacion;
+    }
+
+    public void setFechaRealizacion(LocalDateTime fechaRealizacion) {
+        this.fechaRealizacion = fechaRealizacion;
     }
 
     public BigDecimal getPresupuesto() {
