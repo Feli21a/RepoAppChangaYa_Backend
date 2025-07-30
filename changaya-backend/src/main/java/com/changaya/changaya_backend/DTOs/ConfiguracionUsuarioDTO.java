@@ -5,15 +5,20 @@ public class ConfiguracionUsuarioDTO {
     private Boolean notificacionesEmail;
     private Boolean notificacionesPush;
     private Integer radioGeolocalizacion;
+    private Boolean recibirNotificacionesChangueando;
+    private Boolean recibirNotificacionesOffline;
 
-    // === Constructores ===
     public ConfiguracionUsuarioDTO() {}
 
-    public ConfiguracionUsuarioDTO(Long idUsuario, Boolean notificacionesEmail, Boolean notificacionesPush, Integer radioGeolocalizacion) {
+    public ConfiguracionUsuarioDTO(Long idUsuario, Boolean notificacionesEmail, Boolean notificacionesPush,
+                                    Integer radioGeolocalizacion, Boolean recibirNotificacionesChangueando,
+                                    Boolean recibirNotificacionesOffline) {
         this.idUsuario = idUsuario;
         this.notificacionesEmail = notificacionesEmail;
         this.notificacionesPush = notificacionesPush;
         this.radioGeolocalizacion = radioGeolocalizacion;
+        this.recibirNotificacionesChangueando = recibirNotificacionesChangueando;
+        this.recibirNotificacionesOffline = recibirNotificacionesOffline;
     }
 
     // === Getters y Setters ===
@@ -28,4 +33,11 @@ public class ConfiguracionUsuarioDTO {
 
     public Integer getRadioGeolocalizacion() { return radioGeolocalizacion; }
     public void setRadioGeolocalizacion(Integer radioGeolocalizacion) { this.radioGeolocalizacion = radioGeolocalizacion; }
+
+    public Boolean getRecibirNotificacionesChangueando() { return recibirNotificacionesChangueando; }
+    public void setRecibirNotificacionesChangueando(Boolean recibirNotificacionesChangueando) { this.recibirNotificacionesChangueando = recibirNotificacionesChangueando; }
+
+    public Boolean getRecibirNotificacionesOffline() { return recibirNotificacionesOffline; }
+    public void setRecibirNotificacionesOffline(Boolean recibirNotificacionesOffline) { this.recibirNotificacionesOffline = recibirNotificacionesOffline; }
 }
+

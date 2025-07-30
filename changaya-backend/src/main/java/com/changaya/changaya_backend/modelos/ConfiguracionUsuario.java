@@ -31,17 +31,26 @@ public class ConfiguracionUsuario {
     @Column(name = "notificaciones_push")
     private Boolean notificacionesPush;
 
+    @Column(name = "recibir_notificaciones_offline")
+    private Boolean recibirNotificacionesOffline;
+
+    @Column(name = "recibir_notificaciones_changueando")
+    private Boolean recibirNotificacionesChangueando;
+
     // === Constructor vacío ===
     public ConfiguracionUsuario() {}
 
     // === Constructor completo ===
     public ConfiguracionUsuario(Long id, Usuario usuario, Integer radioGeolocalizacion,
-                                Boolean notificacionesEmail, Boolean notificacionesPush) {
+                                 Boolean notificacionesEmail, Boolean notificacionesPush,
+                                 Boolean recibirNotificacionesOffline, Boolean recibirNotificacionesChangueando) {
         this.idConfiguracion = id;
         this.usuario = usuario;
         this.radioGeolocalizacion = radioGeolocalizacion;
         this.notificacionesEmail = notificacionesEmail;
         this.notificacionesPush = notificacionesPush;
+        this.recibirNotificacionesOffline = recibirNotificacionesOffline;
+        this.recibirNotificacionesChangueando = recibirNotificacionesChangueando;
     }
 
     // === Getters y Setters ===
@@ -65,4 +74,15 @@ public class ConfiguracionUsuario {
     public void setNotificacionesPush(Boolean notificacionesPush) {
         this.notificacionesPush = notificacionesPush;
     }
+
+    public Boolean getRecibirNotificacionesOffline() { return recibirNotificacionesOffline; }
+    public void setRecibirNotificacionesOffline(Boolean recibirNotificacionesOffline) {
+        this.recibirNotificacionesOffline = recibirNotificacionesOffline;
+    }
+
+    public Boolean getRecibirNotificacionesChangueando() { return recibirNotificacionesChangueando; }
+    public void setRecibirNotificacionesChangueando(Boolean recibirNotificacionesChangueando) {
+        this.recibirNotificacionesChangueando = recibirNotificacionesChangueando;
+    }
 }
+
