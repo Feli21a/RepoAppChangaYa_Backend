@@ -38,7 +38,8 @@ public class SeguridadConfig {
                         "/api/validar-cedula",
                         "/api/configuracion/**",
                         "/api/distintivo/verificado/**",
-                        "/api/estado-conexion/**"
+                        "/api/estado-conexion/**",
+                        "/api/configuracion/actualizar"
                 ).permitAll()
                 .anyRequest().authenticated() // ⬅️ solo esta
                 )
