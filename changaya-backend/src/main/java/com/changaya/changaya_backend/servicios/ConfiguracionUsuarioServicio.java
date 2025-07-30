@@ -38,16 +38,16 @@ public class ConfiguracionUsuarioServicio {
                     config.getRecibirNotificacionesOffline()
             );
         } else {
-            throw new RuntimeException("No existe configuración para el usuario con id: " + idUsuario);
+            // Valores por defecto si no existe
+            return new ConfiguracionUsuarioDTO(
+                    idUsuario, true, true, 0, true, false
+            );
         }
     }
 
     public ConfiguracionUsuarioDTO actualizarConfiguracion(ConfiguracionUsuarioDTO dto) {
-        Optional<Usuario> usuarioOpt = usuarioRepositorio.findById(dto.getIdUsuario());
-        if (usuarioOpt.isEmpty()) {
-            throw new RuntimeException("No se encontró el usuario con id: " + dto.getIdUsuario());
-        }
-        Usuario usuario = usuarioOpt.get();
+        Usuario usuario = usuarioRepositorio.findById(dto.getIdUsuario())
+                .orElseThrow(() -> new RuntimeException("No se encontró el usuario con id: " + dto.getIdUsuario()));
 
         ConfiguracionUsuario config = configuracionUsuarioRepositorio
                 .findByUsuarioIdUsuario(dto.getIdUsuario())

@@ -31,58 +31,83 @@ public class ConfiguracionUsuario {
     @Column(name = "notificaciones_push")
     private Boolean notificacionesPush;
 
-    @Column(name = "recibir_notificaciones_offline")
-    private Boolean recibirNotificacionesOffline;
-
-    @Column(name = "recibir_notificaciones_changueando")
+    @Column(name = "notificaciones_changueando")
     private Boolean recibirNotificacionesChangueando;
 
+    @Column(name = "notificaciones_offline")
+    private Boolean recibirNotificacionesOffline;
+
     // === Constructor vacío ===
-    public ConfiguracionUsuario() {}
+    public ConfiguracionUsuario() {
+    }
 
     // === Constructor completo ===
     public ConfiguracionUsuario(Long id, Usuario usuario, Integer radioGeolocalizacion,
-                                 Boolean notificacionesEmail, Boolean notificacionesPush,
-                                 Boolean recibirNotificacionesOffline, Boolean recibirNotificacionesChangueando) {
+            Boolean notificacionesEmail, Boolean notificacionesPush, Boolean recibirNotificacionesChangueando, Boolean recibirNotificacionesOffline) {
         this.idConfiguracion = id;
         this.usuario = usuario;
         this.radioGeolocalizacion = radioGeolocalizacion;
         this.notificacionesEmail = notificacionesEmail;
         this.notificacionesPush = notificacionesPush;
-        this.recibirNotificacionesOffline = recibirNotificacionesOffline;
         this.recibirNotificacionesChangueando = recibirNotificacionesChangueando;
+        this.recibirNotificacionesOffline = recibirNotificacionesOffline;
     }
 
     // === Getters y Setters ===
-    public Long getIdConfiguracion() { return idConfiguracion; }
-    public void setIdConfiguracion(Long id) { this.idConfiguracion = id; }
+    public Long getIdConfiguracion() {
+        return idConfiguracion;
+    }
 
-    public Usuario getUsuario() { return usuario; }
-    public void setUsuario(Usuario usuario) { this.usuario = usuario; }
+    public void setIdConfiguracion(Long id) {
+        this.idConfiguracion = id;
+    }
 
-    public Integer getRadioGeolocalizacion() { return radioGeolocalizacion; }
+    public Usuario getUsuario() {
+        return usuario;
+    }
+
+    public void setUsuario(Usuario usuario) {
+        this.usuario = usuario;
+    }
+
+    public Integer getRadioGeolocalizacion() {
+        return radioGeolocalizacion;
+    }
+
     public void setRadioGeolocalizacion(Integer radioGeolocalizacion) {
         this.radioGeolocalizacion = radioGeolocalizacion;
     }
 
-    public Boolean getNotificacionesEmail() { return notificacionesEmail; }
+    public Boolean getNotificacionesEmail() {
+        return notificacionesEmail;
+    }
+
     public void setNotificacionesEmail(Boolean notificacionesEmail) {
         this.notificacionesEmail = notificacionesEmail;
     }
 
-    public Boolean getNotificacionesPush() { return notificacionesPush; }
+    public Boolean getNotificacionesPush() {
+        return notificacionesPush;
+    }
+
     public void setNotificacionesPush(Boolean notificacionesPush) {
         this.notificacionesPush = notificacionesPush;
     }
 
-    public Boolean getRecibirNotificacionesOffline() { return recibirNotificacionesOffline; }
+    public Boolean getRecibirNotificacionesChangueando() {
+        return recibirNotificacionesChangueando;
+    }
+
+    public void setRecibirNotificacionesChangueando(Boolean recibirNotificacionesChangueando) {
+        this.recibirNotificacionesChangueando = recibirNotificacionesChangueando;
+    }
+
+    public Boolean getRecibirNotificacionesOffline() {
+        return recibirNotificacionesOffline;
+    }
+
     public void setRecibirNotificacionesOffline(Boolean recibirNotificacionesOffline) {
         this.recibirNotificacionesOffline = recibirNotificacionesOffline;
     }
 
-    public Boolean getRecibirNotificacionesChangueando() { return recibirNotificacionesChangueando; }
-    public void setRecibirNotificacionesChangueando(Boolean recibirNotificacionesChangueando) {
-        this.recibirNotificacionesChangueando = recibirNotificacionesChangueando;
-    }
 }
-
