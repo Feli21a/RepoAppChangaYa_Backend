@@ -1,9 +1,12 @@
 package com.changaya.changaya_backend.servicios;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.changaya.changaya_backend.DTOs.PerfilPublicoDTO;
 import com.changaya.changaya_backend.modelos.PerfilPublico;
@@ -22,14 +25,18 @@ public class PerfilPublicoServicio {
 
     public PerfilPublicoDTO obtenerPerfilPublico(Long idUsuario) {
         Usuario usuario = usuarioRepositorio.findById(idUsuario)
-                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+                .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "No se encontró un usuario con ID: " + idUsuario
+        ));
 
-        PerfilPublico perfil = perfilPublicoRepositorio.findByUsuarioIdUsuario(idUsuario)
-                .orElseThrow(() -> new RuntimeException("Este usuario aún no tiene perfil público configurado"));
+        PerfilPublico perfil = perfilPublicoRepositorio.findByUsuarioIdUsuario(idUsuario).orElse(null);
 
         String nombreCompleto = usuario.getNombre() + " " + usuario.getApellido();
-
-        List<String> rubros = perfil.getRubros() != null && !perfil.getRubros().isEmpty()
+        BigDecimal valoracion = perfil != null ? perfil.getPromedioValoracion() : BigDecimal.ZERO;
+        String descripcion = perfil != null && perfil.getDescripcion() != null
+                ? perfil.getDescripcion()
+                : "Hola, soy " + usuario.getNombre() + " y uso ChangaYa.";
+        List<String> rubros = perfil != null && perfil.getRubros() != null && !perfil.getRubros().isEmpty()
                 ? List.of(perfil.getRubros().split(","))
                 : List.of();
 
@@ -37,8 +44,8 @@ public class PerfilPublicoServicio {
                 usuario.getIdUsuario(),
                 nombreCompleto,
                 usuario.getNombreUsuario(),
-                perfil.getPromedioValoracion(),
-                perfil.getDescripcion(),
+                valoracion,
+                descripcion,
                 rubros
         );
     }

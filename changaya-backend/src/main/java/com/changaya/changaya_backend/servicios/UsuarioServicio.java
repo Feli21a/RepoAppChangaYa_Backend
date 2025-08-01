@@ -7,9 +7,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.changaya.changaya_backend.DTOs.PerfilPublicoDTO;
 import com.changaya.changaya_backend.DTOs.UsuarioPerfilDTO;
-import com.changaya.changaya_backend.modelos.PerfilPublico;
 import com.changaya.changaya_backend.modelos.Usuario;
 import com.changaya.changaya_backend.repositorios.PerfilPublicoRepositorio;
 import com.changaya.changaya_backend.repositorios.UsuarioRepositorio;
@@ -70,27 +68,6 @@ public class UsuarioServicio {
                 descripcion,
                 imagenPerfilUrl,
                 tipoCuenta,
-                rubros
-        );
-    }
-
-    public PerfilPublicoDTO obtenerPerfilPublico(Long idUsuario) {
-        PerfilPublico perfil = perfilPublicoRepositorio.findByUsuarioIdUsuario(idUsuario)
-                .orElseThrow(() -> new RuntimeException("Perfil no encontrado"));
-
-        String nombreCompleto = perfil.getUsuario().getNombre() + " " + perfil.getUsuario().getApellido();
-
-        // Convertir rubros CSV a lista
-        List<String> rubros = perfil.getRubros() != null && !perfil.getRubros().isEmpty()
-                ? List.of(perfil.getRubros().split(","))
-                : List.of();
-
-        return new PerfilPublicoDTO(
-                perfil.getUsuario().getIdUsuario(),
-                nombreCompleto,
-                perfil.getUsuario().getNombreUsuario(),
-                perfil.getPromedioValoracion(),
-                perfil.getDescripcion(),
                 rubros
         );
     }
