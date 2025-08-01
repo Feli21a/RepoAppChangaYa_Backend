@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -14,6 +15,8 @@ import com.changaya.changaya_backend.DTOs.LoginDTO;
 import com.changaya.changaya_backend.DTOs.RegistroChangueroDTO;
 import com.changaya.changaya_backend.DTOs.RegistroClienteDTO;
 import com.changaya.changaya_backend.DTOs.UsuarioPerfilDTO;
+import com.changaya.changaya_backend.modelos.Usuario;
+import com.changaya.changaya_backend.repositorios.UsuarioRepositorio;
 import com.changaya.changaya_backend.servicios.AutenticacionServicio;
 import com.changaya.changaya_backend.servicios.JWTServicio;
 import com.changaya.changaya_backend.servicios.RegistroServicio;
@@ -35,6 +38,9 @@ public class UsuarioControlador {
 
     @Autowired
     private RegistroServicio registroServicio;
+
+    @Autowired
+    private UsuarioRepositorio usuarioRepositorio;
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody LoginDTO dto) {
@@ -80,6 +86,18 @@ public class UsuarioControlador {
             return ResponseEntity.ok(perfil);
         } catch (Exception e) {
             return ResponseEntity.status(404).body(e.getMessage());
+        }
+    }
+
+    @GetMapping("/usuarios/{id}/imagen-perfil")
+    public ResponseEntity<String> obtenerUrlImagenPerfil(@PathVariable Long id) {
+        Usuario usuario = usuarioRepositorio.findById(id)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+
+        if (usuario.getImagenPerfil() != null) {
+            return ResponseEntity.ok(usuario.getImagenPerfil().getUrl());
+        } else {
+            return ResponseEntity.noContent().build();
         }
     }
 

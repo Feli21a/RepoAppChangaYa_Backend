@@ -12,13 +12,13 @@ public class UsuarioPerfilDTO {
     private String pais;
     private double valoracion;
     private String descripcionPerfil;
-    private String imagenPerfilUrl;
     private String tipoCuenta;
     private List<String> rubros; // Nuevo campo
+    private String urlImagenPerfil;
 
     public UsuarioPerfilDTO(Long idUsuario, String email, String nombreCompleto,
             String nombreUsuario, int edad, String pais, double valoracion,
-            String descripcionPerfil, String imagenPerfilUrl, String tipoCuenta,
+            String descripcionPerfil, String urlImagenPerfil, String tipoCuenta,
             List<String> rubros) {
         this.idUsuario = idUsuario;
         this.email = email;
@@ -28,7 +28,7 @@ public class UsuarioPerfilDTO {
         this.pais = pais;
         this.valoracion = valoracion;
         this.descripcionPerfil = descripcionPerfil;
-        this.imagenPerfilUrl = imagenPerfilUrl;
+        this.urlImagenPerfil = urlImagenPerfil;
         this.tipoCuenta = tipoCuenta;
         this.rubros = rubros;
     }
@@ -98,12 +98,12 @@ public class UsuarioPerfilDTO {
         this.descripcionPerfil = descripcionPerfil;
     }
 
-    public String getImagenPerfilUrl() {
-        return imagenPerfilUrl;
+    public String getUrlImagenPerfil() {
+        return urlImagenPerfil;
     }
 
-    public void setImagenPerfilUrl(String imagenPerfilUrl) {
-        this.imagenPerfilUrl = imagenPerfilUrl;
+    public void setUrlImagenPerfil(String urlImagenPerfil) {
+        this.urlImagenPerfil = urlImagenPerfil;
     }
 
     public String getTipoCuenta() {

@@ -34,9 +34,15 @@ public class ImagenServicio {
         Usuario usuario = usuarioRepositorio.findById(idUsuario)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
 
-        // Subir imagen a Cloudinary
-        Map<?, ?> resultado = cloudinary.uploader().upload(archivo.getBytes(), ObjectUtils.emptyMap());
+        // ✅ Eliminar imagen anterior si la tiene
+        if (usuario.getImagenPerfil() != null) {
+            String publicId = extraerPublicId(usuario.getImagenPerfil().getUrl());
+            cloudinary.uploader().destroy(publicId, ObjectUtils.emptyMap());
+            imagenRepositorio.delete(usuario.getImagenPerfil());
+        }
 
+        // ✅ Subir nueva imagen a Cloudinary
+        Map<?, ?> resultado = cloudinary.uploader().upload(archivo.getBytes(), ObjectUtils.emptyMap());
         String urlImagen = resultado.get("secure_url").toString();
 
         Imagen imagen = new Imagen();
@@ -51,5 +57,12 @@ public class ImagenServicio {
         usuarioRepositorio.save(usuario);
 
         return imagen;
+    }
+
+    // 🔍 Extraer el publicId desde la URL (para eliminar en Cloudinary)
+    private String extraerPublicId(String url) {
+        String[] partes = url.split("/");
+        String nombreConExtension = partes[partes.length - 1];
+        return nombreConExtension.split("\\.")[0];
     }
 }

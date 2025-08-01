@@ -25,27 +25,28 @@ public class UsuarioServicio {
         Usuario usuario = usuarioRepositorio.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
 
-        // Edad
         int edad = Period.between(usuario.getFechaNacimiento(), LocalDate.now()).getYears();
 
-        // Descripción
+        // Descripción automática si está vacía
         String descripcion = usuario.getDescripcionPerfil();
         if (descripcion == null || descripcion.isBlank()) {
-            descripcion = "Hola mi nombre es " + usuario.getNombre();
+            descripcion = "Hola, soy " + usuario.getNombre() + " " + usuario.getApellido() + " y uso ChangaYa";
+            usuario.setDescripcionPerfil(descripcion); // ✅ Se asigna
+            usuarioRepositorio.save(usuario);          // ✅ Se persiste
         }
 
-        // Imagen por defecto
+        // Imagen de perfil
         String imagenPerfilUrl = "https://cdn-icons-png.flaticon.com/512/149/149071.png";
+        if (usuario.getImagenPerfil() != null) {
+            imagenPerfilUrl = usuario.getImagenPerfil().getUrl();
+        }
 
-        // Tipo de cuenta
         String tipoCuenta = usuario.getRol().getNombre().equalsIgnoreCase("CHANGUERO")
                 ? "changuero"
                 : "cliente";
 
-        // Valoración por defecto (luego podemos calcularla)
         double valoracion = 0.0;
 
-        // === NUEVO: obtener rubros si es changuero ===
         List<String> rubros = new java.util.ArrayList<>();
         if (tipoCuenta.equals("changuero")) {
             perfilPublicoRepositorio.findByUsuarioIdUsuario(usuario.getIdUsuario())
