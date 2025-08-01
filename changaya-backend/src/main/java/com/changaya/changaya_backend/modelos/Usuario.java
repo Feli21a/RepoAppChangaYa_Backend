@@ -12,6 +12,7 @@ import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
 @Entity
@@ -53,6 +54,10 @@ public class Usuario {
 
     private String telefono;
 
+    @OneToOne(cascade = jakarta.persistence.CascadeType.ALL)
+    @JoinColumn(name = "id_imagen_perfil")
+    private Imagen imagenPerfil;
+
     @Column(name = "descripcionPerfil")
     private String descripcionPerfil;
 
@@ -93,7 +98,7 @@ public class Usuario {
             LocalDate fechaNacimiento, String pais, String nombreUsuario, String email, String descripcionPerfil,
             String contrasena, String telefono, Boolean estadoConexion, String estadoDisponibilidad,
             Boolean verificado, LocalDateTime ultimaConexion, Boolean emailConfirmado,
-            LocalDateTime fechaRegistro, Suscripcion suscripcion) {
+            LocalDateTime fechaRegistro, Suscripcion suscripcion, Imagen imagenPerfil) {
         this.idUsuario = idUsuario;
         this.cedula = cedula;
         this.nombre = nombre;
@@ -106,6 +111,7 @@ public class Usuario {
         this.contrasena = contrasena;
         this.telefono = telefono;
         this.descripcionPerfil = descripcionPerfil;
+        this.imagenPerfil = imagenPerfil;
         this.estadoConexion = estadoConexion;
         this.estadoDisponibilidad = estadoDisponibilidad;
         this.verificado = verificado;
@@ -210,6 +216,14 @@ public class Usuario {
 
     public void setDescripcionPerfil(String descripcionPerfil) {
         this.descripcionPerfil = descripcionPerfil;
+    }
+
+    public Imagen getImagenPerfil() {
+        return imagenPerfil;
+    }
+
+    public void setImagenPerfil(Imagen imagenPerfil) {
+        this.imagenPerfil = imagenPerfil;
     }
 
     public Boolean getEstadoConexion() {

@@ -2,8 +2,12 @@ package com.changaya.changaya_backend.modelos;
 
 import java.time.LocalDateTime;
 
+import com.changaya.changaya_backend.enums.TipoImagen;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -32,36 +36,71 @@ public class Imagen {
     @JoinColumn(name = "id_usuario")
     private Usuario usuario;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "tipo", nullable = false)
+    private TipoImagen tipo;
+
     // === Constructor vacío ===
-    public Imagen() {}
+    public Imagen() {
+    }
 
     // === Constructor completo ===
-    public Imagen(Long id, String url, String descripcion, LocalDateTime fechaSubida, Usuario usuario) {
+    public Imagen(Long id, String url, String descripcion, LocalDateTime fechaSubida, Usuario usuario, TipoImagen tipo) {
         this.idImagen = id;
         this.url = url;
         this.descripcion = descripcion;
         this.fechaSubida = fechaSubida;
         this.usuario = usuario;
+        this.tipo = tipo;
     }
 
     // === Getters y Setters ===
-    public Long getIdImagen() { return idImagen; }
+    public Long getIdImagen() {
+        return idImagen;
+    }
 
-    public void setIdImagen(Long id) { this.idImagen = id; }
+    public void setIdImagen(Long id) {
+        this.idImagen = id;
+    }
 
-    public String getUrl() { return url; }
+    public String getUrl() {
+        return url;
+    }
 
-    public void setUrl(String url) { this.url = url; }
+    public void setUrl(String url) {
+        this.url = url;
+    }
 
-    public String getDescripcion() { return descripcion; }
+    public String getDescripcion() {
+        return descripcion;
+    }
 
-    public void setDescripcion(String descripcion) { this.descripcion = descripcion; }
+    public void setDescripcion(String descripcion) {
+        this.descripcion = descripcion;
+    }
 
-    public LocalDateTime getFechaSubida() { return fechaSubida; }
+    public LocalDateTime getFechaSubida() {
+        return fechaSubida;
+    }
 
-    public void setFechaSubida(LocalDateTime fechaSubida) { this.fechaSubida = fechaSubida; }
+    public void setFechaSubida(LocalDateTime fechaSubida) {
+        this.fechaSubida = fechaSubida;
+    }
 
-    public Usuario getUsuario() { return usuario; }
+    public Usuario getUsuario() {
+        return usuario;
+    }
 
-    public void setUsuario(Usuario usuario) { this.usuario = usuario; }
+    public void setUsuario(Usuario usuario) {
+        this.usuario = usuario;
+    }
+
+    public TipoImagen getTipo() {
+        return tipo;
+    }
+
+    public void setTipo(TipoImagen tipo) {
+        this.tipo = tipo;
+    }
+
 }
