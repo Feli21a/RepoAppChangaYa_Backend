@@ -11,15 +11,19 @@ public class PerfilPublicoDTO {
     private BigDecimal promedioValoracion;
     private String descripcion;
     private List<String> rubros;
+    private int edad; // ✅ NUEVO
+    private String pais; // ✅ NUEVO
 
     public PerfilPublicoDTO(Long idUsuario, String nombreCompleto, String nombreUsuario,
-            BigDecimal promedioValoracion, String descripcion, List<String> rubros) {
+            BigDecimal promedioValoracion, String descripcion, List<String> rubros, int edad, String pais) {
         this.idUsuario = idUsuario;
         this.nombreCompleto = nombreCompleto;
         this.nombreUsuario = nombreUsuario;
         this.promedioValoracion = promedioValoracion;
         this.descripcion = descripcion;
         this.rubros = rubros;
+        this.edad = edad;
+        this.pais = pais;
     }
 
     // Getters y Setters
@@ -70,4 +74,21 @@ public class PerfilPublicoDTO {
     public void setRubros(List<String> rubros) {
         this.rubros = rubros;
     }
+
+    public int getEdad() {
+        return edad;
+    }
+
+    public void setEdad(int edad) {
+        this.edad = edad;
+    }
+
+    public String getPais() {
+        return pais;
+    }
+
+    public void setPais(String pais) {
+        this.pais = pais;
+    }
+
 }

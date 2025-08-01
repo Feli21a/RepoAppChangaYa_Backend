@@ -1,6 +1,8 @@
 package com.changaya.changaya_backend.servicios;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.Period;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,12 +35,20 @@ public class PerfilPublicoServicio {
 
         String nombreCompleto = usuario.getNombre() + " " + usuario.getApellido();
         BigDecimal valoracion = perfil != null ? perfil.getPromedioValoracion() : BigDecimal.ZERO;
-        String descripcion = perfil != null && perfil.getDescripcion() != null
+        String descripcion = (perfil != null && perfil.getDescripcion() != null)
                 ? perfil.getDescripcion()
                 : "Hola, soy " + usuario.getNombre() + " y uso ChangaYa.";
-        List<String> rubros = perfil != null && perfil.getRubros() != null && !perfil.getRubros().isEmpty()
+        List<String> rubros = (perfil != null && perfil.getRubros() != null && !perfil.getRubros().isEmpty())
                 ? List.of(perfil.getRubros().split(","))
                 : List.of();
+
+        // 🧮 Calcular edad
+        int edad = usuario.getFechaNacimiento() != null
+                ? Period.between(usuario.getFechaNacimiento(), LocalDate.now()).getYears()
+                : 0;
+
+        // 🌎 Obtener país
+        String pais = usuario.getPais() != null ? usuario.getPais() : "-";
 
         return new PerfilPublicoDTO(
                 usuario.getIdUsuario(),
@@ -46,7 +56,9 @@ public class PerfilPublicoServicio {
                 usuario.getNombreUsuario(),
                 valoracion,
                 descripcion,
-                rubros
+                rubros,
+                edad,
+                pais
         );
     }
 
