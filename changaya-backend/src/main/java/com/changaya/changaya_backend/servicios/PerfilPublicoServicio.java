@@ -49,6 +49,9 @@ public class PerfilPublicoServicio {
 
         // 🌎 Obtener país
         String pais = usuario.getPais() != null ? usuario.getPais() : "-";
+        String urlImagenPerfil = (usuario.getImagenPerfil() != null)
+                ? usuario.getImagenPerfil().getUrl()
+                : "https://cdn-icons-png.flaticon.com/512/149/149071.png";
 
         return new PerfilPublicoDTO(
                 usuario.getIdUsuario(),
@@ -58,8 +61,10 @@ public class PerfilPublicoServicio {
                 descripcion,
                 rubros,
                 edad,
-                pais
+                pais,
+                urlImagenPerfil // ✅ AHORA SE INCLUYE
         );
+
     }
 
     // Métodos futuros: actualizarPerfilPublico, crearPerfilPublico, etc.

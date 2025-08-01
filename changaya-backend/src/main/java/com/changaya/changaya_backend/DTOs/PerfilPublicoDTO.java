@@ -13,9 +13,11 @@ public class PerfilPublicoDTO {
     private List<String> rubros;
     private int edad; // ✅ NUEVO
     private String pais; // ✅ NUEVO
+    private String urlImagenPerfil;
 
     public PerfilPublicoDTO(Long idUsuario, String nombreCompleto, String nombreUsuario,
-            BigDecimal promedioValoracion, String descripcion, List<String> rubros, int edad, String pais) {
+            BigDecimal promedioValoracion, String descripcion, List<String> rubros,
+            int edad, String pais, String urlImagenPerfil) {
         this.idUsuario = idUsuario;
         this.nombreCompleto = nombreCompleto;
         this.nombreUsuario = nombreUsuario;
@@ -24,6 +26,7 @@ public class PerfilPublicoDTO {
         this.rubros = rubros;
         this.edad = edad;
         this.pais = pais;
+        this.urlImagenPerfil = urlImagenPerfil;
     }
 
     // Getters y Setters
@@ -89,6 +92,14 @@ public class PerfilPublicoDTO {
 
     public void setPais(String pais) {
         this.pais = pais;
+    }
+
+    public String getUrlImagenPerfil() {
+        return urlImagenPerfil;
+    }
+
+    public void setUrlImagenPerfil(String urlImagenPerfil) {
+        this.urlImagenPerfil = urlImagenPerfil;
     }
 
 }

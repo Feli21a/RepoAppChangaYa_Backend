@@ -27,10 +27,16 @@ public class ImagenControlador {
     public ResponseEntity<String> subirImagenPerfil(@PathVariable Long idUsuario,
             @RequestParam("archivo") MultipartFile archivo) {
         try {
+            System.out.println("📸 Nombre: " + archivo.getOriginalFilename());
+            System.out.println("📐 Tamaño: " + archivo.getSize());
+            System.out.println("📄 Tipo: " + archivo.getContentType());
+
             Imagen imagen = imagenServicio.subirImagenPerfil(idUsuario, archivo);
             return ResponseEntity.ok(imagen.getUrl());
         } catch (IOException e) {
+            e.printStackTrace(); // 👈 imprimí el stacktrace
             return ResponseEntity.internalServerError().body("Error al subir la imagen");
         }
     }
+
 }

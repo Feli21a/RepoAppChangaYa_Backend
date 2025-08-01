@@ -36,9 +36,14 @@ public class ImagenServicio {
 
         // ✅ Eliminar imagen anterior si la tiene
         if (usuario.getImagenPerfil() != null) {
-            String publicId = extraerPublicId(usuario.getImagenPerfil().getUrl());
-            cloudinary.uploader().destroy(publicId, ObjectUtils.emptyMap());
-            imagenRepositorio.delete(usuario.getImagenPerfil());
+            try {
+                String publicId = extraerPublicId(usuario.getImagenPerfil().getUrl());
+                System.out.println("🧼 Eliminando imagen anterior: " + publicId);
+                cloudinary.uploader().destroy(publicId, ObjectUtils.emptyMap());
+                imagenRepositorio.delete(usuario.getImagenPerfil());
+            } catch (Exception e) {
+                System.out.println("❌ Error eliminando imagen anterior: " + e.getMessage());
+            }
         }
 
         // ✅ Subir nueva imagen a Cloudinary
@@ -61,8 +66,14 @@ public class ImagenServicio {
 
     // 🔍 Extraer el publicId desde la URL (para eliminar en Cloudinary)
     private String extraerPublicId(String url) {
-        String[] partes = url.split("/");
-        String nombreConExtension = partes[partes.length - 1];
-        return nombreConExtension.split("\\.")[0];
+        try {
+            String[] partes = url.split("/");
+            String nombreConExtension = partes[partes.length - 1];
+            return nombreConExtension.split("\\.")[0];
+        } catch (Exception e) {
+            System.out.println("❌ Error al extraer publicId: " + url);
+            return "";
+        }
     }
+
 }

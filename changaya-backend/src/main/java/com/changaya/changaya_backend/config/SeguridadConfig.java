@@ -41,9 +41,10 @@ public class SeguridadConfig {
                         "/api/configuracion/actualizar",
                         "/api/estado-disponibilidad/actualizar",
                         "/api/configuracion/**",
-                        "/api/perfiles/publico/**",
-                        "/api/imagenes/perfil/**"
+                        "/api/perfiles/publico/**"
                 ).permitAll()
+                .requestMatchers("/api/imagenes/perfil/**").permitAll()
+                // 👈 nuevo
                 .anyRequest().authenticated() // ⬅️ solo esta
                 )
                 .addFilterBefore(new JWTAutenticacionFiltro(jwtServicio), UsernamePasswordAuthenticationFilter.class)
