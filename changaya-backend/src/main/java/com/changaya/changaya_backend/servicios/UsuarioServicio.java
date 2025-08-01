@@ -36,10 +36,10 @@ public class UsuarioServicio {
         }
 
         // Imagen de perfil
-        String imagenPerfilUrl = "https://cdn-icons-png.flaticon.com/512/149/149071.png";
-        if (usuario.getImagenPerfil() != null) {
-            imagenPerfilUrl = usuario.getImagenPerfil().getUrl();
-        }
+        // Imagen de perfil
+        String imagenPerfilUrl = (usuario.getImagenPerfil() != null)
+                ? usuario.getImagenPerfil().getUrl()
+                : "https://cdn-icons-png.flaticon.com/512/149/149071.png";
 
         String tipoCuenta = usuario.getRol().getNombre().equalsIgnoreCase("CHANGUERO")
                 ? "changuero"
