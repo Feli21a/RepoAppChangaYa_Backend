@@ -1,8 +1,10 @@
 package com.changaya.changaya_backend.controladores;
 
 import java.io.IOException;
+import java.util.List;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -37,6 +39,24 @@ public class ImagenControlador {
             e.printStackTrace(); // 👈 imprimí el stacktrace
             return ResponseEntity.internalServerError().body("Error al subir la imagen");
         }
+    }
+
+    @PostMapping("/portafolio/{idUsuario}")
+    public ResponseEntity<String> subirImagenPortafolio(@PathVariable Long idUsuario,
+            @RequestParam("archivo") MultipartFile archivo,
+            @RequestParam(name = "descripcion", required = false) String descripcion) {
+        try {
+            Imagen imagen = imagenServicio.subirImagenPortafolio(idUsuario, archivo, descripcion);
+            return ResponseEntity.ok(imagen.getUrl());
+        } catch (IOException e) {
+            e.printStackTrace();
+            return ResponseEntity.internalServerError().body("Error al subir imagen al portafolio");
+        }
+    }
+
+    @GetMapping("/portafolio/{idUsuario}")
+    public ResponseEntity<List<Imagen>> obtenerPortafolio(@PathVariable Long idUsuario) {
+        return ResponseEntity.ok(imagenServicio.obtenerImagenesPortafolio(idUsuario));
     }
 
 }

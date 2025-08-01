@@ -1,7 +1,12 @@
 package com.changaya.changaya_backend.modelos;
 
+import java.util.List;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.PrimaryKeyJoinColumn;
 import jakarta.persistence.Table;
 
@@ -13,10 +18,14 @@ public class UsuarioChanguero extends Usuario {
     @Column(name = "rubros")
     private String rubros;
 
+    @OneToMany(mappedBy = "usuario")
+    @JsonIgnore // para evitar recursividad en serialización
+    private List<Imagen> portfolios;
+
     public UsuarioChanguero() {
     }
 
-    public UsuarioChanguero(Usuario usuarioBase, String rubros) {
+    public UsuarioChanguero(Usuario usuarioBase, String rubros, List<Imagen> portfolios) {
         // Copiar atributos del usuario base a este
         this.setIdUsuario(usuarioBase.getIdUsuario());
         this.setCedula(usuarioBase.getCedula());
@@ -33,6 +42,7 @@ public class UsuarioChanguero extends Usuario {
         this.setRol(usuarioBase.getRol());
 
         this.rubros = rubros;
+        this.portfolios = portfolios;
     }
 
     public String getRubros() {
@@ -41,5 +51,13 @@ public class UsuarioChanguero extends Usuario {
 
     public void setRubros(String rubros) {
         this.rubros = rubros;
+    }
+
+    public List<Imagen> getPortfolios() {
+        return portfolios;
+    }
+
+    public void setPortfolios(List<Imagen> portfolios) {
+        this.portfolios = portfolios;
     }
 }

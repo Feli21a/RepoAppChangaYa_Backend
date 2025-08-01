@@ -13,6 +13,7 @@ import org.springframework.web.server.ResponseStatusException;
 import com.changaya.changaya_backend.DTOs.PerfilPublicoDTO;
 import com.changaya.changaya_backend.modelos.PerfilPublico;
 import com.changaya.changaya_backend.modelos.Usuario;
+import com.changaya.changaya_backend.repositorios.ImagenRepositorio;
 import com.changaya.changaya_backend.repositorios.PerfilPublicoRepositorio;
 import com.changaya.changaya_backend.repositorios.UsuarioRepositorio;
 
@@ -24,6 +25,9 @@ public class PerfilPublicoServicio {
 
     @Autowired
     private UsuarioRepositorio usuarioRepositorio;
+
+    @Autowired
+    private ImagenRepositorio imagenRepositorio;
 
     public PerfilPublicoDTO obtenerPerfilPublico(Long idUsuario) {
         Usuario usuario = usuarioRepositorio.findById(idUsuario)
@@ -53,6 +57,12 @@ public class PerfilPublicoServicio {
                 ? usuario.getImagenPerfil().getUrl()
                 : "https://cdn-icons-png.flaticon.com/512/149/149071.png";
 
+        List<String> urlsPortafolio = imagenRepositorio
+                .findByUsuarioIdUsuarioAndTipo(idUsuario, com.changaya.changaya_backend.enums.TipoImagen.PORTFOLIO)
+                .stream()
+                .map(imagen -> imagen.getUrl())
+                .toList();
+
         return new PerfilPublicoDTO(
                 usuario.getIdUsuario(),
                 nombreCompleto,
@@ -62,7 +72,8 @@ public class PerfilPublicoServicio {
                 rubros,
                 edad,
                 pais,
-                urlImagenPerfil // ✅ AHORA SE INCLUYE
+                urlImagenPerfil, // ✅ AHORA SE INCLUYE
+                urlsPortafolio
         );
 
     }

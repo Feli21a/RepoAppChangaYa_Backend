@@ -2,6 +2,7 @@ package com.changaya.changaya_backend.servicios;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.stereotype.Service;
@@ -62,6 +63,32 @@ public class ImagenServicio {
         usuarioRepositorio.save(usuario);
 
         return imagen;
+    }
+
+    public Imagen subirImagenPortafolio(Long idUsuario, MultipartFile archivo, String descripcion) throws IOException {
+        Usuario usuario = usuarioRepositorio.findById(idUsuario)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+
+        // ✅ Verificación de tipo de usuario
+        if (!usuario.getRol().getNombre().equalsIgnoreCase("CHANGUERO")) {
+            throw new RuntimeException("Solo los usuarios changueros pueden subir imágenes al portafolio.");
+        }
+
+        Map<?, ?> resultado = cloudinary.uploader().upload(archivo.getBytes(), ObjectUtils.emptyMap());
+        String urlImagen = resultado.get("secure_url").toString();
+
+        Imagen imagen = new Imagen();
+        imagen.setUrl(urlImagen);
+        imagen.setDescripcion(descripcion);
+        imagen.setFechaSubida(LocalDateTime.now());
+        imagen.setUsuario(usuario);
+        imagen.setTipo(TipoImagen.PORTFOLIO);
+
+        return imagenRepositorio.save(imagen);
+    }
+
+    public List<Imagen> obtenerImagenesPortafolio(Long idUsuario) {
+        return imagenRepositorio.findByUsuarioIdUsuarioAndTipo(idUsuario, TipoImagen.PORTFOLIO);
     }
 
     // 🔍 Extraer el publicId desde la URL (para eliminar en Cloudinary)

@@ -15,11 +15,12 @@ public class UsuarioPerfilDTO {
     private String tipoCuenta;
     private List<String> rubros; // Nuevo campo
     private String urlImagenPerfil;
+    private List<String> urlsPortafolio;
 
     public UsuarioPerfilDTO(Long idUsuario, String email, String nombreCompleto,
             String nombreUsuario, int edad, String pais, double valoracion,
             String descripcionPerfil, String urlImagenPerfil, String tipoCuenta,
-            List<String> rubros) {
+            List<String> rubros, List<String> urlsPortafolio) {
         this.idUsuario = idUsuario;
         this.email = email;
         this.nombreCompleto = nombreCompleto;
@@ -31,6 +32,7 @@ public class UsuarioPerfilDTO {
         this.urlImagenPerfil = urlImagenPerfil;
         this.tipoCuenta = tipoCuenta;
         this.rubros = rubros;
+        this.urlsPortafolio = urlsPortafolio;
     }
 
     // Getters y setters
@@ -122,4 +124,12 @@ public class UsuarioPerfilDTO {
         this.rubros = rubros;
     }
 
+    public List<String> getUrlsPortafolio() {
+        return urlsPortafolio;
+    }
+
+    public void setUrlsPortafolio(List<String> urlsPortafolio) {
+        this.urlsPortafolio = urlsPortafolio;
+
+    }
 }
