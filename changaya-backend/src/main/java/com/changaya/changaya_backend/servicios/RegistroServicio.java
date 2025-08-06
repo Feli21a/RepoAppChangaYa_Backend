@@ -129,6 +129,8 @@ public class RegistroServicio {
             changuero.setContrasena(passwordEncoder.encode(dto.getContrasena()));
             changuero.setTerminosAceptados(true);
             changuero.setRol(rolChanguero);
+            changuero.setChangasRealizadas(0);
+            
 
 // campo propio
             changuero.setRubros((dto.getRubros() != null && !dto.getRubros().isEmpty())
