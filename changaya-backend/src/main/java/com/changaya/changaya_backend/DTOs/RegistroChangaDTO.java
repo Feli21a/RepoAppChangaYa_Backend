@@ -22,8 +22,7 @@ public class RegistroChangaDTO {
 
     // Campos opcionales según tipo
     private Integer duracionEstimada; // Para Tradicional
-    private BigDecimal duracionHoras; // Para Express (si quieres)
-
+    
     public RegistroChangaDTO() {
     }
 
@@ -116,11 +115,5 @@ public class RegistroChangaDTO {
         this.duracionEstimada = duracionEstimada;
     }
 
-    public BigDecimal getDuracionHoras() {
-        return duracionHoras;
-    }
-
-    public void setDuracionHoras(BigDecimal duracionHoras) {
-        this.duracionHoras = duracionHoras;
-    }
+    
 }

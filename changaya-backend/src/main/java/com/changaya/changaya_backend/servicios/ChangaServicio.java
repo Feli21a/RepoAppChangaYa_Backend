@@ -19,6 +19,8 @@ import com.changaya.changaya_backend.repositorios.ChangaTradicionalRepositorio;
 import com.changaya.changaya_backend.repositorios.RubroRepositorio;
 import com.changaya.changaya_backend.repositorios.UsuarioRepositorio;
 
+import jakarta.transaction.Transactional;
+
 @Service
 public class ChangaServicio {
 
@@ -40,46 +42,52 @@ public class ChangaServicio {
         this.changaTradicionalRepositorio = changaTradicionalRepositorio;
         this.changaExpressRepositorio = changaExpressRepositorio;
     }
+    @Transactional
+public void crearChangaDesdeDTO(RegistroChangaDTO dto) {
+    Usuario usuario = usuarioRepositorio.findById(dto.getIdUsuario())
+            .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
 
-    public void crearChangaDesdeDTO(RegistroChangaDTO dto) {
-        Usuario usuario = usuarioRepositorio.findById(dto.getIdUsuario())
-                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+    Rubro rubro = rubroRepositorio.findById(dto.getIdRubro())
+            .orElseThrow(() -> new RuntimeException("Rubro no encontrado"));
 
-        Rubro rubro = rubroRepositorio.findById(dto.getIdRubro())
-                .orElseThrow(() -> new RuntimeException("Rubro no encontrado"));
+    LocalDateTime ahora = LocalDateTime.now();
 
-        LocalDateTime ahora = LocalDateTime.now();
+    Changa changa = new Changa();
+    changa.setUsuario(usuario);
+    changa.setRubro(rubro);
+    changa.setFechaCreacion(ahora);
+    changa.setFechaLimite(ahora.plusDays(20));
+    changa.setFechaRealizacion(dto.getFechaRealizacion());
+    changa.setPresupuesto(dto.getPresupuesto());
+    changa.setEstado(dto.getEstado());
+    changa.setTipoChanga(dto.getTipoChanga());
+    changa.setTitulo(dto.getTitulo());
+    changa.setDescripcion(dto.getDescripcion());
+    changa.setUbicacion(dto.getUbicacion());
+    changa.setObservaciones(dto.getObservaciones());
 
-        Changa changa = new Changa();
-        changa.setUsuario(usuario);
-        changa.setRubro(rubro);
-        changa.setFechaCreacion(ahora);
-        changa.setFechaLimite(ahora.plusDays(20));
-        changa.setFechaRealizacion(dto.getFechaRealizacion());
-        changa.setPresupuesto(dto.getPresupuesto());
-        changa.setEstado(dto.getEstado());
-        changa.setTipoChanga(dto.getTipoChanga());
-        changa.setTitulo(dto.getTitulo());
-        changa.setDescripcion(dto.getDescripcion());
-        changa.setUbicacion(dto.getUbicacion());
-        changa.setObservaciones(dto.getObservaciones());
+    Changa changaGuardada = changaRepositorio.save(changa);
 
-        Changa changaGuardada = changaRepositorio.save(changa);
+    if ("TRADICIONAL".equalsIgnoreCase(dto.getTipoChanga())) {
+        ChangaTradicional ct = new ChangaTradicional();
+        ct.setChanga(changaGuardada);
+        ct.setDuracionEstimada(dto.getDuracionEstimada());
+        changaTradicionalRepositorio.save(ct);
 
-        if ("TRADICIONAL".equalsIgnoreCase(dto.getTipoChanga())) {
-            ChangaTradicional ct = new ChangaTradicional();
-            ct.setChanga(changaGuardada);
-            ct.setDuracionEstimada(dto.getDuracionEstimada());
-            changaTradicionalRepositorio.save(ct);
-        } else if ("EXPRESS".equalsIgnoreCase(dto.getTipoChanga())) {
-            ChangaExpress ce = new ChangaExpress();
-            ce.setChanga(changaGuardada);
-            ce.setDuracionHoras(dto.getDuracionHoras());
-            changaExpressRepositorio.save(ce);
-        } else {
-            throw new RuntimeException("Tipo de changa no válido: " + dto.getTipoChanga());
+    } else if ("EXPRESS".equalsIgnoreCase(dto.getTipoChanga())) {
+        if (dto.getFechaRealizacion() == null) {
+            throw new RuntimeException("La fecha de realización es obligatoria para una changa EXPRESS");
         }
+
+        ChangaExpress ce = new ChangaExpress();
+        ce.setChanga(changaGuardada);
+        ce.setFechaRealizacion(dto.getFechaRealizacion()); // ✅ Línea agregada
+        changaExpressRepositorio.save(ce);
+
+    } else {
+        throw new RuntimeException("Tipo de changa no válido: " + dto.getTipoChanga());
     }
+}
 
     //  Nuevo método para RF9
     public List<ChangaResumenDTO> listarChangasParaExploracion() {
