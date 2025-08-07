@@ -1,13 +1,17 @@
 package com.changaya.changaya_backend.controladores;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.changaya.changaya_backend.DTOs.ChangaResumenDTO;
 import com.changaya.changaya_backend.DTOs.RegistroChangaDTO;
 import com.changaya.changaya_backend.servicios.ChangaServicio;
 
@@ -40,5 +44,16 @@ public class ChangaControlador {
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body("Error al registrar la changa: " + e.getMessage());
         }
+    }
+
+    /**
+     * Endpoint para explorar changas activas, ordenadas por tipo y fecha.
+     *
+     * @return Lista de changas disponibles para mostrar al changuero.
+     */
+    @GetMapping("/explorar")
+    public ResponseEntity<List<ChangaResumenDTO>> explorarChangas() {
+        List<ChangaResumenDTO> changas = changaServicio.listarChangasParaExploracion();
+        return ResponseEntity.ok(changas);
     }
 }

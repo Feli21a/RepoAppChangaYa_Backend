@@ -1,9 +1,12 @@
 package com.changaya.changaya_backend.servicios;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
+import com.changaya.changaya_backend.DTOs.ChangaResumenDTO;
 import com.changaya.changaya_backend.DTOs.RegistroChangaDTO;
 import com.changaya.changaya_backend.modelos.Changa;
 import com.changaya.changaya_backend.modelos.ChangaExpress;
@@ -47,22 +50,15 @@ public class ChangaServicio {
 
         LocalDateTime ahora = LocalDateTime.now();
 
-        // Crear Changa base
         Changa changa = new Changa();
         changa.setUsuario(usuario);
         changa.setRubro(rubro);
         changa.setFechaCreacion(ahora);
-
-        // Calculamos fecha límite automáticamente (+20 días)
         changa.setFechaLimite(ahora.plusDays(20));
-
-        // La fecha de realización se sigue obteniendo del DTO (obligatoria en Express, opcional en Tradicional)
         changa.setFechaRealizacion(dto.getFechaRealizacion());
-
         changa.setPresupuesto(dto.getPresupuesto());
         changa.setEstado(dto.getEstado());
         changa.setTipoChanga(dto.getTipoChanga());
-
         changa.setTitulo(dto.getTitulo());
         changa.setDescripcion(dto.getDescripcion());
         changa.setUbicacion(dto.getUbicacion());
@@ -85,4 +81,20 @@ public class ChangaServicio {
         }
     }
 
+    //  Nuevo método para RF9
+    public List<ChangaResumenDTO> listarChangasParaExploracion() {
+        List<Changa> changasActivas = changaRepositorio.findByEstadoOrderByTipoChangaAscFechaCreacionDesc("ACTIVA");
+
+        return changasActivas.stream()
+                .map(ch -> new ChangaResumenDTO(
+                        ch.getIdChanga(),
+                        ch.getTitulo(),
+                        ch.getTipoChanga(),
+                        ch.getRubro().getNombre(), // getNombre() en Rubro
+                        ch.getUbicacion(),
+                        ch.getPresupuesto(),
+                        ch.getFechaCreacion()
+                ))
+                .collect(Collectors.toList());
+    }
 }

@@ -42,6 +42,7 @@ public class SeguridadConfig {
                         "/api/estado-disponibilidad/actualizar",
                         "/api/configuracion/**",
                         "/api/perfiles/publico/**",
+                        "api/changas/explorar/**",
                         "/api/imagenes/portfolio/**"
                 ).permitAll()
                 .requestMatchers("/api/imagenes/perfil/**").permitAll()

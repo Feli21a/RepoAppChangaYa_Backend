@@ -20,4 +20,6 @@ public interface ChangaRepositorio extends JpaRepository<Changa, Long> {
 
     
     List<Changa> findByUsuarioIdUsuarioAndEstado(Long idUsuario, String estado);
+    
+    List<Changa> findByEstadoOrderByTipoChangaAscFechaCreacionDesc(String estado);
 }

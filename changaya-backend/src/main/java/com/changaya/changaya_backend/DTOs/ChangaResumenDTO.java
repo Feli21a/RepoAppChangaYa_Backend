@@ -1,0 +1,84 @@
+package com.changaya.changaya_backend.DTOs;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
+public class ChangaResumenDTO {
+
+    private Long idChanga;
+    private String titulo;
+    private String tipoChanga;
+    private String rubro;
+    private String ubicacion;
+    private BigDecimal presupuesto;
+    private LocalDateTime fechaPublicacion;
+
+    // Constructor completo
+    public ChangaResumenDTO(Long idChanga, String titulo, String tipoChanga, String rubro,
+                            String ubicacion, BigDecimal presupuesto, LocalDateTime fechaPublicacion) {
+        this.idChanga = idChanga;
+        this.titulo = titulo;
+        this.tipoChanga = tipoChanga;
+        this.rubro = rubro;
+        this.ubicacion = ubicacion;
+        this.presupuesto = presupuesto;
+        this.fechaPublicacion = fechaPublicacion;
+    }
+
+    // Getters y Setters
+    public Long getIdChanga() {
+        return idChanga;
+    }
+
+    public void setIdChanga(Long idChanga) {
+        this.idChanga = idChanga;
+    }
+
+    public String getTitulo() {
+        return titulo;
+    }
+
+    public void setTitulo(String titulo) {
+        this.titulo = titulo;
+    }
+
+    public String getTipoChanga() {
+        return tipoChanga;
+    }
+
+    public void setTipoChanga(String tipoChanga) {
+        this.tipoChanga = tipoChanga;
+    }
+
+    public String getRubro() {
+        return rubro;
+    }
+
+    public void setRubro(String rubro) {
+        this.rubro = rubro;
+    }
+
+    public String getUbicacion() {
+        return ubicacion;
+    }
+
+    public void setUbicacion(String ubicacion) {
+        this.ubicacion = ubicacion;
+    }
+
+    public BigDecimal getPresupuesto() {
+        return presupuesto;
+    }
+
+    public void setPresupuesto(BigDecimal presupuesto) {
+        this.presupuesto = presupuesto;
+    }
+
+    public LocalDateTime getFechaPublicacion() {
+        return fechaPublicacion;
+    }
+
+    public void setFechaPublicacion(LocalDateTime fechaPublicacion) {
+        this.fechaPublicacion = fechaPublicacion;
+    }
+}
