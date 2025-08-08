@@ -7,10 +7,12 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 
 import com.changaya.changaya_backend.DTOs.ChangaResumenDTO;
+import com.changaya.changaya_backend.DTOs.DetalleChangaDTO;
 import com.changaya.changaya_backend.DTOs.RegistroChangaDTO;
 import com.changaya.changaya_backend.modelos.Changa;
 import com.changaya.changaya_backend.modelos.ChangaExpress;
 import com.changaya.changaya_backend.modelos.ChangaTradicional;
+import com.changaya.changaya_backend.modelos.Imagen;
 import com.changaya.changaya_backend.modelos.Rubro;
 import com.changaya.changaya_backend.modelos.Usuario;
 import com.changaya.changaya_backend.repositorios.ChangaExpressRepositorio;
@@ -89,7 +91,7 @@ public void crearChangaDesdeDTO(RegistroChangaDTO dto) {
     }
 }
 
-    //  Nuevo método para RF9
+    
     public List<ChangaResumenDTO> listarChangasParaExploracion() {
         List<Changa> changasActivas = changaRepositorio.findByEstadoOrderByTipoChangaAscFechaCreacionDesc("ACTIVA");
 
@@ -105,4 +107,32 @@ public void crearChangaDesdeDTO(RegistroChangaDTO dto) {
                 ))
                 .collect(Collectors.toList());
     }
+
+public DetalleChangaDTO obtenerDetalleChanga(Long idChanga) {
+    Changa changa = changaRepositorio.findById(idChanga)
+            .orElseThrow(() -> new RuntimeException("Changa no encontrada"));
+
+    Usuario cliente = changa.getUsuario();
+    Imagen imagenPerfil = cliente.getImagenPerfil();
+
+    String fotoUrl = imagenPerfil != null ? imagenPerfil.getUrl() : null;
+
+    String distancia = changa.getUbicacion() != null ? "Distancia aproximada disponible" : "Distancia no disponible";
+
+    return new DetalleChangaDTO(
+            changa.getIdChanga(),
+            changa.getTitulo(),
+            changa.getDescripcion(),
+            changa.getRubro().getNombre(),
+            changa.getUbicacion(),
+            changa.getPresupuesto(),
+            changa.getTipoChanga(),
+            cliente.getNombre(),
+            fotoUrl,
+            distancia,
+            changa.getEstado()
+    );
+}
+
+
 }

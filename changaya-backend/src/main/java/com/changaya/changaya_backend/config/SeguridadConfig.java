@@ -43,7 +43,8 @@ public class SeguridadConfig {
                         "/api/configuracion/**",
                         "/api/perfiles/publico/**",
                         "api/changas/explorar/**",
-                        "/api/imagenes/portfolio/**"
+                        "/api/imagenes/portfolio/**",
+                        "/api/changas/detalle/**"
                 ).permitAll()
                 .requestMatchers("/api/imagenes/perfil/**").permitAll()
                 // 👈 nuevo

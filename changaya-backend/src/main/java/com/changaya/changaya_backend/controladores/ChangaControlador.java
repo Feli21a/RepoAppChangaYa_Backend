@@ -6,12 +6,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.changaya.changaya_backend.DTOs.ChangaResumenDTO;
+import com.changaya.changaya_backend.DTOs.DetalleChangaDTO;
 import com.changaya.changaya_backend.DTOs.RegistroChangaDTO;
 import com.changaya.changaya_backend.servicios.ChangaServicio;
 
@@ -56,4 +58,10 @@ public class ChangaControlador {
         List<ChangaResumenDTO> changas = changaServicio.listarChangasParaExploracion();
         return ResponseEntity.ok(changas);
     }
+
+    @GetMapping("/detalle/{id}")
+public ResponseEntity<DetalleChangaDTO> obtenerDetalleChanga(@PathVariable Long id) {
+    DetalleChangaDTO detalle = changaServicio.obtenerDetalleChanga(id);
+    return ResponseEntity.ok(detalle);
+}
 }
