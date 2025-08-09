@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.changaya.changaya_backend.DTOs.ChangaResumenDTO;
@@ -54,14 +55,17 @@ public class ChangaControlador {
      * @return Lista de changas disponibles para mostrar al changuero.
      */
     @GetMapping("/explorar")
-    public ResponseEntity<List<ChangaResumenDTO>> explorarChangas() {
-        List<ChangaResumenDTO> changas = changaServicio.listarChangasParaExploracion();
+    public ResponseEntity<List<ChangaResumenDTO>> explorarChangas(
+            @RequestParam(required = false) String rubro,
+            @RequestParam(required = false) String tipo) {
+
+        List<ChangaResumenDTO> changas = changaServicio.listarChangasParaExploracion(rubro, tipo);
         return ResponseEntity.ok(changas);
     }
 
     @GetMapping("/detalle/{id}")
-public ResponseEntity<DetalleChangaDTO> obtenerDetalleChanga(@PathVariable Long id) {
-    DetalleChangaDTO detalle = changaServicio.obtenerDetalleChanga(id);
-    return ResponseEntity.ok(detalle);
-}
+    public ResponseEntity<DetalleChangaDTO> obtenerDetalleChanga(@PathVariable Long id) {
+        DetalleChangaDTO detalle = changaServicio.obtenerDetalleChanga(id);
+        return ResponseEntity.ok(detalle);
+    }
 }

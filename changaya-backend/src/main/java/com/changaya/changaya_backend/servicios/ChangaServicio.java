@@ -92,21 +92,37 @@ public void crearChangaDesdeDTO(RegistroChangaDTO dto) {
 }
 
     
-    public List<ChangaResumenDTO> listarChangasParaExploracion() {
-        List<Changa> changasActivas = changaRepositorio.findByEstadoOrderByTipoChangaAscFechaCreacionDesc("ACTIVA");
+    public List<ChangaResumenDTO> listarChangasParaExploracion(String rubro, String tipo) {
+    List<Changa> changasActivas;
 
-        return changasActivas.stream()
-                .map(ch -> new ChangaResumenDTO(
-                        ch.getIdChanga(),
-                        ch.getTitulo(),
-                        ch.getTipoChanga(),
-                        ch.getRubro().getNombre(), // getNombre() en Rubro
-                        ch.getUbicacion(),
-                        ch.getPresupuesto(),
-                        ch.getFechaCreacion()
-                ))
-                .collect(Collectors.toList());
+    boolean hayRubro = rubro != null && !rubro.isBlank();
+    boolean hayTipo = tipo != null && !tipo.isBlank();
+
+    if (hayRubro || hayTipo) {
+        // Si no se envía rubro o tipo, se manda vacío para que el "Containing" no filtre
+        changasActivas = changaRepositorio
+            .findByEstadoAndRubro_NombreContainingIgnoreCaseAndTipoChangaContainingIgnoreCaseOrderByTipoChangaAscFechaCreacionDesc(
+                "ACTIVA",
+                hayRubro ? rubro : "",
+                hayTipo ? tipo : ""
+            );
+    } else {
+        // Sin filtros → comportamiento original
+        changasActivas = changaRepositorio.findByEstadoOrderByTipoChangaAscFechaCreacionDesc("ACTIVA");
     }
+
+    return changasActivas.stream()
+            .map(ch -> new ChangaResumenDTO(
+                    ch.getIdChanga(),
+                    ch.getTitulo(),
+                    ch.getTipoChanga(),
+                    ch.getRubro().getNombre(),
+                    ch.getUbicacion(),
+                    ch.getPresupuesto(),
+                    ch.getFechaCreacion()
+            ))
+            .collect(Collectors.toList());
+}
 
 public DetalleChangaDTO obtenerDetalleChanga(Long idChanga) {
     Changa changa = changaRepositorio.findById(idChanga)
