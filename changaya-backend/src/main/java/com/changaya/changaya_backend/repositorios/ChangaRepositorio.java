@@ -22,6 +22,6 @@ public interface ChangaRepositorio extends JpaRepository<Changa, Long> {
 
     // 🔹 Nuevo: filtrar por estado, rubro y tipo
     List<Changa> findByEstadoAndRubro_NombreContainingIgnoreCaseAndTipoChangaContainingIgnoreCaseOrderByTipoChangaAscFechaCreacionDesc(
-        String estado, String rubro, String tipoChanga
+            String estado, String rubro, String tipoChanga
     );
 }

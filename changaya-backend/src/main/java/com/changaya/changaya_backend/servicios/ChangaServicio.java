@@ -44,111 +44,110 @@ public class ChangaServicio {
         this.changaTradicionalRepositorio = changaTradicionalRepositorio;
         this.changaExpressRepositorio = changaExpressRepositorio;
     }
+
     @Transactional
-public void crearChangaDesdeDTO(RegistroChangaDTO dto) {
-    Usuario usuario = usuarioRepositorio.findById(dto.getIdUsuario())
-            .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+    public void crearChangaDesdeDTO(RegistroChangaDTO dto) {
+        Usuario usuario = usuarioRepositorio.findById(dto.getIdUsuario())
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
 
-    Rubro rubro = rubroRepositorio.findById(dto.getIdRubro())
-            .orElseThrow(() -> new RuntimeException("Rubro no encontrado"));
+        Rubro rubro = rubroRepositorio.findById(dto.getIdRubro())
+                .orElseThrow(() -> new RuntimeException("Rubro no encontrado"));
 
-    LocalDateTime ahora = LocalDateTime.now();
+        LocalDateTime ahora = LocalDateTime.now();
 
-    Changa changa = new Changa();
-    changa.setUsuario(usuario);
-    changa.setRubro(rubro);
-    changa.setFechaCreacion(ahora);
-    changa.setFechaLimite(ahora.plusDays(20));
-    changa.setFechaRealizacion(dto.getFechaRealizacion());
-    changa.setPresupuesto(dto.getPresupuesto());
-    changa.setEstado(dto.getEstado());
-    changa.setTipoChanga(dto.getTipoChanga());
-    changa.setTitulo(dto.getTitulo());
-    changa.setDescripcion(dto.getDescripcion());
-    changa.setUbicacion(dto.getUbicacion());
-    changa.setObservaciones(dto.getObservaciones());
+        Changa changa = new Changa();
+        changa.setUsuario(usuario);
+        changa.setRubro(rubro);
+        changa.setFechaCreacion(ahora);
+        changa.setFechaLimite(ahora.plusDays(20));
+        changa.setFechaRealizacion(dto.getFechaRealizacion());
+        changa.setPresupuesto(dto.getPresupuesto());
+        changa.setEstado(dto.getEstado());
+        changa.setTipoChanga(dto.getTipoChanga());
+        changa.setTitulo(dto.getTitulo());
+        changa.setDescripcion(dto.getDescripcion());
+        changa.setUbicacion(dto.getUbicacion());
+        changa.setObservaciones(dto.getObservaciones());
 
-    Changa changaGuardada = changaRepositorio.save(changa);
+        Changa changaGuardada = changaRepositorio.save(changa);
 
-    if ("TRADICIONAL".equalsIgnoreCase(dto.getTipoChanga())) {
-        ChangaTradicional ct = new ChangaTradicional();
-        ct.setChanga(changaGuardada);
-        ct.setDuracionEstimada(dto.getDuracionEstimada());
-        changaTradicionalRepositorio.save(ct);
+        if ("TRADICIONAL".equalsIgnoreCase(dto.getTipoChanga())) {
+            ChangaTradicional ct = new ChangaTradicional();
+            ct.setChanga(changaGuardada);
+            ct.setDuracionEstimada(dto.getDuracionEstimada());
+            changaTradicionalRepositorio.save(ct);
 
-    } else if ("EXPRESS".equalsIgnoreCase(dto.getTipoChanga())) {
-        if (dto.getFechaRealizacion() == null) {
-            throw new RuntimeException("La fecha de realización es obligatoria para una changa EXPRESS");
+        } else if ("EXPRESS".equalsIgnoreCase(dto.getTipoChanga())) {
+            if (dto.getFechaRealizacion() == null) {
+                throw new RuntimeException("La fecha de realización es obligatoria para una changa EXPRESS");
+            }
+
+            ChangaExpress ce = new ChangaExpress();
+            ce.setChanga(changaGuardada);
+            ce.setFechaRealizacion(dto.getFechaRealizacion()); // ✅ Línea agregada
+            changaExpressRepositorio.save(ce);
+
+        } else {
+            throw new RuntimeException("Tipo de changa no válido: " + dto.getTipoChanga());
+        }
+    }
+
+    public List<ChangaResumenDTO> listarChangasParaExploracion(String rubro, String tipo) {
+        List<Changa> changasActivas;
+
+        boolean hayRubro = rubro != null && !rubro.isBlank();
+        boolean hayTipo = tipo != null && !tipo.isBlank();
+
+        if (hayRubro || hayTipo) {
+            // Si no se envía rubro o tipo, se manda vacío para que el "Containing" no filtre
+            changasActivas = changaRepositorio
+                    .findByEstadoAndRubro_NombreContainingIgnoreCaseAndTipoChangaContainingIgnoreCaseOrderByTipoChangaAscFechaCreacionDesc(
+                            "ACTIVA",
+                            hayRubro ? rubro : "",
+                            hayTipo ? tipo : ""
+                    );
+        } else {
+            // Sin filtros → comportamiento original
+            changasActivas = changaRepositorio.findByEstadoOrderByTipoChangaAscFechaCreacionDesc("ACTIVA");
         }
 
-        ChangaExpress ce = new ChangaExpress();
-        ce.setChanga(changaGuardada);
-        ce.setFechaRealizacion(dto.getFechaRealizacion()); // ✅ Línea agregada
-        changaExpressRepositorio.save(ce);
-
-    } else {
-        throw new RuntimeException("Tipo de changa no válido: " + dto.getTipoChanga());
-    }
-}
-
-    
-    public List<ChangaResumenDTO> listarChangasParaExploracion(String rubro, String tipo) {
-    List<Changa> changasActivas;
-
-    boolean hayRubro = rubro != null && !rubro.isBlank();
-    boolean hayTipo = tipo != null && !tipo.isBlank();
-
-    if (hayRubro || hayTipo) {
-        // Si no se envía rubro o tipo, se manda vacío para que el "Containing" no filtre
-        changasActivas = changaRepositorio
-            .findByEstadoAndRubro_NombreContainingIgnoreCaseAndTipoChangaContainingIgnoreCaseOrderByTipoChangaAscFechaCreacionDesc(
-                "ACTIVA",
-                hayRubro ? rubro : "",
-                hayTipo ? tipo : ""
-            );
-    } else {
-        // Sin filtros → comportamiento original
-        changasActivas = changaRepositorio.findByEstadoOrderByTipoChangaAscFechaCreacionDesc("ACTIVA");
+        return changasActivas.stream()
+                .map(ch -> new ChangaResumenDTO(
+                ch.getIdChanga(),
+                ch.getTitulo(),
+                ch.getTipoChanga(),
+                ch.getRubro().getNombre(),
+                ch.getUbicacion(),
+                ch.getPresupuesto(),
+                ch.getFechaCreacion()
+        ))
+                .collect(Collectors.toList());
     }
 
-    return changasActivas.stream()
-            .map(ch -> new ChangaResumenDTO(
-                    ch.getIdChanga(),
-                    ch.getTitulo(),
-                    ch.getTipoChanga(),
-                    ch.getRubro().getNombre(),
-                    ch.getUbicacion(),
-                    ch.getPresupuesto(),
-                    ch.getFechaCreacion()
-            ))
-            .collect(Collectors.toList());
-}
+    public DetalleChangaDTO obtenerDetalleChanga(Long idChanga) {
+        Changa changa = changaRepositorio.findById(idChanga)
+                .orElseThrow(() -> new RuntimeException("Changa no encontrada"));
 
-public DetalleChangaDTO obtenerDetalleChanga(Long idChanga) {
-    Changa changa = changaRepositorio.findById(idChanga)
-            .orElseThrow(() -> new RuntimeException("Changa no encontrada"));
+        Usuario cliente = changa.getUsuario();
+        Imagen imagenPerfil = cliente.getImagenPerfil();
 
-    Usuario cliente = changa.getUsuario();
-    Imagen imagenPerfil = cliente.getImagenPerfil();
+        String fotoUrl = imagenPerfil != null ? imagenPerfil.getUrl() : null;
 
-    String fotoUrl = imagenPerfil != null ? imagenPerfil.getUrl() : null;
+        String distancia = changa.getUbicacion() != null ? "Distancia aproximada disponible" : "Distancia no disponible";
 
-    String distancia = changa.getUbicacion() != null ? "Distancia aproximada disponible" : "Distancia no disponible";
-
-    return new DetalleChangaDTO(
-            changa.getIdChanga(),
-            changa.getTitulo(),
-            changa.getDescripcion(),
-            changa.getRubro().getNombre(),
-            changa.getUbicacion(),
-            changa.getPresupuesto(),
-            changa.getTipoChanga(),
-            cliente.getNombre(),
-            fotoUrl,
-            distancia,
-            changa.getEstado()
-    );
-}
-
+        return new DetalleChangaDTO(
+                changa.getIdChanga(),
+                changa.getTitulo(),
+                changa.getDescripcion(),
+                changa.getRubro().getNombre(),
+                changa.getUbicacion(),
+                changa.getPresupuesto(),
+                changa.getTipoChanga(),
+                cliente.getNombre(),
+                fotoUrl,
+                distancia,
+                changa.getEstado()
+        );
+    }
 
 }

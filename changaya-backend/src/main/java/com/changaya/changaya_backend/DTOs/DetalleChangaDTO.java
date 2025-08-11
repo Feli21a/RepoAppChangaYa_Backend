@@ -20,8 +20,8 @@ public class DetalleChangaDTO {
     }
 
     public DetalleChangaDTO(Long idChanga, String titulo, String descripcion, String rubro, String ubicacion,
-                            BigDecimal presupuesto, String tipoChanga, String nombreCliente, String fotoClienteUrl,
-                            String distancia, String estado) {
+            BigDecimal presupuesto, String tipoChanga, String nombreCliente, String fotoClienteUrl,
+            String distancia, String estado) {
         this.idChanga = idChanga;
         this.titulo = titulo;
         this.descripcion = descripcion;
