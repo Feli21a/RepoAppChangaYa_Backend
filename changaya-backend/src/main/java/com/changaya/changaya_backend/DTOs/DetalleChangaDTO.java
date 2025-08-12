@@ -1,6 +1,7 @@
 package com.changaya.changaya_backend.DTOs;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 public class DetalleChangaDTO {
 
@@ -11,17 +12,18 @@ public class DetalleChangaDTO {
     private String ubicacion;
     private BigDecimal presupuesto;
     private String tipoChanga;
-    private String nombreCliente;
+    private String nombreUsuario;
     private String fotoClienteUrl;
     private String distancia;
     private String estado;
+    private LocalDateTime fechaPublicacion;
 
     public DetalleChangaDTO() {
     }
 
     public DetalleChangaDTO(Long idChanga, String titulo, String descripcion, String rubro, String ubicacion,
-            BigDecimal presupuesto, String tipoChanga, String nombreCliente, String fotoClienteUrl,
-            String distancia, String estado) {
+            BigDecimal presupuesto, String tipoChanga, String nombreUsuario, String fotoClienteUrl,
+            String distancia, String estado, LocalDateTime fechaPublicacion) {
         this.idChanga = idChanga;
         this.titulo = titulo;
         this.descripcion = descripcion;
@@ -29,10 +31,11 @@ public class DetalleChangaDTO {
         this.ubicacion = ubicacion;
         this.presupuesto = presupuesto;
         this.tipoChanga = tipoChanga;
-        this.nombreCliente = nombreCliente;
+        this.nombreUsuario = nombreUsuario;
         this.fotoClienteUrl = fotoClienteUrl;
         this.distancia = distancia;
         this.estado = estado;
+        this.fechaPublicacion = fechaPublicacion;
     }
 
     public Long getIdChanga() {
@@ -91,12 +94,12 @@ public class DetalleChangaDTO {
         this.tipoChanga = tipoChanga;
     }
 
-    public String getNombreCliente() {
-        return nombreCliente;
+    public String getNombreUsuario() {
+        return nombreUsuario;
     }
 
-    public void setNombreCliente(String nombreCliente) {
-        this.nombreCliente = nombreCliente;
+    public void setNombreUsuario(String nombreUsuario) {
+        this.nombreUsuario = nombreUsuario;
     }
 
     public String getFotoClienteUrl() {
@@ -121,5 +124,13 @@ public class DetalleChangaDTO {
 
     public void setEstado(String estado) {
         this.estado = estado;
+    }
+
+    public LocalDateTime getFechaPublicacion() {
+        return fechaPublicacion;
+    }
+
+    public void setFechaPublicacion(LocalDateTime fechaPublicacion) {
+        this.fechaPublicacion = fechaPublicacion;
     }
 }
