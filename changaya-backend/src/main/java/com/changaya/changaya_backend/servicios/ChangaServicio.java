@@ -120,7 +120,8 @@ public class ChangaServicio {
                 ch.getRubro().getNombre(),
                 ch.getUbicacion(),
                 ch.getPresupuesto(),
-                ch.getFechaCreacion()
+                ch.getFechaCreacion(),
+                ch.getEstado()
         ))
                 .collect(Collectors.toList());
 

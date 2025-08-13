@@ -12,11 +12,12 @@ public class ChangaResumenDTO {
     private String rubro;
     private String ubicacion;
     private BigDecimal presupuesto;
+    private String estado;
     private LocalDateTime fechaPublicacion;
 
     // Constructor completo
     public ChangaResumenDTO(Long idChanga, String titulo, String creadorChanga, String tipoChanga, String rubro,
-            String ubicacion, BigDecimal presupuesto, LocalDateTime fechaPublicacion) {
+            String ubicacion, BigDecimal presupuesto, LocalDateTime fechaPublicacion, String estado) {
         this.idChanga = idChanga;
         this.titulo = titulo;
         this.creadorChanga = creadorChanga;
@@ -25,6 +26,7 @@ public class ChangaResumenDTO {
         this.ubicacion = ubicacion;
         this.presupuesto = presupuesto;
         this.fechaPublicacion = fechaPublicacion;
+        this.estado = estado;
     }
 
     // Getters y Setters
@@ -90,5 +92,13 @@ public class ChangaResumenDTO {
 
     public void setFechaPublicacion(LocalDateTime fechaPublicacion) {
         this.fechaPublicacion = fechaPublicacion;
+    }
+
+    public String getEstado() {
+        return estado;
+    }
+
+    public void setEstado(String estado) {
+        this.estado = estado;
     }
 }
