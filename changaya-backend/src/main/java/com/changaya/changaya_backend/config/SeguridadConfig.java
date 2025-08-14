@@ -42,7 +42,7 @@ public class SeguridadConfig {
                         "/api/estado-disponibilidad/actualizar",
                         "/api/configuracion/**",
                         "/api/perfiles/publico/**",
-                        "api/changas/explorar/**",
+                        "/api/changas/explorar/**",
                         "/api/imagenes/portfolio/**",
                         "/api/changas/detalle/**"
                 ).permitAll()
