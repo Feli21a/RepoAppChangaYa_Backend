@@ -1,6 +1,9 @@
 package com.changaya.changaya_backend.controladores;
 
+import java.util.Map;
+
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,11 +18,14 @@ import com.changaya.changaya_backend.DTOs.LoginDTO;
 import com.changaya.changaya_backend.DTOs.RegistroChangueroDTO;
 import com.changaya.changaya_backend.DTOs.RegistroClienteDTO;
 import com.changaya.changaya_backend.DTOs.UsuarioPerfilDTO;
+import com.changaya.changaya_backend.modelos.TokenVerificacion;
 import com.changaya.changaya_backend.modelos.Usuario;
 import com.changaya.changaya_backend.repositorios.UsuarioRepositorio;
 import com.changaya.changaya_backend.servicios.AutenticacionServicio;
+import com.changaya.changaya_backend.servicios.CorreoServicio;
 import com.changaya.changaya_backend.servicios.JWTServicio;
 import com.changaya.changaya_backend.servicios.RegistroServicio;
+import com.changaya.changaya_backend.servicios.TokenVerificacionServicio;
 import com.changaya.changaya_backend.servicios.UsuarioServicio;
 
 @RestController
@@ -42,6 +48,12 @@ public class UsuarioControlador {
     @Autowired
     private UsuarioRepositorio usuarioRepositorio;
 
+    @Autowired
+    private TokenVerificacionServicio tokenVerificacionService;
+
+    @Autowired
+    private CorreoServicio correoServicio;
+
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody LoginDTO dto) {
         try {
@@ -54,7 +66,6 @@ public class UsuarioControlador {
 
     @PostMapping("/logout")
     public ResponseEntity<?> logout() {
-        // Por ahora, podrías simplemente devolver un 200
         return ResponseEntity.ok("Sesión cerrada");
     }
 
@@ -62,7 +73,7 @@ public class UsuarioControlador {
     public ResponseEntity<?> registrarCliente(@RequestBody RegistroClienteDTO dto) {
         try {
             String token = registroServicio.registrarUsuario(dto);
-            return ResponseEntity.ok(token); // devolvemos el JWT
+            return ResponseEntity.ok(token);
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
@@ -101,7 +112,38 @@ public class UsuarioControlador {
         }
     }
 
-    // Aquí más adelante se pueden agregar:
-    // GET /api/usuarios/{id} (perfil)
-    // PUT /api/usuarios/{id} (actualizar datos)
+    // 📩 Nuevo endpoint para enviar email de verificación
+    @Value("${app.frontend.url}")
+    private String frontendUrl;
+
+    @PostMapping("/verificar/enviar")
+    public ResponseEntity<?> enviarEmailVerificacion(@RequestBody Map<String, String> request) {
+        String email = request.get("email");
+        if (email == null || email.isEmpty()) {
+            return ResponseEntity.badRequest().body("El email es obligatorio");
+        }
+
+        Usuario usuario = usuarioRepositorio.findByEmail(email).orElse(null);
+        if (usuario == null) {
+            return ResponseEntity.status(404).body("No existe un usuario con ese email");
+        }
+
+        if (Boolean.TRUE.equals(usuario.getVerificado())) {
+            return ResponseEntity.ok("Este usuario ya está verificado");
+        }
+
+        TokenVerificacion token = tokenVerificacionService.generarToken(usuario);
+        String enlace = frontendUrl + "/api/verificar?token=" + token.getToken();
+
+        // Usamos tu CorreoServicio
+        correoServicio.enviarCorreo(
+                usuario.getEmail(),
+                "Verificación de cuenta - ChangaYa",
+                "Hola " + usuario.getNombreUsuario() + ",\n\n"
+                + "Haz clic en el siguiente enlace para verificar tu cuenta:\n"
+                + enlace + "\n\nEste enlace expira en 24 horas."
+        );
+
+        return ResponseEntity.ok("Email de verificación enviado correctamente");
+    }
 }
