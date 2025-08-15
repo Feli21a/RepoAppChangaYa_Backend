@@ -74,7 +74,6 @@ public class ChangaServicio {
         if ("TRADICIONAL".equalsIgnoreCase(dto.getTipoChanga())) {
             ChangaTradicional ct = new ChangaTradicional();
             ct.setChanga(changaGuardada);
-            ct.setDuracionEstimada(dto.getDuracionEstimada());
             changaTradicionalRepositorio.save(ct);
 
         } else if ("EXPRESS".equalsIgnoreCase(dto.getTipoChanga())) {
