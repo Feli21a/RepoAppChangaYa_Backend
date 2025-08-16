@@ -24,31 +24,29 @@ public class SeguridadConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
+                // 🔓 Endpoints públicos
                 .requestMatchers(
                         "/api/usuarios/registro/cliente",
                         "/api/usuarios/registro/changuero",
                         "/api/auth/recuperar",
                         "/api/auth/recuperar/actualizar",
                         "/api/usuarios/login",
-                        "/api/usuarios/perfil",
+                        "/api/usuarios/perfil", // si este es público, de lo contrario sacalo
                         "/api/changas/registrar",
-                        "/api/changas/changas",
-                        "/api/rubros",
+                        "/api/changas", // listar changas
+                        "/api/changas/**", // detalle, explorar
+                        "/api/rubros/**",
                         "/api/validar-cedula",
                         "/api/configuracion/**",
                         "/api/distintivo/verificado/**",
                         "/api/estado-conexion/**",
-                        "/api/configuracion/actualizar",
                         "/api/estado-disponibilidad/actualizar",
-                        "/api/configuracion/**",
                         "/api/perfiles/publico/**",
-                        "api/changas/explorar/**",
                         "/api/imagenes/portfolio/**",
-                        "/api/changas/detalle/**"
+                        "/api/imagenes/perfil/**"
                 ).permitAll()
-                .requestMatchers("/api/imagenes/perfil/**").permitAll()
-                // 👈 nuevo
-                .anyRequest().authenticated() // ⬅️ solo esta
+                // 🔒 El resto requiere autenticación
+                .anyRequest().authenticated()
                 )
                 .addFilterBefore(new JWTAutenticacionFiltro(jwtServicio), UsernamePasswordAuthenticationFilter.class)
                 .formLogin(form -> form.disable())
@@ -57,7 +55,6 @@ public class SeguridadConfig {
         return http.build();
     }
 
-    // 🔒 Bean requerido para encriptar/validar contraseñas
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();

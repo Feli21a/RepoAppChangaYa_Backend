@@ -156,4 +156,40 @@ public class ChangaServicio {
 
     }
 
+    public List<ChangaResumenDTO> listarChangasPorUsuario(Long idUsuario) {
+        return changaRepositorio.findByUsuarioIdUsuario(idUsuario)
+                .stream()
+                .map(ch -> new ChangaResumenDTO(
+                ch.getIdChanga(),
+                ch.getTitulo(),
+                ch.getUsuario().getNombreUsuario(),
+                ch.getTipoChanga(),
+                ch.getRubro().getNombre(),
+                ch.getUbicacion(),
+                ch.getPresupuesto(),
+                ch.getFechaCreacion(),
+                ch.getEstado(),
+                ch.getUsuario().getIdUsuario()
+        ))
+                .collect(Collectors.toList());
+    }
+
+    public List<ChangaResumenDTO> listarTodasChangas() {
+        return changaRepositorio.findAll()
+                .stream()
+                .map(ch -> new ChangaResumenDTO(
+                ch.getIdChanga(),
+                ch.getTitulo(),
+                ch.getUsuario().getNombreUsuario(),
+                ch.getTipoChanga(),
+                ch.getRubro().getNombre(),
+                ch.getUbicacion(),
+                ch.getPresupuesto(),
+                ch.getFechaCreacion(),
+                ch.getEstado(),
+                ch.getUsuario().getIdUsuario()
+        ))
+                .collect(Collectors.toList());
+    }
+
 }

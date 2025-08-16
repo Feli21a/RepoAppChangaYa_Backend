@@ -1,6 +1,7 @@
 package com.changaya.changaya_backend.controladores;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -68,4 +69,14 @@ public class ChangaControlador {
         DetalleChangaDTO detalle = changaServicio.obtenerDetalleChanga(id);
         return ResponseEntity.ok(detalle);
     }
+
+    @GetMapping
+    public List<ChangaResumenDTO> listarChangas(@RequestParam Map<String, String> filtros) {
+        if (filtros.containsKey("idUsuario")) {
+            Long idUsuario = Long.parseLong(filtros.get("idUsuario"));
+            return changaServicio.listarChangasPorUsuario(idUsuario);
+        }
+        return changaServicio.listarTodasChangas();
+    }
+
 }
