@@ -114,13 +114,14 @@ public class ChangaServicio {
                 .map(ch -> new ChangaResumenDTO(
                 ch.getIdChanga(),
                 ch.getTitulo(),
-                ch.getUsuario().getNombreUsuario(), // ✅ ahora sacamos el creador del usuario
+                ch.getUsuario().getNombreUsuario(),
                 ch.getTipoChanga(),
                 ch.getRubro().getNombre(),
                 ch.getUbicacion(),
                 ch.getPresupuesto(),
                 ch.getFechaCreacion(),
-                ch.getEstado()
+                ch.getEstado(),
+                ch.getUsuario().getIdUsuario()
         ))
                 .collect(Collectors.toList());
 
@@ -145,12 +146,14 @@ public class ChangaServicio {
                 changa.getUbicacion(),
                 changa.getPresupuesto(),
                 changa.getTipoChanga(),
+                cliente.getIdUsuario(), // ✅ ahora también va el id
                 cliente.getNombreUsuario(),
                 fotoUrl,
                 distancia,
                 changa.getEstado(),
                 changa.getFechaCreacion()
         );
+
     }
 
 }
