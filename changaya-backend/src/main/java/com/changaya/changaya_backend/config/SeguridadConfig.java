@@ -43,7 +43,9 @@ public class SeguridadConfig {
                         "/api/estado-disponibilidad/actualizar",
                         "/api/perfiles/publico/**",
                         "/api/imagenes/portfolio/**",
-                        "/api/imagenes/perfil/**"
+                        "/api/imagenes/perfil/**",
+                        "/api/verificar",
+                        "/api/usuarios/reenviar-verificacion"
                 ).permitAll()
                 // 🔒 El resto requiere autenticación
                 .anyRequest().authenticated()

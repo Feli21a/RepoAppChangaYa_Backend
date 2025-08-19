@@ -29,4 +29,17 @@ public class TokenVerificacionServicio {
                 .filter(t -> t.getFechaExpiracion().isAfter(LocalDateTime.now()))
                 .orElse(null);
     }
+
+    public void eliminar(Long id) {
+        tokenRepo.deleteById(id);
+    }
+
+    public void eliminarTokensDeUsuario(Long usuarioId) {
+        tokenRepo.deleteByUsuarioId(usuarioId);
+    }
+
+    public void eliminarExpirados() {
+        tokenRepo.deleteByFechaExpiracionBefore(LocalDateTime.now());
+    }
+
 }
