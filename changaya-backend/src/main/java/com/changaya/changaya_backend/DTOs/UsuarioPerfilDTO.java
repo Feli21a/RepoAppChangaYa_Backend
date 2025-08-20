@@ -16,11 +16,12 @@ public class UsuarioPerfilDTO {
     private List<String> rubros; // Nuevo campo
     private String urlImagenPerfil;
     private List<String> urlsPortafolio;
+    private boolean verificado;
 
     public UsuarioPerfilDTO(Long idUsuario, String email, String nombreCompleto,
             String nombreUsuario, int edad, String pais, double valoracion,
             String descripcionPerfil, String urlImagenPerfil, String tipoCuenta,
-            List<String> rubros, List<String> urlsPortafolio) {
+            List<String> rubros, List<String> urlsPortafolio, boolean verificado) {
         this.idUsuario = idUsuario;
         this.email = email;
         this.nombreCompleto = nombreCompleto;
@@ -33,6 +34,7 @@ public class UsuarioPerfilDTO {
         this.tipoCuenta = tipoCuenta;
         this.rubros = rubros;
         this.urlsPortafolio = urlsPortafolio;
+        this.verificado = verificado;
     }
 
     // Getters y setters
@@ -131,5 +133,13 @@ public class UsuarioPerfilDTO {
     public void setUrlsPortafolio(List<String> urlsPortafolio) {
         this.urlsPortafolio = urlsPortafolio;
 
+    }
+
+    public boolean isVerificado() {
+        return verificado;
+    }
+
+    public void setVerificado(boolean verificado) {
+        this.verificado = verificado;
     }
 }

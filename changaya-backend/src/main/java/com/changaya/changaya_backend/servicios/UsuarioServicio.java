@@ -80,7 +80,8 @@ public class UsuarioServicio {
                 imagenPerfilUrl,
                 tipoCuenta,
                 rubros,
-                urlsPortafolio
+                urlsPortafolio,
+                usuario.getVerificado()
         );
     }
 
