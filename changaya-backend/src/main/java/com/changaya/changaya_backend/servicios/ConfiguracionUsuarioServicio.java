@@ -11,6 +11,8 @@ import com.changaya.changaya_backend.modelos.Usuario;
 import com.changaya.changaya_backend.repositorios.ConfiguracionUsuarioRepositorio;
 import com.changaya.changaya_backend.repositorios.UsuarioRepositorio;
 
+import jakarta.transaction.Transactional;
+
 @Service
 public class ConfiguracionUsuarioServicio {
 
@@ -19,6 +21,24 @@ public class ConfiguracionUsuarioServicio {
 
     @Autowired
     private UsuarioRepositorio usuarioRepositorio;
+
+    @Transactional
+public ConfiguracionUsuario crearPredeterminadaPara(Usuario usuario) {
+    return configuracionUsuarioRepositorio.findByUsuario(usuario)
+        .orElseGet(() -> {
+            ConfiguracionUsuario cfg = new ConfiguracionUsuario();
+            cfg.setUsuario(usuario);
+
+            // Defaults iniciales (ajustables):
+            cfg.setNotificacionesEmail(false);
+            cfg.setNotificacionesPush(false);
+            cfg.setRadioGeolocalizacion(10); // p.ej. 10 km
+            cfg.setRecibirNotificacionesChangueando(false);
+            cfg.setRecibirNotificacionesOffline(false);
+
+            return configuracionUsuarioRepositorio.save(cfg);
+        });
+}
 
     public ConfiguracionUsuarioDTO obtenerConfiguracionPorUsuario(Long idUsuario) {
         Optional<Usuario> usuarioOpt = usuarioRepositorio.findById(idUsuario);
@@ -64,4 +84,6 @@ public class ConfiguracionUsuarioServicio {
 
         return dto;
     }
+
+    
 }
