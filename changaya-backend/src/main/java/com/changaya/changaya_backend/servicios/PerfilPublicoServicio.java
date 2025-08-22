@@ -72,8 +72,9 @@ public class PerfilPublicoServicio {
                 rubros,
                 edad,
                 pais,
-                urlImagenPerfil, // ✅ AHORA SE INCLUYE
-                urlsPortafolio
+                urlImagenPerfil,
+                urlsPortafolio,
+                usuario.getRol().getNombre() // 👈 AQUÍ mandamos el rol del usuario observado
         );
 
     }
