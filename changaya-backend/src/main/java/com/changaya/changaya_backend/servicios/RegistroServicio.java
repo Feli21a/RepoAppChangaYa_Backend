@@ -47,6 +47,9 @@ public class RegistroServicio {
     @Autowired
     private CorreoServicio correoServicio;
 
+    @Autowired
+    private ConfiguracionUsuarioServicio configuracionUsuarioServicio; // NUEVO: para crear configuración por defecto
+
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
     // ======================= CLIENTE =======================
@@ -95,6 +98,9 @@ public class RegistroServicio {
 
         usuarioRepositorio.save(usuario);
 
+        // 👇 NUEVO: crear configuración predeterminada
+        configuracionUsuarioServicio.crearPredeterminadaPara(usuario);
+
         // 🔐 Envío opcional de verificación (según el modal del front)
         if (verificarAhora) {
             // (Opcional) higiene: eliminar tokens previos
@@ -138,7 +144,8 @@ public class RegistroServicio {
                 throw new RuntimeException("El nombre de usuario ya está en uso.");
             }
 
-            LocalDate fechaNacimiento = LocalDate.parse(dto.getFechaNacimiento(), DateTimeFormatter.ofPattern("d/M/yyyy"));
+            LocalDate fechaNacimiento = LocalDate.parse(dto.getFechaNacimiento(),
+                    DateTimeFormatter.ofPattern("d/M/yyyy"));
             Rol rolChanguero = rolRepositorio.findByNombreIgnoreCase("CHANGUERO")
                     .orElseThrow(() -> new RuntimeException("Rol CHANGUERO no encontrado"));
 
@@ -164,6 +171,9 @@ public class RegistroServicio {
                     : "");
 
             usuarioChangueroRepositorio.save(changuero);
+
+            // 👇 NUEVO: crear configuración predeterminada
+            configuracionUsuarioServicio.crearPredeterminadaPara(changuero);
             usuarioChangueroRepositorio.flush(); // fuerza asignación de ID
 
             PerfilPublico perfil = new PerfilPublico();
