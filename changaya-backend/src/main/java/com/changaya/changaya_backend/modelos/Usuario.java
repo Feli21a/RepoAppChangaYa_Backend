@@ -3,6 +3,7 @@ package com.changaya.changaya_backend.modelos;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -54,8 +55,7 @@ public class Usuario {
 
     private String telefono;
 
-    @OneToOne(cascade = jakarta.persistence.CascadeType.ALL)
-    @JoinColumn(name = "id_imagen_perfil")
+    @OneToOne(mappedBy = "usuario", cascade = CascadeType.ALL, orphanRemoval = true)
     private Imagen imagenPerfil;
 
     @Column(name = "descripcionPerfil")
@@ -80,6 +80,9 @@ public class Usuario {
 
     @Column(name = "fecha_registro")
     private LocalDateTime fechaRegistro;
+
+    @OneToOne(mappedBy = "usuario", cascade = CascadeType.ALL, orphanRemoval = true)
+    private ConfiguracionUsuario configuracion;
 
     @ManyToOne
     @JoinColumn(name = "id_suscripcion")
