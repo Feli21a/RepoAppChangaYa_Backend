@@ -101,7 +101,7 @@ public class Usuario {
             LocalDate fechaNacimiento, String pais, String nombreUsuario, String email, String descripcionPerfil,
             String contrasena, String telefono, Boolean estadoConexion, String estadoDisponibilidad,
             Boolean verificado, LocalDateTime ultimaConexion, Boolean emailConfirmado,
-            LocalDateTime fechaRegistro, Suscripcion suscripcion, Imagen imagenPerfil) {
+            LocalDateTime fechaRegistro, Suscripcion suscripcion, Imagen imagenPerfil, ConfiguracionUsuario configuracion, Rol rol) {
         this.idUsuario = idUsuario;
         this.cedula = cedula;
         this.nombre = nombre;
@@ -122,6 +122,8 @@ public class Usuario {
         this.emailConfirmado = emailConfirmado;
         this.fechaRegistro = fechaRegistro;
         this.suscripcion = suscripcion;
+        this.rol = rol;
+        this.configuracion = configuracion;
     }
 
     // === Getters y Setters ===
@@ -299,6 +301,14 @@ public class Usuario {
 
     public void setRol(Rol rol) {
         this.rol = rol;
+    }
+
+    public ConfiguracionUsuario getConfiguracion() {
+        return configuracion;
+    }
+
+    public void setConfiguracion(ConfiguracionUsuario configuracion) {
+        this.configuracion = configuracion;
     }
 
 }
