@@ -1,6 +1,8 @@
 package com.changaya.changaya_backend.controladores;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -25,8 +27,20 @@ public class RecuperacionControladorContrasenia {
         return recuperacionServicio.iniciarRecuperacion(email);
     }
 
-    @PostMapping("/restablecer/{token}")
-    public String actualizarContrasenia(@PathVariable String token, @RequestBody NuevaContrasenia nuevaContrasenia) {
+    // ✅ APP (JSON)
+    @PostMapping(value = "/restablecer/{token}", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public String actualizarContraseniaJson(@PathVariable String token,
+                                            @RequestBody NuevaContrasenia nuevaContrasenia) {
         return recuperacionServicio.actualizarContrasenia(token, nuevaContrasenia);
+    }
+
+    // ✅ PÁGINA WEB (FORM: application/x-www-form-urlencoded)
+    @PostMapping(value = "/restablecer/{token}", consumes = MediaType.APPLICATION_FORM_URLENCODED_VALUE)
+    public ResponseEntity<String> actualizarContraseniaForm(@PathVariable String token,
+                                                            @RequestParam String nuevaContrasenia) {
+        NuevaContrasenia dto = new NuevaContrasenia();
+        dto.setNuevaContrasenia(nuevaContrasenia);
+        String msg = recuperacionServicio.actualizarContrasenia(token, dto);
+        return ResponseEntity.ok(msg);
     }
 }
