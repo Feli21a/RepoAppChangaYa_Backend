@@ -41,7 +41,7 @@ public class JWTAutenticacionFiltro extends OncePerRequestFilter {
                 || path.startsWith("/api/estado-conexion")
                 || path.startsWith("/api/perfiles/publico")
                 || path.startsWith("/api/imagenes/perfil")
-                || path.startsWith("/api/imagenes/porfolio"); // 👈 esta es clave
+                || path.startsWith("/api/imagenes/portfolio"); // 👈 esta es clave
     }
 
     @Override

@@ -41,7 +41,7 @@ public class ImagenControlador {
         }
     }
 
-    @PostMapping("/portafolio/{idUsuario}")
+    @PostMapping("/portfolio/{idUsuario}")
     public ResponseEntity<String> subirImagenPortafolio(@PathVariable Long idUsuario,
             @RequestParam("archivo") MultipartFile archivo,
             @RequestParam(name = "descripcion", required = false) String descripcion) {
@@ -54,7 +54,7 @@ public class ImagenControlador {
         }
     }
 
-    @GetMapping("/portafolio/{idUsuario}")
+    @GetMapping("/portfolio/{idUsuario}")
     public ResponseEntity<List<Imagen>> obtenerPortafolio(@PathVariable Long idUsuario) {
         return ResponseEntity.ok(imagenServicio.obtenerImagenesPortafolio(idUsuario));
     }
