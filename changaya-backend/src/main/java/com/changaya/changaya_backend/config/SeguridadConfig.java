@@ -45,13 +45,14 @@ public class SeguridadConfig {
                     "/api/imagenes/perfil/**",
                     "/api/verificar",
                     "/api/usuarios/reenviar-verificacion",
-                    "/restablecer/**"                // página HTML del reseteo
+                    "/restablecer",                 // ✅ página HTML (query param)
+                    "/restablecer/**"               // ✅ página HTML (path variable)
                 ).permitAll()
 
                 // ✅ perfil público (solo GET)
                 .requestMatchers(HttpMethod.GET, "/api/usuarios/perfil").permitAll()
 
-                // ✅ POST del formulario web (form-url-encoded) para restablecer
+                // ✅ POST del formulario/app para restablecer
                 .requestMatchers(HttpMethod.POST, "/api/auth/restablecer/**").permitAll()
 
                 // (Opcional) CORS preflight
