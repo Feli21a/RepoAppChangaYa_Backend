@@ -2,6 +2,7 @@ package com.changaya.changaya_backend.servicios;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.Map;
@@ -90,6 +91,7 @@ public class RegistroServicio {
         usuario.setPais(dto.getPais());
         usuario.setEmail(dto.getEmail());
         usuario.setNombreUsuario(dto.getNombreUsuario());
+        usuario.setFechaRegistro(LocalDateTime.now()); // Solo fecha
         usuario.setVerificado(false); // Por defecto, no verificado
         usuario.setEmailConfirmado(false);
         usuario.setContrasena(passwordEncoder.encode(dto.getContrasena()));
@@ -159,6 +161,7 @@ public class RegistroServicio {
             changuero.setPais(dto.getPais());
             changuero.setEmail(dto.getEmail());
             changuero.setNombreUsuario(dto.getNombreUsuario());
+            changuero.setFechaRegistro(LocalDateTime.now());
             changuero.setVerificado(false); // Por defecto, no verificado
             changuero.setEmailConfirmado(false);
             changuero.setContrasena(passwordEncoder.encode(dto.getContrasena()));
