@@ -100,14 +100,14 @@ public class ChangaServicio {
         if (hayRubro || hayTipo) {
             // Si no se envía rubro o tipo, se manda vacío para que el "Containing" no filtre
             changasActivas = changaRepositorio
-                    .findByEstadoAndRubro_NombreContainingIgnoreCaseAndTipoChangaContainingIgnoreCaseOrderByTipoChangaAscFechaCreacionDesc(
+                    .findDistinctByEstadoAndRubro_NombreContainingIgnoreCaseAndTipoChangaContainingIgnoreCaseOrderByTipoChangaAscFechaCreacionDesc(
                             "ACTIVA",
                             hayRubro ? rubro : "",
                             hayTipo ? tipo : ""
                     );
         } else {
             // Sin filtros → comportamiento original
-            changasActivas = changaRepositorio.findByEstadoOrderByTipoChangaAscFechaCreacionDesc("ACTIVA");
+            changasActivas = changaRepositorio.findDistinctByEstadoOrderByTipoChangaAscFechaCreacionDesc("ACTIVA");
         }
 
         return changasActivas.stream()

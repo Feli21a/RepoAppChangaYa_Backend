@@ -1,12 +1,15 @@
 package com.changaya.changaya_backend.modelos;
 
 import java.time.LocalDate;
+import java.util.List;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.MapsId;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
@@ -26,6 +29,10 @@ public class ChangaTradicional {
     @Column(name = "fecha_inicio_estimada")
     private LocalDate fechaInicioEstimada;
 
+    @OneToMany(mappedBy = "changaTradicional", fetch = FetchType.LAZY)
+    private List<Postulacion> postulaciones;
+
+    // === Constructores ===
     public ChangaTradicional() {
     }
 
@@ -34,12 +41,13 @@ public class ChangaTradicional {
         this.fechaInicioEstimada = fechaInicioEstimada;
     }
 
+    // === Getters y Setters ===
     public Long getIdChangaTradicional() {
         return idChangaTradicional;
     }
 
-    public void setIdChangaTradicional(Long idChanga) {
-        this.idChangaTradicional = idChanga;
+    public void setIdChangaTradicional(Long idChangaTradicional) {
+        this.idChangaTradicional = idChangaTradicional;
     }
 
     public Changa getChanga() {
@@ -56,5 +64,13 @@ public class ChangaTradicional {
 
     public void setFechaInicioEstimada(LocalDate fechaInicioEstimada) {
         this.fechaInicioEstimada = fechaInicioEstimada;
+    }
+
+    public List<Postulacion> getPostulaciones() {
+        return postulaciones;
+    }
+
+    public void setPostulaciones(List<Postulacion> postulaciones) {
+        this.postulaciones = postulaciones;
     }
 }

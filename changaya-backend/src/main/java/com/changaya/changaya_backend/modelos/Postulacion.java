@@ -1,8 +1,10 @@
 package com.changaya.changaya_backend.modelos;
+
 import java.time.LocalDateTime;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -19,9 +21,9 @@ public class Postulacion {
     @Column(name = "id_postulacion")
     private Long idPostulacion;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_changa", nullable = false)
-    private Changa changa;
+    private ChangaTradicional changaTradicional;
 
     @ManyToOne
     @JoinColumn(name = "id_usuario", nullable = false)
@@ -34,10 +36,11 @@ public class Postulacion {
     private String estado;
 
     // === Constructores ===
-    public Postulacion() {}
+    public Postulacion() {
+    }
 
-    public Postulacion(Changa changa, Usuario usuario, LocalDateTime fechaPostulacion, String estado) {
-        this.changa = changa;
+    public Postulacion(ChangaTradicional changaTradicional, Usuario usuario, LocalDateTime fechaPostulacion, String estado) {
+        this.changaTradicional = changaTradicional;
         this.usuario = usuario;
         this.fechaPostulacion = fechaPostulacion;
         this.estado = estado;
@@ -52,12 +55,12 @@ public class Postulacion {
         this.idPostulacion = idPostulacion;
     }
 
-    public Changa getChanga() {
-        return changa;
+    public ChangaTradicional getChangaTradicional() {
+        return changaTradicional;
     }
 
-    public void setChanga(Changa changa) {
-        this.changa = changa;
+    public void setChangaTradicional(ChangaTradicional changaTradicional) {
+        this.changaTradicional = changaTradicional;
     }
 
     public Usuario getUsuario() {
