@@ -53,9 +53,12 @@ public class PerfilPublicoServicio {
 
         // 🌎 Obtener país
         String pais = usuario.getPais() != null ? usuario.getPais() : "-";
-        String urlImagenPerfil = (usuario.getImagenPerfil() != null)
-                ? usuario.getImagenPerfil().getUrl()
-                : "https://cdn-icons-png.flaticon.com/512/149/149071.png";
+        String urlImagenPerfil = imagenRepositorio
+                .findByUsuarioIdUsuarioAndTipo(idUsuario, com.changaya.changaya_backend.enums.TipoImagen.PERFIL)
+                .stream()
+                .findFirst()
+                .map(imagen -> imagen.getUrl())
+                .orElse("https://cdn-icons-png.flaticon.com/512/149/149071.png");
 
         List<String> urlsPortafolio = imagenRepositorio
                 .findByUsuarioIdUsuarioAndTipo(idUsuario, com.changaya.changaya_backend.enums.TipoImagen.PORTFOLIO)

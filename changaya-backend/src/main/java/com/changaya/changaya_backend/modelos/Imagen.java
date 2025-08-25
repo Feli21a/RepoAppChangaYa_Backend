@@ -12,7 +12,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.OneToOne;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 @Entity
@@ -32,20 +32,19 @@ public class Imagen {
     @Column(name = "fecha_subida")
     private LocalDateTime fechaSubida;
 
-    @OneToOne
-    @JoinColumn(name = "id_usuario", nullable = false)
-    private Usuario usuario;
+    @ManyToOne
+    @JoinColumn(name = "id_usuario")
+    private Usuario usuario; // solo para PORTFOLIO
 
     @Enumerated(EnumType.STRING)
     @Column(name = "tipo", nullable = false)
-    private TipoImagen tipo;
+    private TipoImagen tipo; // PERFIL o PORTFOLIO
 
-    // === Constructor vacío ===
     public Imagen() {
     }
 
-    // === Constructor completo ===
-    public Imagen(Long id, String url, String descripcion, LocalDateTime fechaSubida, Usuario usuario, TipoImagen tipo) {
+    public Imagen(Long id, String url, String descripcion, LocalDateTime fechaSubida,
+            Usuario usuario, TipoImagen tipo) {
         this.idImagen = id;
         this.url = url;
         this.descripcion = descripcion;
@@ -54,7 +53,6 @@ public class Imagen {
         this.tipo = tipo;
     }
 
-    // === Getters y Setters ===
     public Long getIdImagen() {
         return idImagen;
     }
@@ -102,5 +100,4 @@ public class Imagen {
     public void setTipo(TipoImagen tipo) {
         this.tipo = tipo;
     }
-
 }

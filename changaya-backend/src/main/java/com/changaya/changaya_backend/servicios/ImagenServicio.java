@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -35,19 +36,21 @@ public class ImagenServicio {
         Usuario usuario = usuarioRepositorio.findById(idUsuario)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
 
-        // ✅ Eliminar imagen anterior si la tiene
+        // 🔹 eliminar imagen anterior si existe
         if (usuario.getImagenPerfil() != null) {
+            Imagen anterior = usuario.getImagenPerfil();
             try {
-                String publicId = extraerPublicId(usuario.getImagenPerfil().getUrl());
-                System.out.println("🧼 Eliminando imagen anterior: " + publicId);
+                String publicId = extraerPublicId(anterior.getUrl());
                 cloudinary.uploader().destroy(publicId, ObjectUtils.emptyMap());
-                imagenRepositorio.delete(usuario.getImagenPerfil());
             } catch (Exception e) {
-                System.out.println("❌ Error eliminando imagen anterior: " + e.getMessage());
+                System.out.println("❌ Error eliminando en Cloudinary: " + e.getMessage());
             }
+            usuario.setImagenPerfil(null);
+            usuarioRepositorio.save(usuario);
+            imagenRepositorio.delete(anterior);
         }
 
-        // ✅ Subir nueva imagen a Cloudinary
+        // 🔹 subir nueva
         Map<?, ?> resultado = cloudinary.uploader().upload(archivo.getBytes(), ObjectUtils.emptyMap());
         String urlImagen = resultado.get("secure_url").toString();
 
@@ -58,7 +61,6 @@ public class ImagenServicio {
         imagen.setTipo(TipoImagen.PERFIL);
 
         imagenRepositorio.save(imagen);
-
         usuario.setImagenPerfil(imagen);
         usuarioRepositorio.save(usuario);
 
@@ -89,6 +91,16 @@ public class ImagenServicio {
 
     public List<Imagen> obtenerImagenesPortafolio(Long idUsuario) {
         return imagenRepositorio.findByUsuarioIdUsuarioAndTipo(idUsuario, TipoImagen.PORTFOLIO);
+    }
+
+    public Optional<String> obtenerImagenPerfil(Long idUsuario) {
+        Usuario usuario = usuarioRepositorio.findById(idUsuario)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+
+        if (usuario.getImagenPerfil() != null) {
+            return Optional.of(usuario.getImagenPerfil().getUrl());
+        }
+        return Optional.empty();
     }
 
     // 🔍 Extraer el publicId desde la URL (para eliminar en Cloudinary)

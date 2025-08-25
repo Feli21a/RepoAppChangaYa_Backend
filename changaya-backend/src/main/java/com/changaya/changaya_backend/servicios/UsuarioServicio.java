@@ -41,9 +41,12 @@ public class UsuarioServicio {
             usuarioRepositorio.save(usuario);
         }
 
-        String imagenPerfilUrl = (usuario.getImagenPerfil() != null)
-                ? usuario.getImagenPerfil().getUrl()
-                : "https://cdn-icons-png.flaticon.com/512/149/149071.png";
+        String imagenPerfilUrl = imagenRepositorio
+                .findByUsuarioIdUsuarioAndTipo(idUsuario, com.changaya.changaya_backend.enums.TipoImagen.PERFIL)
+                .stream()
+                .findFirst()
+                .map(imagen -> imagen.getUrl())
+                .orElse("https://cdn-icons-png.flaticon.com/512/149/149071.png");
 
         String tipoCuenta = usuario.getRol().getNombre().equalsIgnoreCase("CHANGUERO")
                 ? "changuero"
