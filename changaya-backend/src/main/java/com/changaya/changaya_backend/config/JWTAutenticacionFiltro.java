@@ -30,8 +30,8 @@ public class JWTAutenticacionFiltro extends OncePerRequestFilter {
 
     // Patrones públicos (coinciden con tu SecurityConfig)
     private static final List<String> PUBLIC_PATHS = List.of(
-    "/restablecer",                         // 👈 agrega esta
-    "/restablecer/**",                      // ya la tenías
+    "/restablecer",                         
+    "/restablecer/**",                      
     "/api/auth/recuperar",
     "/api/auth/restablecer/**",
     "/api/usuarios/registro/**",
