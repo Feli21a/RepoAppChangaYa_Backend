@@ -1,4 +1,5 @@
 package com.changaya.changaya_backend.modelos;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -18,13 +19,18 @@ public class Rubro {
     @Column(nullable = false, unique = true)
     private String nombre;
 
+    @Column(columnDefinition = "TEXT") // 🔹 nueva columna en la BD
+    private String descripcion;
+
     // === Constructor vacío ===
-    public Rubro() {}
+    public Rubro() {
+    }
 
     // === Constructor completo ===
-    public Rubro(Long id, String nombre) {
+    public Rubro(Long id, String nombre, String descripcion) {
         this.idRubro = id;
         this.nombre = nombre;
+        this.descripcion = descripcion;
     }
 
     // === Getters y Setters ===
@@ -42,5 +48,13 @@ public class Rubro {
 
     public void setNombre(String nombre) {
         this.nombre = nombre;
+    }
+
+    public String getDescripcion() {
+        return descripcion;
+    }
+
+    public void setDescripcion(String descripcion) {
+        this.descripcion = descripcion;
     }
 }
