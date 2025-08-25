@@ -5,8 +5,10 @@ import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.changaya.changaya_backend.DTOs.NuevaContrasenia;
 import com.changaya.changaya_backend.modelos.TokenRecuperacion;
@@ -29,52 +31,59 @@ public class RecuperacionServicioContrasenia {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
-    // Paso 1: Generar token y enviar correo
+    // 👉 Usamos SOLO el enlace web (clickeable desde PC / cualquier navegador)
+    @Value("${app.link.reset-web-base}")
+    private String resetWebBase;
+
+    private static final String RESPUESTA_GENERICA =
+            "Si el correo existe, enviamos un enlace para restablecer la contraseña.";
+
+    // Paso 1: Generar/actualizar token y enviar correo (respuesta siempre genérica)
+    @Transactional
     public String iniciarRecuperacion(String email) {
         Optional<Usuario> optUsuario = usuarioRepositorio.findByEmail(email);
 
         if (optUsuario.isEmpty()) {
-            return "No existe una cuenta con ese correo.";
+            // No revelar si el correo existe
+            return RESPUESTA_GENERICA;
         }
 
         Usuario usuario = optUsuario.get();
+
+        // Reutilizar token existente o crear uno nuevo
+        TokenRecuperacion tokenRec = tokenRepo.findByUsuario(usuario)
+                .orElseGet(() -> {
+                    TokenRecuperacion t = new TokenRecuperacion();
+                    t.setUsuario(usuario);
+                    return t;
+                });
+
         String token = UUID.randomUUID().toString();
-        LocalDateTime expiracion = LocalDateTime.now().plusHours(24);
-
-        // Buscar si ya hay un token existente para este usuario
-        Optional<TokenRecuperacion> tokenExistente = tokenRepo.findByUsuario(usuario);
-
-        TokenRecuperacion tokenRec;
-        if (tokenExistente.isPresent()) {
-            tokenRec = tokenExistente.get();
-            tokenRec.setToken(token);
-            tokenRec.setFechaExpiracion(expiracion);
-        } else {
-            tokenRec = new TokenRecuperacion();
-            tokenRec.setUsuario(usuario);
-            tokenRec.setToken(token);
-            tokenRec.setFechaExpiracion(expiracion);
-        }
-
+        tokenRec.setToken(token);
+        tokenRec.setFechaExpiracion(LocalDateTime.now().plusHours(24));
         tokenRepo.save(tokenRec);
 
-        String enlace = "http://localhost:4200/restablecer/" + token;
+        // Enlace web: https://changaya.app/restablecer/<token>
+        String enlaceWeb = resetWebBase.endsWith("/")
+                ? resetWebBase + token
+                : resetWebBase + "/" + token;
 
         String asunto = "Recuperación de contraseña - ChangaYa";
         String cuerpo = "Hola " + usuario.getNombre() + ",\n\n" +
                 "Recibimos una solicitud para restablecer tu contraseña.\n" +
                 "Hacé clic en el siguiente enlace para establecer una nueva:\n\n" +
-                enlace + "\n\n" +
+                enlaceWeb + "\n\n" +
                 "Este enlace es válido por 24 horas.\n\n" +
                 "Si no solicitaste este cambio, podés ignorar este mensaje.\n\n" +
                 "Saludos,\nEquipo de ChangaYa";
 
         correoServicio.enviarCorreo(email, asunto, cuerpo);
 
-        return "Se ha enviado un correo con instrucciones para restablecer la contraseña.";
+        return RESPUESTA_GENERICA;
     }
 
-    //  Usar el token para cambiar la contraseña
+    // Paso 2: Usar el token para cambiar la contraseña
+    @Transactional
     public String actualizarContrasenia(String token, NuevaContrasenia nuevaContrasenia) {
         Optional<TokenRecuperacion> tokenOpt = tokenRepo.findByToken(token);
 
@@ -85,6 +94,8 @@ public class RecuperacionServicioContrasenia {
         TokenRecuperacion tokenRecuperacion = tokenOpt.get();
 
         if (tokenRecuperacion.getFechaExpiracion().isBefore(LocalDateTime.now())) {
+            // Limpieza de token expirado
+            tokenRepo.delete(tokenRecuperacion);
             return "El token ha expirado.";
         }
 

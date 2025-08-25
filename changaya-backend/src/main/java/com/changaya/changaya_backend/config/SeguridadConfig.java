@@ -3,6 +3,7 @@ package com.changaya.changaya_backend.config;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -22,37 +23,47 @@ public class SeguridadConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-                .csrf(csrf -> csrf.disable())
-                .authorizeHttpRequests(auth -> auth
+            .csrf(csrf -> csrf.disable())
+            .authorizeHttpRequests(auth -> auth
                 // 🔓 Endpoints públicos
                 .requestMatchers(
-                        "/api/usuarios/registro/cliente",
-                        "/api/usuarios/registro/changuero",
-                        "/api/auth/recuperar",
-                        "/api/auth/recuperar/actualizar",
-                        "/api/usuarios/login",
-                        "/api/usuarios/perfil", // si este es público, de lo contrario sacalo
-                        "/api/changas/registrar",
-                        "/api/changas", // listar changas
-                        "/api/changas/**", // detalle, explorar
-                        "/api/rubros/**",
-                        "/api/validar-cedula",
-                        "/api/configuracion/**",
-                        "/api/distintivo/verificado/**",
-                        "/api/estado-conexion/**",
-                        "/api/estado-disponibilidad/actualizar",
-                        "/api/perfiles/publico/**",
-                        "/api/imagenes/portfolio/**",
-                        "/api/imagenes/perfil/**",
-                        "/api/verificar",
-                        "/api/usuarios/reenviar-verificacion"
+                    "/api/usuarios/registro/cliente",
+                    "/api/usuarios/registro/changuero",
+                    "/api/usuarios/login",
+                    "/api/auth/recuperar",
+                    "/api/changas/registrar",
+                    "/api/changas",
+                    "/api/changas/**",
+                    "/api/rubros/**",
+                    "/api/validar-cedula",
+                    "/api/configuracion/**",
+                    "/api/distintivo/verificado/**",
+                    "/api/estado-conexion/**",
+                    "/api/estado-disponibilidad/actualizar",
+                    "/api/perfiles/publico/**",
+                    "/api/imagenes/portfolio/**",
+                    "/api/imagenes/perfil/**",
+                    "/api/verificar",
+                    "/api/usuarios/reenviar-verificacion",
+                    "/restablecer",                 // ✅ página HTML (query param)
+                    "/restablecer/**"               // ✅ página HTML (path variable)
                 ).permitAll()
-                // 🔒 El resto requiere autenticación
+
+                // ✅ perfil público (solo GET)
+                .requestMatchers(HttpMethod.GET, "/api/usuarios/perfil").permitAll()
+
+                // ✅ POST del formulario/app para restablecer
+                .requestMatchers(HttpMethod.POST, "/api/auth/restablecer/**").permitAll()
+
+                // (Opcional) CORS preflight
+                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+
+                // 🔒 Todo lo demás requiere autenticación
                 .anyRequest().authenticated()
-                )
-                .addFilterBefore(new JWTAutenticacionFiltro(jwtServicio), UsernamePasswordAuthenticationFilter.class)
-                .formLogin(form -> form.disable())
-                .httpBasic(httpBasic -> httpBasic.disable());
+            )
+            .addFilterBefore(new JWTAutenticacionFiltro(jwtServicio), UsernamePasswordAuthenticationFilter.class)
+            .formLogin(form -> form.disable())
+            .httpBasic(httpBasic -> httpBasic.disable());
 
         return http.build();
     }

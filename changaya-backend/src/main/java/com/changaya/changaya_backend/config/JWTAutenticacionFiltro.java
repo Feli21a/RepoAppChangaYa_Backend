@@ -2,10 +2,12 @@ package com.changaya.changaya_backend.config;
 
 import java.io.IOException;
 import java.util.Collections;
+import java.util.List;
 
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.util.AntPathMatcher;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import com.changaya.changaya_backend.servicios.JWTServicio;
@@ -16,8 +18,8 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-//Clase para proteger rutas con JWT
-// Este filtro intercepta las solicitudes HTTP y verifica el token JWT en el encabezado Authorization.
+// Filtro JWT que ignora rutas públicas y NO corta con 401 si el token es inválido.
+// Deja que Spring Security maneje el 401/403 en rutas protegidas.
 public class JWTAutenticacionFiltro extends OncePerRequestFilter {
 
     private final JWTServicio jwtServicio;
@@ -26,59 +28,87 @@ public class JWTAutenticacionFiltro extends OncePerRequestFilter {
         this.jwtServicio = jwtServicio;
     }
 
-    @Override
-    protected boolean shouldNotFilter(HttpServletRequest request) throws ServletException {
-        String path = request.getRequestURI();
+    // Patrones públicos (coinciden con tu SecurityConfig)
+    private static final List<String> PUBLIC_PATHS = List.of(
+    "/restablecer",                         
+    "/restablecer/**",                      
+    "/api/auth/recuperar",
+    "/api/auth/restablecer/**",
+    "/api/usuarios/registro/**",
+    "/api/usuarios/login",
+    "/api/usuarios/reenviar-verificacion",
+    "/api/usuarios/perfil",
+    "/api/rubros/**",
+    "/api/changas/**",
+    "/api/validar-cedula",
+    "/api/configuracion/**",
+    "/api/distintivo/verificado/**",
+    "/api/estado-conexion/**",
+    "/api/estado-disponibilidad/actualizar",
+    "/api/perfiles/publico/**",
+    "/api/imagenes/portfolio/**",
+    "/api/imagenes/perfil/**",
+    "/api/verificar"
+);
 
-        // Lista de rutas públicas que NO deben ser filtradas
-        return path.startsWith("/api/usuarios/registro")
-                || path.startsWith("/api/usuarios/login")
-                || path.startsWith("/api/auth/recuperar")
-                || path.startsWith("/api/rubros")
-                || path.startsWith("/api/validar-cedula")
-                || path.startsWith("/api/changas")
-                || path.startsWith("/api/configuracion")
-                || path.startsWith("/api/estado-conexion")
-                || path.startsWith("/api/perfiles/publico")
-                || path.startsWith("/api/imagenes/perfil")
-                || path.startsWith("/api/imagenes/portfolio"); // 👈 esta es clave
+    private final AntPathMatcher matcher = new AntPathMatcher();
+
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        final String path = request.getRequestURI();
+
+        // Ignorar preflight CORS
+        if ("OPTIONS".equalsIgnoreCase(request.getMethod())) return true;
+
+        // /api/usuarios/perfil solo público para GET
+        if ("/api/usuarios/perfil".equals(path) && !"GET".equalsIgnoreCase(request.getMethod())) {
+            return false; // otros métodos sí se filtran
+        }
+
+        for (String p : PUBLIC_PATHS) {
+            if (matcher.match(p, path)) return true;
+        }
+        return false;
     }
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
-            HttpServletResponse response,
-            FilterChain filterChain)
+                                    HttpServletResponse response,
+                                    FilterChain chain)
             throws ServletException, IOException {
 
-        String authHeader = request.getHeader(HttpHeaders.AUTHORIZATION);
+        final String authHeader = request.getHeader(HttpHeaders.AUTHORIZATION);
 
+        // Sin Authorization → dejar pasar (Security decidirá si requiere auth)
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
-            filterChain.doFilter(request, response);
+            chain.doFilter(request, response);
             return;
         }
 
-        String token = authHeader.substring(7); // quitar "Bearer "
+        final String token = authHeader.substring(7);
 
         try {
             Claims claims = jwtServicio.validarTokenYObtenerClaims(token);
             String username = claims.getSubject();
 
             if (username != null) {
-                UsernamePasswordAuthenticationToken authToken
-                        = new UsernamePasswordAuthenticationToken(username, null, Collections.emptyList());
-
-                SecurityContextHolder.getContext().setAuthentication(authToken);
+                var auth = new UsernamePasswordAuthenticationToken(
+                        username, null, Collections.emptyList());
+                SecurityContextHolder.getContext().setAuthentication(auth);
             }
 
-            // ✅ Mostrar ID desde el token sin necesidad de buscar al usuario
-            Long usuarioId = claims.get("id", Integer.class).longValue();
-            System.out.println("🔐 Token verificado correctamente para usuario ID: " + usuarioId);
+            // Evitar ClassCast (Integer vs Long)
+            Number idNum = claims.get("id", Number.class);
+            if (idNum != null) {
+                System.out.println("🔐 Token verificado para usuario ID: " + idNum.longValue());
+            }
 
-        } catch (Exception e) {
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            return;
+            chain.doFilter(request, response); // seguir cadena
+
+        } catch (Exception ex) {
+            // Token inválido: limpiar contexto y dejar continuar.
+            SecurityContextHolder.clearContext();
+            chain.doFilter(request, response);
         }
-
-        filterChain.doFilter(request, response);
     }
 }
