@@ -94,6 +94,9 @@ public class Usuario {
     @JoinColumn(name = "id_rol", nullable = false)
     private Rol rol;
 
+    //@OneToMany(mappedBy = "usuario", cascade = CascadeType.ALL, orphanRemoval = true)
+    //private List<Changa> changas;
+
     // === Constructor vacío ===
     public Usuario() {
     }
@@ -103,7 +106,9 @@ public class Usuario {
             LocalDate fechaNacimiento, String pais, String nombreUsuario, String email, String descripcionPerfil,
             String contrasena, String telefono, Boolean estadoConexion, String estadoDisponibilidad,
             Boolean verificado, LocalDateTime ultimaConexion, Boolean emailConfirmado,
-            LocalDateTime fechaRegistro, Suscripcion suscripcion, Imagen imagenPerfil, ConfiguracionUsuario configuracion, Rol rol) {
+            LocalDateTime fechaRegistro, Suscripcion suscripcion, Imagen imagenPerfil,
+            ConfiguracionUsuario configuracion, Rol rol) {
+
         this.idUsuario = idUsuario;
         this.cedula = cedula;
         this.nombre = nombre;
