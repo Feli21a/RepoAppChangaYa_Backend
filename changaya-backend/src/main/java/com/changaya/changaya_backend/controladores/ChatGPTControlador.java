@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.changaya.changaya_backend.DTOs.RespuestaIA;
 import com.changaya.changaya_backend.apis.ChatGPTClient;
 import com.changaya.changaya_backend.servicios.ModeracionServicioIA;
 
@@ -33,13 +34,12 @@ public class ChatGPTControlador {
 
     // Endpoint de validación de changas
     @GetMapping("/validar-changa")
-    public ResponseEntity<String> validarChanga(
+    public ResponseEntity<RespuestaIA> validarChanga(
             @RequestParam String titulo,
             @RequestParam String descripcion,
             @RequestParam String rubro) {
-
-        String resultado = moderacionServicio.validarChanga(titulo, descripcion, rubro);
-        return ResponseEntity.ok(resultado.trim());
+        RespuestaIA resultado = moderacionServicio.validarChanga(titulo, descripcion, rubro);
+        return ResponseEntity.ok(resultado);
     }
 
 }
