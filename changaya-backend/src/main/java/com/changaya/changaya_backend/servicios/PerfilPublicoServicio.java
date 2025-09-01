@@ -55,7 +55,7 @@ public class PerfilPublicoServicio {
         // 🌎 Obtener país
         String pais = usuario.getPais() != null ? usuario.getPais() : "-";
         String urlImagenPerfil = imagenRepositorio
-                .findByUsuarioIdUsuarioAndTipo(idUsuario, com.changaya.changaya_backend.enums.TipoImagen.PERFIL)
+                .findByUsuarioIdUsuarioAndTipo(idUsuario, TipoImagen.PERFIL)
                 .stream()
                 .findFirst()
                 .map(imagen -> imagen.getUrl())
