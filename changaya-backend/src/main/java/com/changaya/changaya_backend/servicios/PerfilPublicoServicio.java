@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.changaya.changaya_backend.DTOs.PerfilPublicoDTO;
+import com.changaya.changaya_backend.enums.TipoImagen;
 import com.changaya.changaya_backend.modelos.PerfilPublico;
 import com.changaya.changaya_backend.modelos.Usuario;
 import com.changaya.changaya_backend.repositorios.ImagenRepositorio;
@@ -61,7 +62,7 @@ public class PerfilPublicoServicio {
                 .orElse("https://cdn-icons-png.flaticon.com/512/149/149071.png");
 
         List<String> urlsPortafolio = imagenRepositorio
-                .findByUsuarioIdUsuarioAndTipo(idUsuario, com.changaya.changaya_backend.enums.TipoImagen.PORTFOLIO)
+                .findByUsuarioIdUsuarioAndTipo(idUsuario, TipoImagen.PORTFOLIO)
                 .stream()
                 .map(imagen -> imagen.getUrl())
                 .toList();
@@ -77,7 +78,8 @@ public class PerfilPublicoServicio {
                 pais,
                 urlImagenPerfil,
                 urlsPortafolio,
-                usuario.getRol().getNombre() // 👈 AQUÍ mandamos el rol del usuario observado
+                usuario.getRol().getNombre(),
+                usuario.getVerificado() // 👈 nuevo
         );
 
     }

@@ -16,10 +16,11 @@ public class PerfilPublicoDTO {
     private String urlImagenPerfil;
     private List<String> urlsPortafolio;
     private String rol;
+    private boolean verificado; // 👈 nuevo
 
     public PerfilPublicoDTO(Long idUsuario, String nombreCompleto, String nombreUsuario,
             BigDecimal promedioValoracion, String descripcion, List<String> rubros,
-            int edad, String pais, String urlImagenPerfil, List<String> urlsPortafolio, String rol) {
+            int edad, String pais, String urlImagenPerfil, List<String> urlsPortafolio, String rol, boolean verificado) {
         this.idUsuario = idUsuario;
         this.nombreCompleto = nombreCompleto;
         this.nombreUsuario = nombreUsuario;
@@ -31,6 +32,7 @@ public class PerfilPublicoDTO {
         this.urlImagenPerfil = urlImagenPerfil;
         this.urlsPortafolio = urlsPortafolio;
         this.rol = rol;
+        this.verificado = verificado;
     }
 
     // Getters y Setters
@@ -120,5 +122,13 @@ public class PerfilPublicoDTO {
 
     public void setRol(String rol) {
         this.rol = rol;
+    }
+
+    public boolean isVerificado() {
+        return verificado;
+    }
+
+    public void setVerificado(boolean verificado) {
+        this.verificado = verificado;
     }
 }
