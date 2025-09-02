@@ -48,7 +48,8 @@ public class SeguridadConfig {
                         "/restablecer",
                         "/restablecer/**",
                         // ✅ Agregamos el acceso público al endpoint de IA
-                        "/api/chatgpt/**"
+                        "/api/chatgpt/**",
+                        "/api/valoraciones/**"
                 ).permitAll()
                 // ✅ perfil público (solo GET)
                 .requestMatchers(HttpMethod.GET, "/api/usuarios/perfil").permitAll()

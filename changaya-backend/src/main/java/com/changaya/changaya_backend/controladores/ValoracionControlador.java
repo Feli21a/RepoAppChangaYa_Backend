@@ -1,0 +1,43 @@
+package com.changaya.changaya_backend.controladores;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.changaya.changaya_backend.modelos.Valoracion;
+import com.changaya.changaya_backend.servicios.ValoracionServicio;
+
+@RestController
+@RequestMapping("/api/valoraciones")
+public class ValoracionControlador {
+
+    private final ValoracionServicio valoracionServicio;
+
+    @Autowired
+    public ValoracionControlador(ValoracionServicio valoracionServicio) {
+        this.valoracionServicio = valoracionServicio;
+    }
+
+    @PostMapping
+    public ResponseEntity<Valoracion> crearValoracion(@RequestBody Valoracion valoracion) {
+        return ResponseEntity.ok(valoracionServicio.registrarValoracion(valoracion));
+    }
+
+    @GetMapping("/usuario/{idUsuario}")
+    public ResponseEntity<List<Valoracion>> listarPorUsuario(@PathVariable Long idUsuario) {
+        return ResponseEntity.ok(valoracionServicio.obtenerValoracionesDeUsuario(idUsuario));
+    }
+
+    @GetMapping("/usuario/{idUsuario}/promedio")
+    public ResponseEntity<Double> obtenerPromedio(@PathVariable Long idUsuario) {
+        return ResponseEntity.ok(valoracionServicio.calcularPromedio(idUsuario));
+    }
+
+}

@@ -2,6 +2,7 @@ package com.changaya.changaya_backend.modelos;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -14,6 +15,7 @@ import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
@@ -86,6 +88,9 @@ public class Usuario {
     @OneToOne(mappedBy = "usuario", cascade = CascadeType.ALL, orphanRemoval = true)
     private ConfiguracionUsuario configuracion;
 
+    @OneToMany(mappedBy = "receptor", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Valoracion> valoracionesRecibidas;
+
     @ManyToOne
     @JoinColumn(name = "id_suscripcion")
     private Suscripcion suscripcion;
@@ -96,7 +101,6 @@ public class Usuario {
 
     //@OneToMany(mappedBy = "usuario", cascade = CascadeType.ALL, orphanRemoval = true)
     //private List<Changa> changas;
-
     // === Constructor vacío ===
     public Usuario() {
     }
@@ -107,7 +111,7 @@ public class Usuario {
             String contrasena, String telefono, Boolean estadoConexion, String estadoDisponibilidad,
             Boolean verificado, LocalDateTime ultimaConexion, Boolean emailConfirmado,
             LocalDateTime fechaRegistro, Suscripcion suscripcion, Imagen imagenPerfil,
-            ConfiguracionUsuario configuracion, Rol rol) {
+            ConfiguracionUsuario configuracion, Rol rol, List<Valoracion> valoracionesRecibidas) {
 
         this.idUsuario = idUsuario;
         this.cedula = cedula;
@@ -131,6 +135,7 @@ public class Usuario {
         this.suscripcion = suscripcion;
         this.rol = rol;
         this.configuracion = configuracion;
+        this.valoracionesRecibidas = valoracionesRecibidas;
     }
 
     // === Getters y Setters ===
@@ -316,6 +321,14 @@ public class Usuario {
 
     public void setConfiguracion(ConfiguracionUsuario configuracion) {
         this.configuracion = configuracion;
+    }
+
+    public List<Valoracion> getValoracionesRecibidas() {
+        return valoracionesRecibidas;
+    }
+
+    public void setValoracionesRecibidas(List<Valoracion> valoracionesRecibidas) {
+        this.valoracionesRecibidas = valoracionesRecibidas;
     }
 
 }

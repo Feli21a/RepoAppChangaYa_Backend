@@ -1,4 +1,5 @@
 package com.changaya.changaya_backend.modelos;
+
 import java.time.LocalDateTime;
 
 import jakarta.persistence.Column;
@@ -20,7 +21,7 @@ public class Valoracion {
     private Long idValoracion;
 
     @ManyToOne
-    @JoinColumn(name = "id_changa", nullable = false)
+    @JoinColumn(name = "id_changa", nullable = true)
     private Changa changa;
 
     @ManyToOne
@@ -50,10 +51,11 @@ public class Valoracion {
     private LocalDateTime fechaValoracion;
 
     // === Constructores ===
-    public Valoracion() {}
+    public Valoracion() {
+    }
 
     public Valoracion(Changa changa, Usuario emisor, Usuario receptor, int puntuacion, String comentario,
-                      int calidadTrabajo, int profesionalismo, int comunicacion, LocalDateTime fechaValoracion) {
+            int calidadTrabajo, int profesionalismo, int comunicacion, LocalDateTime fechaValoracion) {
         this.changa = changa;
         this.emisor = emisor;
         this.receptor = receptor;
@@ -66,33 +68,84 @@ public class Valoracion {
     }
 
     // === Getters y Setters ===
-    public Long getIdValoracion() { return idValoracion; }
-    public void setIdValoracion(Long idValoracion) { this.idValoracion = idValoracion; }
+    public Long getIdValoracion() {
+        return idValoracion;
+    }
 
-    public Changa getChanga() { return changa; }
-    public void setChanga(Changa changa) { this.changa = changa; }
+    public void setIdValoracion(Long idValoracion) {
+        this.idValoracion = idValoracion;
+    }
 
-    public Usuario getEmisor() { return emisor; }
-    public void setEmisor(Usuario emisor) { this.emisor = emisor; }
+    public Changa getChanga() {
+        return changa;
+    }
 
-    public Usuario getReceptor() { return receptor; }
-    public void setReceptor(Usuario receptor) { this.receptor = receptor; }
+    public void setChanga(Changa changa) {
+        this.changa = changa;
+    }
 
-    public int getPuntuacion() { return puntuacion; }
-    public void setPuntuacion(int puntuacion) { this.puntuacion = puntuacion; }
+    public Usuario getEmisor() {
+        return emisor;
+    }
 
-    public String getComentario() { return comentario; }
-    public void setComentario(String comentario) { this.comentario = comentario; }
+    public void setEmisor(Usuario emisor) {
+        this.emisor = emisor;
+    }
 
-    public int getCalidadTrabajo() { return calidadTrabajo; }
-    public void setCalidadTrabajo(int calidadTrabajo) { this.calidadTrabajo = calidadTrabajo; }
+    public Usuario getReceptor() {
+        return receptor;
+    }
 
-    public int getProfesionalismo() { return profesionalismo; }
-    public void setProfesionalismo(int profesionalismo) { this.profesionalismo = profesionalismo; }
+    public void setReceptor(Usuario receptor) {
+        this.receptor = receptor;
+    }
 
-    public int getComunicacion() { return comunicacion; }
-    public void setComunicacion(int comunicacion) { this.comunicacion = comunicacion; }
+    public int getPuntuacion() {
+        return puntuacion;
+    }
 
-    public LocalDateTime getFechaValoracion() { return fechaValoracion; }
-    public void setFechaValoracion(LocalDateTime fechaValoracion) { this.fechaValoracion = fechaValoracion; }
+    public void setPuntuacion(int puntuacion) {
+        this.puntuacion = puntuacion;
+    }
+
+    public String getComentario() {
+        return comentario;
+    }
+
+    public void setComentario(String comentario) {
+        this.comentario = comentario;
+    }
+
+    public int getCalidadTrabajo() {
+        return calidadTrabajo;
+    }
+
+    public void setCalidadTrabajo(int calidadTrabajo) {
+        this.calidadTrabajo = calidadTrabajo;
+    }
+
+    public int getProfesionalismo() {
+        return profesionalismo;
+    }
+
+    public void setProfesionalismo(int profesionalismo) {
+        this.profesionalismo = profesionalismo;
+    }
+
+    public int getComunicacion() {
+        return comunicacion;
+    }
+
+    public void setComunicacion(int comunicacion) {
+        this.comunicacion = comunicacion;
+    }
+
+    public LocalDateTime getFechaValoracion() {
+        return fechaValoracion;
+    }
+
+    public void setFechaValoracion(LocalDateTime fechaValoracion) {
+        this.fechaValoracion = fechaValoracion;
+    }
+
 }
