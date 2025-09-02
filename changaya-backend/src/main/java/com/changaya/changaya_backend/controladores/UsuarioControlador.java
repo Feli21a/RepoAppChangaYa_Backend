@@ -1,5 +1,7 @@
 package com.changaya.changaya_backend.controladores;
 
+import java.security.Principal;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -11,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.changaya.changaya_backend.DTOs.CambioContrasenaDTO;
 import com.changaya.changaya_backend.DTOs.LoginDTO;
 import com.changaya.changaya_backend.DTOs.RegistroChangueroDTO;
 import com.changaya.changaya_backend.DTOs.RegistroClienteDTO;
@@ -21,6 +24,8 @@ import com.changaya.changaya_backend.servicios.JWTServicio;
 import com.changaya.changaya_backend.servicios.ReenvioVerificacionServicio;
 import com.changaya.changaya_backend.servicios.RegistroServicio;
 import com.changaya.changaya_backend.servicios.UsuarioServicio;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/usuarios")
@@ -105,11 +110,18 @@ public class UsuarioControlador {
     //        return ResponseEntity.noContent().build();
     //    }
     //}
-
     // 🔁 Reenvío de verificación (si el usuario eligió "NO" en el modal y luego quiere verificar)
     @PostMapping("/reenviar-verificacion")
     public ResponseEntity<?> reenviarVerificacion(@RequestParam String email) {
         reenvioVerificacionServicio.reenviar(email);
         return ResponseEntity.ok("Si el usuario no estaba verificado, reenviamos el correo.");
     }
+
+    @PostMapping("/cambiar-contrasena")
+    public ResponseEntity<Void> cambiar(@Valid @RequestBody CambioContrasenaDTO dto, Principal principal) {
+        String email = principal.getName(); // tomado del JWT
+        usuarioServicio.cambiarContrasena(email, dto.getContrasenaActual(), dto.getContrasenaNueva());
+        return ResponseEntity.noContent().build();
+    }
+
 }
