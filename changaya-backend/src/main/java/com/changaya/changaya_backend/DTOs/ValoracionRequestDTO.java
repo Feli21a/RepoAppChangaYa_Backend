@@ -1,0 +1,70 @@
+package com.changaya.changaya_backend.DTOs;
+
+public class ValoracionRequestDTO {
+
+    private Long idEmisor;
+    private Long idReceptor;
+    private int puntuacion;
+    private String comentario;
+    private int calidadTrabajo;
+    private int profesionalismo;
+    private int comunicacion;
+
+    // Getters y Setters
+    public Long getIdEmisor() {
+        return idEmisor;
+    }
+
+    public void setIdEmisor(Long idEmisor) {
+        this.idEmisor = idEmisor;
+    }
+
+    public Long getIdReceptor() {
+        return idReceptor;
+    }
+
+    public void setIdReceptor(Long idReceptor) {
+        this.idReceptor = idReceptor;
+    }
+
+    public int getPuntuacion() {
+        return puntuacion;
+    }
+
+    public void setPuntuacion(int puntuacion) {
+        this.puntuacion = puntuacion;
+    }
+
+    public String getComentario() {
+        return comentario;
+    }
+
+    public void setComentario(String comentario) {
+        this.comentario = comentario;
+    }
+
+    public int getCalidadTrabajo() {
+        return calidadTrabajo;
+    }
+
+    public void setCalidadTrabajo(int calidadTrabajo) {
+        this.calidadTrabajo = calidadTrabajo;
+    }
+
+    public int getProfesionalismo() {
+        return profesionalismo;
+    }
+
+    public void setProfesionalismo(int profesionalismo) {
+        this.profesionalismo = profesionalismo;
+    }
+
+    public int getComunicacion() {
+        return comunicacion;
+    }
+
+    public void setComunicacion(int comunicacion) {
+        this.comunicacion = comunicacion;
+    }
+
+}
