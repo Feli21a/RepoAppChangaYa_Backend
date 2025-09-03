@@ -7,6 +7,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.changaya.changaya_backend.DTOs.UsuarioListaDTO;
 import com.changaya.changaya_backend.DTOs.UsuarioPerfilDTO;
 import com.changaya.changaya_backend.enums.TipoImagen;
 import com.changaya.changaya_backend.modelos.Usuario;
@@ -86,6 +87,18 @@ public class UsuarioServicio {
                 urlsPortafolio,
                 usuario.getVerificado()
         );
+    }
+
+    public List<UsuarioListaDTO> obtenerTodos() {
+        List<Usuario> usuarios = usuarioRepositorio.findAll();
+
+        return usuarios.stream()
+                .map(usuario -> new UsuarioListaDTO(
+                usuario.getIdUsuario(),
+                usuario.getNombre() + " " + usuario.getApellido(),
+                usuario.getNombreUsuario()
+        ))
+                .toList();
     }
 
 }

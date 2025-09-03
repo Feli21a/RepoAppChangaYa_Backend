@@ -1,5 +1,7 @@
 package com.changaya.changaya_backend.controladores;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -14,8 +16,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.changaya.changaya_backend.DTOs.LoginDTO;
 import com.changaya.changaya_backend.DTOs.RegistroChangueroDTO;
 import com.changaya.changaya_backend.DTOs.RegistroClienteDTO;
+import com.changaya.changaya_backend.DTOs.UsuarioListaDTO;
 import com.changaya.changaya_backend.DTOs.UsuarioPerfilDTO;
-import com.changaya.changaya_backend.repositorios.UsuarioRepositorio;
 import com.changaya.changaya_backend.servicios.AutenticacionServicio;
 import com.changaya.changaya_backend.servicios.JWTServicio;
 import com.changaya.changaya_backend.servicios.ReenvioVerificacionServicio;
@@ -35,8 +37,6 @@ public class UsuarioControlador {
     private JWTServicio jwtServicio;
     @Autowired
     private RegistroServicio registroServicio;
-    @Autowired
-    private UsuarioRepositorio usuarioRepositorio;
 
     // NUEVO: servicio para reenvío de verificación
     @Autowired
@@ -105,11 +105,17 @@ public class UsuarioControlador {
     //        return ResponseEntity.noContent().build();
     //    }
     //}
-
     // 🔁 Reenvío de verificación (si el usuario eligió "NO" en el modal y luego quiere verificar)
     @PostMapping("/reenviar-verificacion")
     public ResponseEntity<?> reenviarVerificacion(@RequestParam String email) {
         reenvioVerificacionServicio.reenviar(email);
         return ResponseEntity.ok("Si el usuario no estaba verificado, reenviamos el correo.");
     }
+
+    @GetMapping("/lista")
+    public ResponseEntity<List<UsuarioListaDTO>> listarUsuarios() {
+        List<UsuarioListaDTO> usuarios = usuarioServicio.obtenerTodos();
+        return ResponseEntity.ok(usuarios);
+    }
+
 }
