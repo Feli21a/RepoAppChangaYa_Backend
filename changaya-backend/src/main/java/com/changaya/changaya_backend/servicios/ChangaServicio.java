@@ -114,6 +114,7 @@ public class ChangaServicio {
                 .map(ch -> new ChangaResumenDTO(
                 ch.getIdChanga(),
                 ch.getTitulo(),
+                ch.getDescripcion(),
                 ch.getUsuario().getNombreUsuario(),
                 ch.getTipoChanga(),
                 ch.getRubro().getNombre(),
@@ -162,6 +163,7 @@ public class ChangaServicio {
                 .map(ch -> new ChangaResumenDTO(
                 ch.getIdChanga(),
                 ch.getTitulo(),
+                ch.getDescripcion(),
                 ch.getUsuario().getNombreUsuario(),
                 ch.getTipoChanga(),
                 ch.getRubro().getNombre(),
@@ -180,6 +182,7 @@ public class ChangaServicio {
                 .map(ch -> new ChangaResumenDTO(
                 ch.getIdChanga(),
                 ch.getTitulo(),
+                ch.getDescripcion(),
                 ch.getUsuario().getNombreUsuario(),
                 ch.getTipoChanga(),
                 ch.getRubro().getNombre(),
