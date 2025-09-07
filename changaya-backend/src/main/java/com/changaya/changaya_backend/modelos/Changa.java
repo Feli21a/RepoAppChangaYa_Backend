@@ -62,6 +62,12 @@ public class Changa {
     @Column(columnDefinition = "TEXT")
     private String observaciones;
 
+    @Column(name = "latitud")
+    private Double latitud;
+
+    @Column(name = "longitud")
+    private Double longitud;
+
     // === Getters y Setters ===
     public Long getIdChanga() {
         return idChanga;
@@ -165,5 +171,21 @@ public class Changa {
 
     public void setObservaciones(String observaciones) {
         this.observaciones = observaciones;
+    }
+
+    public Double getLatitud() {
+        return latitud;
+    }
+
+    public void setLatitud(Double latitud) {
+        this.latitud = latitud;
+    }
+
+    public Double getLongitud() {
+        return longitud;
+    }
+
+    public void setLongitud(Double longitud) {
+        this.longitud = longitud;
     }
 }

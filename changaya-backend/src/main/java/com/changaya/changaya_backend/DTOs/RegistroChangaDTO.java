@@ -13,20 +13,15 @@ public class RegistroChangaDTO {
     private String ubicacion;
     private String observaciones;
 
+    private Double latitud;
+    private Double longitud;
+
     private BigDecimal presupuesto;
     private String estado;
     private String tipoChanga; // "EXPRESS" o "TRADICIONAL"
 
-    // ÚNICO CAMPO DE FECHA
-    private LocalDateTime fechaRealizacion;
+    private LocalDateTime fechaRealizacion; // Obligatoria en Express, opcional en Tradicional
 
-    // Campos opcionales según tipo
-    private Integer duracionEstimada; // Para Tradicional
-    
-    public RegistroChangaDTO() {
-    }
-
-    // Getters y Setters
     public Long getIdUsuario() {
         return idUsuario;
     }
@@ -75,6 +70,11 @@ public class RegistroChangaDTO {
         this.observaciones = observaciones;
     }
 
+    public Double getLatitud() { return latitud; }
+    public void setLatitud(Double latitud) { this.latitud = latitud; }
+    public Double getLongitud() { return longitud; }
+    public void setLongitud(Double longitud) { this.longitud = longitud; }
+
     public BigDecimal getPresupuesto() {
         return presupuesto;
     }
@@ -106,14 +106,4 @@ public class RegistroChangaDTO {
     public void setFechaRealizacion(LocalDateTime fechaRealizacion) {
         this.fechaRealizacion = fechaRealizacion;
     }
-
-    public Integer getDuracionEstimada() {
-        return duracionEstimada;
-    }
-
-    public void setDuracionEstimada(Integer duracionEstimada) {
-        this.duracionEstimada = duracionEstimada;
-    }
-
-    
 }

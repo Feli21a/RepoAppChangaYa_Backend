@@ -69,6 +69,10 @@ public class ChangaServicio {
         changa.setUbicacion(dto.getUbicacion());
         changa.setObservaciones(dto.getObservaciones());
 
+        // ✅ NUEVO: coordenadas si vienen en el DTO
+        if (dto.getLatitud() != null)  { changa.setLatitud(dto.getLatitud()); }
+        if (dto.getLongitud() != null) { changa.setLongitud(dto.getLongitud()); }
+
         Changa changaGuardada = changaRepositorio.save(changa);
 
         if ("TRADICIONAL".equalsIgnoreCase(dto.getTipoChanga())) {
@@ -83,7 +87,7 @@ public class ChangaServicio {
 
             ChangaExpress ce = new ChangaExpress();
             ce.setChanga(changaGuardada);
-            ce.setFechaRealizacion(dto.getFechaRealizacion()); // ✅ Línea agregada
+            ce.setFechaRealizacion(dto.getFechaRealizacion()); // ya lo tenías correcto
             changaExpressRepositorio.save(ce);
 
         } else {
@@ -112,18 +116,18 @@ public class ChangaServicio {
 
         return changasActivas.stream()
                 .map(ch -> new ChangaResumenDTO(
-                ch.getIdChanga(),
-                ch.getTitulo(),
-                ch.getDescripcion(),
-                ch.getUsuario().getNombreUsuario(),
-                ch.getTipoChanga(),
-                ch.getRubro().getNombre(),
-                ch.getUbicacion(),
-                ch.getPresupuesto(),
-                ch.getFechaCreacion(),
-                ch.getEstado(),
-                ch.getUsuario().getIdUsuario()
-        ))
+                        ch.getIdChanga(),
+                        ch.getTitulo(),
+                        ch.getDescripcion(),
+                        ch.getUsuario().getNombreUsuario(),
+                        ch.getTipoChanga(),
+                        ch.getRubro().getNombre(),
+                        ch.getUbicacion(),
+                        ch.getPresupuesto(),
+                        ch.getFechaCreacion(),
+                        ch.getEstado(),
+                        ch.getUsuario().getIdUsuario()
+                ))
                 .collect(Collectors.toList());
 
     }
@@ -147,7 +151,7 @@ public class ChangaServicio {
                 changa.getUbicacion(),
                 changa.getPresupuesto(),
                 changa.getTipoChanga(),
-                cliente.getIdUsuario(), // ✅ ahora también va el id
+                cliente.getIdUsuario(), // ahora también va el id
                 cliente.getNombreUsuario(),
                 fotoUrl,
                 distancia,
@@ -161,18 +165,18 @@ public class ChangaServicio {
         return changaRepositorio.findByUsuarioIdUsuario(idUsuario)
                 .stream()
                 .map(ch -> new ChangaResumenDTO(
-                ch.getIdChanga(),
-                ch.getTitulo(),
-                ch.getDescripcion(),
-                ch.getUsuario().getNombreUsuario(),
-                ch.getTipoChanga(),
-                ch.getRubro().getNombre(),
-                ch.getUbicacion(),
-                ch.getPresupuesto(),
-                ch.getFechaCreacion(),
-                ch.getEstado(),
-                ch.getUsuario().getIdUsuario()
-        ))
+                        ch.getIdChanga(),
+                        ch.getTitulo(),
+                        ch.getDescripcion(),
+                        ch.getUsuario().getNombreUsuario(),
+                        ch.getTipoChanga(),
+                        ch.getRubro().getNombre(),
+                        ch.getUbicacion(),
+                        ch.getPresupuesto(),
+                        ch.getFechaCreacion(),
+                        ch.getEstado(),
+                        ch.getUsuario().getIdUsuario()
+                ))
                 .collect(Collectors.toList());
     }
 
@@ -180,19 +184,20 @@ public class ChangaServicio {
         return changaRepositorio.findAll()
                 .stream()
                 .map(ch -> new ChangaResumenDTO(
-                ch.getIdChanga(),
-                ch.getTitulo(),
-                ch.getDescripcion(),
-                ch.getUsuario().getNombreUsuario(),
-                ch.getTipoChanga(),
-                ch.getRubro().getNombre(),
-                ch.getUbicacion(),
-                ch.getPresupuesto(),
-                ch.getFechaCreacion(),
-                ch.getEstado(),
-                ch.getUsuario().getIdUsuario()
-        ))
+                        ch.getIdChanga(),
+                        ch.getTitulo(),
+                        ch.getDescripcion(),
+                        ch.getUsuario().getNombreUsuario(),
+                        ch.getTipoChanga(),
+                        ch.getRubro().getNombre(),
+                        ch.getUbicacion(),
+                        ch.getPresupuesto(),
+                        ch.getFechaCreacion(),
+                        ch.getEstado(),
+                        ch.getUsuario().getIdUsuario()
+                ))
                 .collect(Collectors.toList());
     }
 
 }
+
