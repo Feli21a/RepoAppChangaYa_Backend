@@ -90,15 +90,13 @@ public class UsuarioServicio {
     }
 
     public List<UsuarioListaDTO> obtenerTodos() {
-        List<Usuario> usuarios = usuarioRepositorio.findAll();
-
-        return usuarios.stream()
-                .map(usuario -> new UsuarioListaDTO(
-                usuario.getIdUsuario(),
-                usuario.getNombre() + " " + usuario.getApellido(),
-                usuario.getNombreUsuario()
-        ))
-                .toList();
-    }
+    return usuarioRepositorio.findAll().stream()
+            .map(u -> new UsuarioListaDTO(
+                    u.getIdUsuario(),
+                    (u.getNombre() != null ? u.getNombre() : "") + " " + (u.getApellido() != null ? u.getApellido() : ""),
+                    u.getNombreUsuario()
+            ))
+            .toList();
+}
 
 }
