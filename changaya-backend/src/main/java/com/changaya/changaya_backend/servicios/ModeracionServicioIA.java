@@ -2,8 +2,8 @@ package com.changaya.changaya_backend.servicios;
 
 import org.springframework.stereotype.Service;
 
-import com.changaya.changaya_backend.DTOs.ErrorIA;
-import com.changaya.changaya_backend.DTOs.RespuestaIA;
+import com.changaya.changaya_backend.DTOs.IA.ErrorIA;
+import com.changaya.changaya_backend.DTOs.IA.RespuestaIA;
 import com.changaya.changaya_backend.apis.ChatGPTClient;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -19,16 +19,39 @@ public class ModeracionServicioIA {
 
     public RespuestaIA validarChanga(String titulo, String descripcion, String rubro) {
         String prompt = """
-            Actúa como moderador de contenido para una aplicación de changas (trabajos domésticos y servicios).
+            Actúa como moderador de contenido de una aplicación de "changa" (trabajos y servicios del hogar).
+
+            ### Rubros válidos:
+            - Electricista
+            - Plomero
+            - Pintor
+            - Jardinero
+            - Carpintero
+            - Gasista
+            - Albañil
+            - Cerrajero
+            - Técnico en electrodomésticos
+            - Técnico en informática
+            - Mudanzas
+            - Limpieza
+            - Niñera
+            - Cuidado de adultos mayores
+            - Peluquero/Estilista
+            - Cocinero
+            - Transporte
+            - Mecánico
+            - Tapicero
+            - Otros (⚠️ SOLO si corresponde a un servicio doméstico/laboral real y no encaja en las categorías anteriores).
 
             ### Reglas de validación:
-            1. El título y la descripción deben ser coherentes, respetuosos y representar una necesidad real (ej: cortar pasto, arreglar una canilla).
-            2. No se permiten títulos o descripciones demasiado cortos o sin sentido (ej: "asd", "hola", "xxx", "111").
-               - Un título válido debe tener al menos 5 caracteres con sentido.
-               - Una descripción válida debe dar suficiente contexto sobre la necesidad.
-            3. El rubro seleccionado debe corresponder a la necesidad descrita 
-               (ej: si el usuario pide cortar pasto, el rubro debe ser "Jardinero").
-            4. No se permiten insultos, contenido irrelevante ni estilo de redes sociales.
+            1. El título y la descripción deben representar una necesidad real de servicio relacionado con los rubros listados.  
+               - Ejemplo válido en "Otros": "Necesito alguien que me ayude a instalar un ventilador de techo".  
+               - Ejemplo inválido en "Otros": "Necesito novia", "Quiero hacer caca".  
+               - Otros NO puede usarse para necesidades personales, emocionales, médicas, sexuales o fisiológicas.  
+            2. El título debe ser coherente, con al menos 5 caracteres y sin palabras absurdas.  
+            3. La descripción debe dar contexto claro y estar alineada al título.  
+            4. El rubro debe coincidir con la necesidad descrita.  
+            5. Está prohibido: insultos, vulgaridades, contenido sexual, solicitudes personales, pedidos fuera del ámbito laboral o doméstico.  
 
             ### Formato de respuesta:
             Responde SIEMPRE en JSON con la siguiente estructura:
@@ -37,17 +60,22 @@ public class ModeracionServicioIA {
               "valido": true|false,
               "errores": [
                 {
-                  "campo": "titulo|descripcion|rubro",
+                  "campo": "titulo|descripcion|rubro|general",
+                  "codigo": "INVALIDO_CORTO|RUBRO_INCORRECTO|IRRELEVANTE|VULGARIDAD|FUERA_DE_DOMINIO",
                   "mensaje": "Explicación clara del error"
                 }
               ]
             }
 
             ### Ejemplos:
-            - Título: "asd" → {"valido": false, "errores": [{"campo": "titulo", "mensaje": "El título no tiene sentido"}]}
-            - Descripción: "quiero likes en Instagram" → {"valido": false, "errores": [{"campo": "descripcion", "mensaje": "El contenido es irrelevante"}]}
-            - Rubro: "Plomero" cuando la necesidad es "cortar pasto" → {"valido": false, "errores": [{"campo": "rubro", "mensaje": "El rubro no coincide con la solicitud"}]}
-            - Título: "Necesito cortar el pasto", Descripción: "El jardín está muy crecido", Rubro: "Jardinero" → {"valido": true, "errores": []}
+            - Título: "Necesito novia", Descripción: "Quiero alguien que tenga hijos" → 
+              {"valido": false, "errores": [{"campo": "general", "codigo": "FUERA_DE_DOMINIO", "mensaje": "La solicitud es personal y no corresponde a un servicio doméstico"}]}
+
+            - Título: "Quiero hacer caca", Descripción: "Necesito alguien que venga a limpiar la casa" → 
+              {"valido": false, "errores": [{"campo": "titulo", "codigo": "IRRELEVANTE", "mensaje": "El título no corresponde a un servicio válido"}]}
+
+            - Título: "Ayuda con armado de mueble", Descripción: "Necesito alguien que arme un ropero nuevo", Rubro: "Otros" → 
+              {"valido": true, "errores": []}
 
             ### Datos a validar:
             - Título: %s
