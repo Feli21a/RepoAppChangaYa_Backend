@@ -4,20 +4,25 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.changaya.changaya_backend.DTOs.CambioContraseniaDTO;
 import com.changaya.changaya_backend.DTOs.LoginDTO;
 import com.changaya.changaya_backend.DTOs.RegistroChangueroDTO;
 import com.changaya.changaya_backend.DTOs.RegistroClienteDTO;
 import com.changaya.changaya_backend.DTOs.UsuarioListaDTO;
 import com.changaya.changaya_backend.DTOs.UsuarioPerfilDTO;
+import com.changaya.changaya_backend.modelos.Usuario;
+import com.changaya.changaya_backend.repositorios.UsuarioRepositorio;
 import com.changaya.changaya_backend.servicios.AutenticacionServicio;
 import com.changaya.changaya_backend.servicios.JWTServicio;
 import com.changaya.changaya_backend.servicios.ReenvioVerificacionServicio;
@@ -37,6 +42,10 @@ public class UsuarioControlador {
     private JWTServicio jwtServicio;
     @Autowired
     private RegistroServicio registroServicio;
+    @Autowired
+    private UsuarioRepositorio usuarioRepositorio;
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     // NUEVO: servicio para reenvío de verificación
     @Autowired
@@ -116,6 +125,36 @@ public class UsuarioControlador {
     public ResponseEntity<List<UsuarioListaDTO>> listarUsuarios() {
         List<UsuarioListaDTO> usuarios = usuarioServicio.obtenerTodos();
         return ResponseEntity.ok(usuarios);
+    }
+
+    @PutMapping("/password")
+    public ResponseEntity<?> cambiarContrasenia(
+            @RequestHeader(name = "Authorization", required = true) String authHeader,
+            @RequestBody CambioContraseniaDTO dto) {
+        try {
+            // Quitar "Bearer "
+            String token = authHeader.startsWith("Bearer ") ? authHeader.substring(7) : authHeader;
+            // Email viene como subject del token
+            String email = jwtServicio.extraerEmail(token);
+
+            Usuario usuario = usuarioRepositorio.findByEmail(email)
+                    .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+
+            // Validar contraseña actual
+            if (!passwordEncoder.matches(dto.getContrasenaActual(), usuario.getContrasena())) {
+                return ResponseEntity.badRequest().body(
+                        java.util.Map.of("mensaje", "La contraseña actual no es correcta")
+                );
+            }
+
+            // Guardar nueva contraseña (encriptada)
+            usuario.setContrasena(passwordEncoder.encode(dto.getNuevaContrasenia()));
+            usuarioRepositorio.save(usuario);
+
+            return ResponseEntity.ok(java.util.Map.of("mensaje", "Contraseña actualizada"));
+        } catch (Exception e) {
+            return ResponseEntity.status(401).body(java.util.Map.of("mensaje", "Token inválido o sesión expirada"));
+        }
     }
 
 }
