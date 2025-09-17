@@ -9,6 +9,7 @@ public class ValoracionRequestDTO {
     private int calidadTrabajo;
     private int profesionalismo;
     private int comunicacion;
+    private boolean recomendado;
 
     // Getters y Setters
     public Long getIdEmisor() {
@@ -65,6 +66,14 @@ public class ValoracionRequestDTO {
 
     public void setComunicacion(int comunicacion) {
         this.comunicacion = comunicacion;
+    }
+
+    public boolean isRecomendado() {
+        return recomendado;
+    }
+
+    public void setRecomendado(boolean recomendado) {
+        this.recomendado = recomendado;
     }
 
 }

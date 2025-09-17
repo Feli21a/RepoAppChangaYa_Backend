@@ -11,6 +11,8 @@ public class ValoracionResponseDTO {
     private int profesionalismo;
     private int comunicacion;
     private LocalDateTime fechaValoracion;
+    private boolean recomendado;
+    private String resumenIA;
 
     // Datos del emisor
     private Long idEmisor;
@@ -117,4 +119,21 @@ public class ValoracionResponseDTO {
     public void setNombreUsuarioReceptor(String nombreUsuarioReceptor) {
         this.nombreUsuarioReceptor = nombreUsuarioReceptor;
     }
+
+    public boolean isRecomendado() {
+        return recomendado;
+    }
+
+    public void setRecomendado(boolean recomendado) {
+        this.recomendado = recomendado;
+    }
+
+    public String getResumenIA() {
+        return resumenIA;
+    }
+
+    public void setResumenIA(String resumenIA) {
+        this.resumenIA = resumenIA;
+    }
+
 }

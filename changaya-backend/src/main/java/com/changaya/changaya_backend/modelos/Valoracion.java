@@ -50,12 +50,19 @@ public class Valoracion {
     @Column(name = "fecha_valoracion")
     private LocalDateTime fechaValoracion;
 
+    @Column(name = "recomendado", nullable = false)
+    private boolean recomendado;
+
+    @Column(name = "resumen_ia")
+    private String resumenIA;
+
     // === Constructores ===
     public Valoracion() {
     }
 
     public Valoracion(Changa changa, Usuario emisor, Usuario receptor, int puntuacion, String comentario,
-            int calidadTrabajo, int profesionalismo, int comunicacion, LocalDateTime fechaValoracion) {
+            int calidadTrabajo, int profesionalismo, int comunicacion,
+            LocalDateTime fechaValoracion, boolean recomendado, String resumenIA) {
         this.changa = changa;
         this.emisor = emisor;
         this.receptor = receptor;
@@ -65,6 +72,8 @@ public class Valoracion {
         this.profesionalismo = profesionalismo;
         this.comunicacion = comunicacion;
         this.fechaValoracion = fechaValoracion;
+        this.recomendado = recomendado;
+        this.resumenIA = resumenIA;
     }
 
     // === Getters y Setters ===
@@ -146,6 +155,22 @@ public class Valoracion {
 
     public void setFechaValoracion(LocalDateTime fechaValoracion) {
         this.fechaValoracion = fechaValoracion;
+    }
+
+    public boolean isRecomendado() {
+        return recomendado;
+    }
+
+    public void setRecomendado(boolean recomendado) {
+        this.recomendado = recomendado;
+    }
+
+    public String getResumenIA() {
+        return resumenIA;
+    }
+
+    public void setResumenIA(String resumenIA) {
+        this.resumenIA = resumenIA;
     }
 
 }

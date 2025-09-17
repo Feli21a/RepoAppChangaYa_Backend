@@ -51,6 +51,7 @@ public class SeguridadConfig {
                         "/api/chatgpt/**",
                         "/api/valoraciones/**"
                 ).permitAll()
+                .requestMatchers("/api/valoraciones/ia/**").hasAnyRole("CLIENTE", "CHANGUERO")
                 // ✅ perfil público (solo GET)
                 .requestMatchers(HttpMethod.GET, "/api/usuarios/perfil").permitAll()
                 // ✅ POST del formulario/app para restablecer

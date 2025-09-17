@@ -7,6 +7,8 @@ import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.changaya.changaya_backend.DTOs.IA.ValoracionIAResultadoDTO;
+import com.changaya.changaya_backend.DTOs.IA.ValoracionIASolicitudDTO;
 import com.changaya.changaya_backend.DTOs.ValoracionRequestDTO;
 import com.changaya.changaya_backend.DTOs.ValoracionResponseDTO;
 import com.changaya.changaya_backend.modelos.Usuario;
@@ -19,15 +21,20 @@ public class ValoracionServicio {
 
     private final ValoracionRepositorio valoracionRepositorio;
     private final UsuarioRepositorio usuarioRepositorio;
+    private final ValoracionIAServicio valoracionIAServicio;
 
     @Autowired
-    public ValoracionServicio(ValoracionRepositorio valoracionRepositorio, UsuarioRepositorio usuarioRepositorio) {
+    public ValoracionServicio(
+            ValoracionRepositorio valoracionRepositorio,
+            UsuarioRepositorio usuarioRepositorio,
+            ValoracionIAServicio valoracionIAServicio) {
         this.valoracionRepositorio = valoracionRepositorio;
         this.usuarioRepositorio = usuarioRepositorio;
+        this.valoracionIAServicio = valoracionIAServicio;
     }
 
-    // Crear valoración
-    public ValoracionResponseDTO registrarValoracion(ValoracionRequestDTO dto) {
+    // 🔹 Registrar valoración manual (sin IA)
+    public ValoracionResponseDTO registrarValoracionManual(ValoracionRequestDTO dto) {
         Usuario emisor = usuarioRepositorio.findById(dto.getIdEmisor())
                 .orElseThrow(() -> new RuntimeException("Emisor no encontrado"));
         Usuario receptor = usuarioRepositorio.findById(dto.getIdReceptor())
@@ -42,7 +49,9 @@ public class ValoracionServicio {
                 dto.getCalidadTrabajo(),
                 dto.getProfesionalismo(),
                 dto.getComunicacion(),
-                LocalDateTime.now()
+                LocalDateTime.now(),
+                dto.isRecomendado(),
+                null // nuevo campo
         );
 
         Valoracion guardada = valoracionRepositorio.save(valoracion);
@@ -50,7 +59,35 @@ public class ValoracionServicio {
         return mapToResponseDTO(guardada);
     }
 
-    // Listar valoraciones de un usuario
+    // 🔹 Registrar valoración usando IA
+    public ValoracionResponseDTO registrarValoracionIA(Long idEmisor, Long idReceptor, ValoracionIASolicitudDTO dtoIA) {
+        Usuario emisor = usuarioRepositorio.findById(idEmisor)
+                .orElseThrow(() -> new RuntimeException("Emisor no encontrado"));
+        Usuario receptor = usuarioRepositorio.findById(idReceptor)
+                .orElseThrow(() -> new RuntimeException("Receptor no encontrado"));
+
+        // Pedimos a la IA los puntajes
+        ValoracionIAResultadoDTO resultadoIA = valoracionIAServicio.generarValoracion(dtoIA);
+
+        Valoracion valoracion = new Valoracion(
+                null,
+                emisor,
+                receptor,
+                resultadoIA.getPuntuacion(), // ✅ promedio de la IA
+                dtoIA.getComentario(), // comentario ingresado por el usuario
+                resultadoIA.getCalidadTrabajo(),
+                resultadoIA.getProfesionalismo(),
+                resultadoIA.getComunicacion(),
+                LocalDateTime.now(),
+                resultadoIA.isRecomendado(),
+                resultadoIA.getResumenIA() // ✅ comentario generado por IA
+        );
+
+        Valoracion guardada = valoracionRepositorio.save(valoracion);
+        return mapToResponseDTO(guardada);
+    }
+
+    // 🔹 Listar valoraciones de un usuario
     public List<ValoracionResponseDTO> obtenerValoracionesDeUsuario(Long idUsuario) {
         List<Valoracion> valoraciones = valoracionRepositorio.findByReceptorIdUsuario(idUsuario);
         return valoraciones.stream()
@@ -58,12 +95,12 @@ public class ValoracionServicio {
                 .collect(Collectors.toList());
     }
 
-    // Calcular promedio
+    // 🔹 Calcular promedio
     public Double calcularPromedio(Long idUsuario) {
         return valoracionRepositorio.calcularPromedioPorUsuario(idUsuario);
     }
 
-    // Mapper interno
+    // 🔹 Mapper
     private ValoracionResponseDTO mapToResponseDTO(Valoracion valoracion) {
         ValoracionResponseDTO dto = new ValoracionResponseDTO();
         dto.setIdValoracion(valoracion.getIdValoracion());
@@ -73,6 +110,8 @@ public class ValoracionServicio {
         dto.setProfesionalismo(valoracion.getProfesionalismo());
         dto.setComunicacion(valoracion.getComunicacion());
         dto.setFechaValoracion(valoracion.getFechaValoracion());
+        dto.setRecomendado(valoracion.isRecomendado());
+        dto.setResumenIA(valoracion.getResumenIA());
 
         // Emisor
         dto.setIdEmisor(valoracion.getEmisor().getIdUsuario());
@@ -87,5 +126,4 @@ public class ValoracionServicio {
 
         return dto;
     }
-
 }

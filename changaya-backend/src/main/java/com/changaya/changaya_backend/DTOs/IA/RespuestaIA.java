@@ -1,4 +1,4 @@
-package com.changaya.changaya_backend.DTOs;
+package com.changaya.changaya_backend.DTOs.IA;
 
 import java.util.List;
 
