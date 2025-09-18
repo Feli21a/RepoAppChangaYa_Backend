@@ -113,4 +113,12 @@ public class ChangaControlador {
         return ResponseEntity.ok(changaServicio.asignarPostulante(idPostulacion));
     }
 
+    @PostMapping("/{idChanga}/tradicional/despostular/{idUsuario}")
+    public ResponseEntity<String> despostularChangaTradicional(
+            @PathVariable Long idChanga,
+            @PathVariable Long idUsuario) {
+        changaServicio.despostularChangaTradicional(idChanga, idUsuario);
+        return ResponseEntity.ok("Postulación eliminada correctamente");
+    }
+
 }

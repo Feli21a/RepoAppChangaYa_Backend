@@ -315,4 +315,19 @@ public class ChangaServicio {
         return obtenerDetalleChanga(changa.getIdChanga());
     }
 
+    @Transactional
+    public void despostularChangaTradicional(Long idChanga, Long idUsuario) {
+        Postulacion postulacion = postulacionRepositorio
+                .findByChangaTradicional_Changa_IdChanga(idChanga).stream()
+                .filter(p -> p.getUsuario().getIdUsuario().equals(idUsuario))
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("Postulación no encontrada para este usuario"));
+
+        if ("ACEPTADA".equalsIgnoreCase(postulacion.getEstado())) {
+            throw new RuntimeException("No puedes despostularte porque ya fuiste aceptado");
+        }
+
+        postulacionRepositorio.delete(postulacion);
+    }
+
 }
