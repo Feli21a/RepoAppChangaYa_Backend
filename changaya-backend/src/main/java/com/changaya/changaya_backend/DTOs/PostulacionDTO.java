@@ -3,16 +3,16 @@ package com.changaya.changaya_backend.DTOs;
 public class PostulacionDTO {
 
     private Long idPostulacion;
-    private Long idUsuario;
+    private Long idUsuarioChanguero;
     private String nombreUsuario;
     private String fotoPerfilUrl;
     private Double valoracionPromedio; // promedio de valoraciones que recibió el changuero
     private String estado;
 
     // === Constructor ===
-    public PostulacionDTO(Long idPostulacion, Long idUsuario, String nombreUsuario, String fotoPerfilUrl, Double valoracionPromedio, String estado) {
+    public PostulacionDTO(Long idPostulacion, Long idUsuarioChanguero, String nombreUsuario, String fotoPerfilUrl, Double valoracionPromedio, String estado) {
         this.idPostulacion = idPostulacion;
-        this.idUsuario = idUsuario;
+        this.idUsuarioChanguero = idUsuarioChanguero;
         this.nombreUsuario = nombreUsuario;
         this.fotoPerfilUrl = fotoPerfilUrl;
         this.valoracionPromedio = valoracionPromedio;
@@ -28,12 +28,12 @@ public class PostulacionDTO {
         this.idPostulacion = idPostulacion;
     }
 
-    public Long getIdUsuario() {
-        return idUsuario;
+    public Long getIdUsuarioChanguero() {
+        return idUsuarioChanguero;
     }
 
-    public void setIdUsuario(Long idUsuario) {
-        this.idUsuario = idUsuario;
+    public void setIdUsuarioChanguero(Long idUsuarioChanguero) {
+        this.idUsuarioChanguero = idUsuarioChanguero;
     }
 
     public String getNombreUsuario() {
