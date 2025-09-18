@@ -1,0 +1,70 @@
+package com.changaya.changaya_backend.DTOs;
+
+public class PostulacionDTO {
+
+    private Long idPostulacion;
+    private Long idUsuario;
+    private String nombreUsuario;
+    private String fotoPerfilUrl;
+    private Double valoracionPromedio; // promedio de valoraciones que recibió el changuero
+    private String estado;
+
+    // === Constructor ===
+    public PostulacionDTO(Long idPostulacion, Long idUsuario, String nombreUsuario, String fotoPerfilUrl, Double valoracionPromedio, String estado) {
+        this.idPostulacion = idPostulacion;
+        this.idUsuario = idUsuario;
+        this.nombreUsuario = nombreUsuario;
+        this.fotoPerfilUrl = fotoPerfilUrl;
+        this.valoracionPromedio = valoracionPromedio;
+        this.estado = estado;
+    }
+
+    // === Getters y Setters ===
+    public Long getIdPostulacion() {
+        return idPostulacion;
+    }
+
+    public void setIdPostulacion(Long idPostulacion) {
+        this.idPostulacion = idPostulacion;
+    }
+
+    public Long getIdUsuario() {
+        return idUsuario;
+    }
+
+    public void setIdUsuario(Long idUsuario) {
+        this.idUsuario = idUsuario;
+    }
+
+    public String getNombreUsuario() {
+        return nombreUsuario;
+    }
+
+    public void setNombreUsuario(String nombreUsuario) {
+        this.nombreUsuario = nombreUsuario;
+    }
+
+    public String getFotoPerfilUrl() {
+        return fotoPerfilUrl;
+    }
+
+    public void setFotoPerfilUrl(String fotoPerfilUrl) {
+        this.fotoPerfilUrl = fotoPerfilUrl;
+    }
+
+    public Double getValoracionPromedio() {
+        return valoracionPromedio;
+    }
+
+    public void setValoracionPromedio(Double valoracionPromedio) {
+        this.valoracionPromedio = valoracionPromedio;
+    }
+
+    public String getEstado() {
+        return estado;
+    }
+
+    public void setEstado(String estado) {
+        this.estado = estado;
+    }
+}

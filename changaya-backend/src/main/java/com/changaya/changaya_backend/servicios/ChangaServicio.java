@@ -8,16 +8,19 @@ import org.springframework.stereotype.Service;
 
 import com.changaya.changaya_backend.DTOs.ChangaResumenDTO;
 import com.changaya.changaya_backend.DTOs.DetalleChangaDTO;
+import com.changaya.changaya_backend.DTOs.PostulacionDTO;
 import com.changaya.changaya_backend.DTOs.RegistroChangaDTO;
 import com.changaya.changaya_backend.modelos.Changa;
 import com.changaya.changaya_backend.modelos.ChangaExpress;
 import com.changaya.changaya_backend.modelos.ChangaTradicional;
 import com.changaya.changaya_backend.modelos.Imagen;
+import com.changaya.changaya_backend.modelos.Postulacion;
 import com.changaya.changaya_backend.modelos.Rubro;
 import com.changaya.changaya_backend.modelos.Usuario;
 import com.changaya.changaya_backend.repositorios.ChangaExpressRepositorio;
 import com.changaya.changaya_backend.repositorios.ChangaRepositorio;
 import com.changaya.changaya_backend.repositorios.ChangaTradicionalRepositorio;
+import com.changaya.changaya_backend.repositorios.PostulacionRepositorio;
 import com.changaya.changaya_backend.repositorios.RubroRepositorio;
 import com.changaya.changaya_backend.repositorios.UsuarioRepositorio;
 
@@ -31,18 +34,25 @@ public class ChangaServicio {
     private final RubroRepositorio rubroRepositorio;
     private final ChangaTradicionalRepositorio changaTradicionalRepositorio;
     private final ChangaExpressRepositorio changaExpressRepositorio;
+    private final PostulacionRepositorio postulacionRepositorio;
+
+    private final ValoracionServicio valoracionServicio;
 
     public ChangaServicio(
             ChangaRepositorio changaRepositorio,
             UsuarioRepositorio usuarioRepositorio,
             RubroRepositorio rubroRepositorio,
             ChangaTradicionalRepositorio changaTradicionalRepositorio,
-            ChangaExpressRepositorio changaExpressRepositorio) {
+            ChangaExpressRepositorio changaExpressRepositorio,
+            PostulacionRepositorio postulacionRepositorio,
+            ValoracionServicio valoracionServicio) {
         this.changaRepositorio = changaRepositorio;
         this.usuarioRepositorio = usuarioRepositorio;
         this.rubroRepositorio = rubroRepositorio;
         this.changaTradicionalRepositorio = changaTradicionalRepositorio;
         this.changaExpressRepositorio = changaExpressRepositorio;
+        this.postulacionRepositorio = postulacionRepositorio;
+        this.valoracionServicio = valoracionServicio;
     }
 
     @Transactional
@@ -223,6 +233,86 @@ public class ChangaServicio {
 
         // ✅ Reusar método existente para armar el DTO de detalle
         return obtenerDetalleChanga(idChanga);
+    }
+
+    //Changa TRADICIONAL - Postularse a una Changa
+    @Transactional
+    public void postularChangaTradicional(Long idChanga, Long idUsuario) {
+        ChangaTradicional changaTradicional = changaTradicionalRepositorio.findById(idChanga)
+                .orElseThrow(() -> new RuntimeException("Changa tradicional no encontrada"));
+
+        Usuario usuario = usuarioRepositorio.findById(idUsuario)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+
+        // Verificar si ya se postuló
+        boolean yaPostulado = changaTradicional.getPostulaciones().stream()
+                .anyMatch(p -> p.getUsuario().getIdUsuario().equals(idUsuario));
+        if (yaPostulado) {
+            throw new RuntimeException("El usuario ya está postulado en esta changa.");
+        }
+
+        Postulacion postulacion = new Postulacion(
+                changaTradicional,
+                usuario,
+                LocalDateTime.now(),
+                "PENDIENTE"
+        );
+
+        postulacionRepositorio.save(postulacion);
+    }
+
+    @Transactional
+    public List<PostulacionDTO> listarPostulaciones(Long idChanga) {
+        List<Postulacion> postulaciones = postulacionRepositorio.findByChangaTradicional_IdChangaTradicional(idChanga);
+
+        return postulaciones.stream().map(p -> {
+            Usuario u = p.getUsuario();
+            String foto = (u.getImagenPerfil() != null) ? u.getImagenPerfil().getUrl() : null;
+            Double promedio = valoracionServicio.calcularPromedio(u.getIdUsuario());
+
+            return new PostulacionDTO(
+                    p.getIdPostulacion(),
+                    u.getIdUsuario(),
+                    u.getNombreUsuario(),
+                    foto,
+                    promedio,
+                    p.getEstado()
+            );
+        }).collect(Collectors.toList());
+    }
+
+    @Transactional
+    public DetalleChangaDTO asignarPostulante(Long idPostulacion) {
+        Postulacion postulacion = postulacionRepositorio.findById(idPostulacion)
+                .orElseThrow(() -> new RuntimeException("Postulación no encontrada"));
+
+        ChangaTradicional changaTradicional = postulacion.getChangaTradicional();
+        Changa changa = changaTradicional.getChanga();
+
+        if (!"ACTIVA".equalsIgnoreCase(changa.getEstado())) {
+            throw new RuntimeException("La changa no está disponible para asignación");
+        }
+
+        // Marcar postulante como aceptado
+        postulacion.setEstado("ACEPTADA");
+        postulacionRepositorio.save(postulacion);
+
+        // Rechazar los demás postulantes
+        List<Postulacion> otrasPostulaciones = postulacionRepositorio.findByChangaTradicional_IdChangaTradicional(changaTradicional.getIdChangaTradicional());
+        otrasPostulaciones.stream()
+                .filter(p -> !p.getIdPostulacion().equals(idPostulacion))
+                .forEach(p -> {
+                    p.setEstado("RECHAZADA");
+                    postulacionRepositorio.save(p);
+                });
+
+        // Asignar changuero y pasar la changa a EN CURSO
+        changa.setChangueroAsignado(postulacion.getUsuario());
+        changa.setEstado("EN CURSO");
+        changaRepositorio.save(changa);
+
+        // Reusar método de detalle
+        return obtenerDetalleChanga(changa.getIdChanga());
     }
 
 }

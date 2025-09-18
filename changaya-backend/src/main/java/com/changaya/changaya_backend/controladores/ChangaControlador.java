@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.changaya.changaya_backend.DTOs.ChangaResumenDTO;
 import com.changaya.changaya_backend.DTOs.DetalleChangaDTO;
+import com.changaya.changaya_backend.DTOs.PostulacionDTO;
 import com.changaya.changaya_backend.DTOs.RegistroChangaDTO;
 import com.changaya.changaya_backend.servicios.ChangaServicio;
 
@@ -87,6 +88,29 @@ public class ChangaControlador {
         return ResponseEntity.ok(
                 changaServicio.aceptarChangaExpress(idChanga, idChanguero)
         );
+    }
+
+    // ✅ Postularse a una changa tradicional
+    @PostMapping("/{idChanga}/tradicional/postular/{idUsuario}")
+    public ResponseEntity<String> postularChangaTradicional(
+            @PathVariable Long idChanga,
+            @PathVariable Long idUsuario) {
+        changaServicio.postularChangaTradicional(idChanga, idUsuario);
+        return ResponseEntity.ok("Postulación registrada");
+    }
+
+    // ✅ Listar postulaciones de una changa tradicional
+    @GetMapping("/{idChanga}/tradicional/postulaciones")
+    public ResponseEntity<List<PostulacionDTO>> listarPostulaciones(
+            @PathVariable Long idChanga) {
+        return ResponseEntity.ok(changaServicio.listarPostulaciones(idChanga));
+    }
+
+    // ✅ Asignar postulante a una changa tradicional
+    @PostMapping("/postulaciones/{idPostulacion}/asignar")
+    public ResponseEntity<DetalleChangaDTO> asignarPostulante(
+            @PathVariable Long idPostulacion) {
+        return ResponseEntity.ok(changaServicio.asignarPostulante(idPostulacion));
     }
 
 }
