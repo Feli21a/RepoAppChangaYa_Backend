@@ -1,6 +1,7 @@
 package com.changaya.changaya_backend.servicios;
 
 import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -110,14 +111,19 @@ public class ChangaServicio {
         if (hayRubro || hayTipo) {
             // Si no se envía rubro o tipo, se manda vacío para que el "Containing" no filtre
             changasActivas = changaRepositorio
-                    .findDistinctByEstadoAndRubro_NombreContainingIgnoreCaseAndTipoChangaContainingIgnoreCaseOrderByTipoChangaAscFechaCreacionDesc(
-                            "ACTIVA",
+                    .findDistinctByEstadoInAndRubro_NombreContainingIgnoreCaseAndTipoChangaContainingIgnoreCaseOrderByTipoChangaAscFechaCreacionDesc(
+                            Arrays.asList("ACTIVA", "EN CURSO"),
                             hayRubro ? rubro : "",
                             hayTipo ? tipo : ""
                     );
         } else {
-            // Sin filtros → comportamiento original
-            changasActivas = changaRepositorio.findDistinctByEstadoOrderByTipoChangaAscFechaCreacionDesc("ACTIVA");
+            // Sin filtros → mostrar ACTIVA + EN CURSO
+            changasActivas = changaRepositorio
+                    .findDistinctByEstadoInAndRubro_NombreContainingIgnoreCaseAndTipoChangaContainingIgnoreCaseOrderByTipoChangaAscFechaCreacionDesc(
+                            Arrays.asList("ACTIVA", "EN CURSO"),
+                            "",
+                            ""
+                    );
         }
 
         return changasActivas.stream()

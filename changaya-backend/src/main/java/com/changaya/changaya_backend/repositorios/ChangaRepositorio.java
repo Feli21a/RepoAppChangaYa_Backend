@@ -22,7 +22,7 @@ public interface ChangaRepositorio extends JpaRepository<Changa, Long> {
     List<Changa> findByUsuarioIdUsuarioAndEstado(Long idUsuario, String estado);
 
     // 🔹 Nuevo: filtrar por estado + rubro + tipo con DISTINCT
-    List<Changa> findDistinctByEstadoAndRubro_NombreContainingIgnoreCaseAndTipoChangaContainingIgnoreCaseOrderByTipoChangaAscFechaCreacionDesc(
-            String estado, String rubro, String tipoChanga
+    List<Changa> findDistinctByEstadoInAndRubro_NombreContainingIgnoreCaseAndTipoChangaContainingIgnoreCaseOrderByTipoChangaAscFechaCreacionDesc(
+            List<String> estados, String rubro, String tipoChanga
     );
 }
