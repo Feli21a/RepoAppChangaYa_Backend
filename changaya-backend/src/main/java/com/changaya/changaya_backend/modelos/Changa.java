@@ -26,7 +26,7 @@ public class Changa {
 
     @ManyToOne
     @JoinColumn(name = "id_usuario", nullable = false)
-    @OnDelete(action = OnDeleteAction.CASCADE) // Hibernate
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private Usuario usuario;
 
     @ManyToOne
@@ -37,10 +37,14 @@ public class Changa {
     private LocalDateTime fechaCreacion;
 
     @Column(name = "fecha_limite", nullable = false)
-    private LocalDateTime fechaLimite; // Calculada automáticamente (+20 días)
+    private LocalDateTime fechaLimite;
 
     @Column(name = "fecha_realizacion", nullable = true)
     private LocalDateTime fechaRealizacion; // Obligatoria en Express, opcional en Tradicional
+
+    @ManyToOne
+    @JoinColumn(name = "id_changuero_asignado", nullable = true)
+    private Usuario changueroAsignado;
 
     private BigDecimal presupuesto;
 
@@ -77,6 +81,14 @@ public class Changa {
 
     public void setUsuario(Usuario usuario) {
         this.usuario = usuario;
+    }
+
+    public Usuario getChangueroAsignado() {
+        return changueroAsignado;
+    }
+
+    public void setChangueroAsignado(Usuario changueroAsignado) {
+        this.changueroAsignado = changueroAsignado;
     }
 
     public Rubro getRubro() {

@@ -79,4 +79,14 @@ public class ChangaControlador {
         return changaServicio.listarTodasChangas();
     }
 
+    // NUEVO: aceptar changa express
+    @PostMapping("/{idChanga}/express/aceptar/{idChanguero}")
+    public ResponseEntity<DetalleChangaDTO> aceptarChangaExpress(
+            @PathVariable Long idChanga,
+            @PathVariable Long idChanguero) {
+        return ResponseEntity.ok(
+                changaServicio.aceptarChangaExpress(idChanga, idChanguero)
+        );
+    }
+
 }

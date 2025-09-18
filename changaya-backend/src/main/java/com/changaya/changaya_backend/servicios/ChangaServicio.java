@@ -62,7 +62,7 @@ public class ChangaServicio {
         changa.setFechaLimite(ahora.plusDays(20));
         changa.setFechaRealizacion(dto.getFechaRealizacion());
         changa.setPresupuesto(dto.getPresupuesto());
-        changa.setEstado(dto.getEstado());
+        changa.setEstado("ACTIVA");
         changa.setTipoChanga(dto.getTipoChanga());
         changa.setTitulo(dto.getTitulo());
         changa.setDescripcion(dto.getDescripcion());
@@ -193,6 +193,36 @@ public class ChangaServicio {
                 ch.getUsuario().getIdUsuario()
         ))
                 .collect(Collectors.toList());
+    }
+
+    //Changa EXPRESS - Aceptar Changa
+    @Transactional
+    public DetalleChangaDTO aceptarChangaExpress(Long idChanga, Long idChanguero) {
+        Changa changa = changaRepositorio.findById(idChanga)
+                .orElseThrow(() -> new RuntimeException("Changa no encontrada"));
+
+        if (!"EXPRESS".equalsIgnoreCase(changa.getTipoChanga())) {
+            throw new RuntimeException("La changa no es de tipo EXPRESS");
+        }
+
+        if (!"ACTIVA".equalsIgnoreCase(changa.getEstado())) {
+            throw new RuntimeException("La changa no está disponible para aceptación");
+        }
+
+        if (changa.getChangueroAsignado() != null) {
+            throw new RuntimeException("La changa ya tiene un changuero asignado");
+        }
+
+        Usuario changuero = usuarioRepositorio.findById(idChanguero)
+                .orElseThrow(() -> new RuntimeException("Changuero no encontrado"));
+
+        // Asignar changuero y cambiar estado
+        changa.setChangueroAsignado(changuero);
+        changa.setEstado("EN CURSO");
+        changaRepositorio.save(changa);
+
+        // ✅ Reusar método existente para armar el DTO de detalle
+        return obtenerDetalleChanga(idChanga);
     }
 
 }
