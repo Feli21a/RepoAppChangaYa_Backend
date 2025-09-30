@@ -1,4 +1,5 @@
 package com.changaya.changaya_backend.modelos;
+
 import java.time.LocalDateTime;
 
 import jakarta.persistence.Column;
@@ -24,46 +25,95 @@ public class Mensaje {
     private Chat chat;
 
     @ManyToOne
+    @JoinColumn(name = "id_chat_postulacion")
+    private ChatPostulacion chatPostulacion;
+
+    @ManyToOne
     @JoinColumn(name = "id_remitente", nullable = false)
     private Usuario remitente;
 
-    @Column(name = "contenido", nullable = false, columnDefinition = "TEXT")
+    @Column(nullable = false, columnDefinition = "TEXT")
     private String contenido;
 
-    @Column(name = "fecha_envio")
+    @Column(name = "fecha_envio", nullable = false)
     private LocalDateTime fechaEnvio;
 
-    @Column(name = "leido")
-    private Boolean leido;
+    @Column(name = "leido", nullable = false)
+    private Boolean leido = false;
 
-    // === Constructores ===
-    public Mensaje() {}
+    public Mensaje() {
+    }
 
-    public Mensaje(Chat chat, Usuario remitente, String contenido,
-                   LocalDateTime fechaEnvio, Boolean leido) {
+    public Mensaje(Chat chat, Usuario remitente, String contenido) {
         this.chat = chat;
         this.remitente = remitente;
         this.contenido = contenido;
-        this.fechaEnvio = fechaEnvio;
-        this.leido = leido;
+        this.fechaEnvio = LocalDateTime.now();
+        this.leido = false;
+    }
+
+    public Mensaje(ChatPostulacion chatPostulacion, Usuario remitente, String contenido) {
+        this.chatPostulacion = chatPostulacion;
+        this.remitente = remitente;
+        this.contenido = contenido;
+        this.fechaEnvio = LocalDateTime.now();
+        this.leido = false;
     }
 
     // === Getters y Setters ===
-    public Long getIdMensaje() { return idMensaje; }
-    public void setIdMensaje(Long idMensaje) { this.idMensaje = idMensaje; }
+    public Long getIdMensaje() {
+        return idMensaje;
+    }
 
-    public Chat getChat() { return chat; }
-    public void setChat(Chat chat) { this.chat = chat; }
+    public void setIdMensaje(Long idMensaje) {
+        this.idMensaje = idMensaje;
+    }
 
-    public Usuario getRemitente() { return remitente; }
-    public void setRemitente(Usuario remitente) { this.remitente = remitente; }
+    public Chat getChat() {
+        return chat;
+    }
 
-    public String getContenido() { return contenido; }
-    public void setContenido(String contenido) { this.contenido = contenido; }
+    public void setChat(Chat chat) {
+        this.chat = chat;
+    }
 
-    public LocalDateTime getFechaEnvio() { return fechaEnvio; }
-    public void setFechaEnvio(LocalDateTime fechaEnvio) { this.fechaEnvio = fechaEnvio; }
+    public ChatPostulacion getChatPostulacion() {
+        return chatPostulacion;
+    }
 
-    public Boolean getLeido() { return leido; }
-    public void setLeido(Boolean leido) { this.leido = leido; }
+    public void setChatPostulacion(ChatPostulacion chatPostulacion) {
+        this.chatPostulacion = chatPostulacion;
+    }
+
+    public Usuario getRemitente() {
+        return remitente;
+    }
+
+    public void setRemitente(Usuario remitente) {
+        this.remitente = remitente;
+    }
+
+    public String getContenido() {
+        return contenido;
+    }
+
+    public void setContenido(String contenido) {
+        this.contenido = contenido;
+    }
+
+    public LocalDateTime getFechaEnvio() {
+        return fechaEnvio;
+    }
+
+    public void setFechaEnvio(LocalDateTime fechaEnvio) {
+        this.fechaEnvio = fechaEnvio;
+    }
+
+    public Boolean getLeido() {
+        return leido;
+    }
+
+    public void setLeido(Boolean leido) {
+        this.leido = leido;
+    }
 }

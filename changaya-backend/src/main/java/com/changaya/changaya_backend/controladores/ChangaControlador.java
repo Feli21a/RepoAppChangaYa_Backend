@@ -121,4 +121,9 @@ public class ChangaControlador {
         return ResponseEntity.ok("Postulación eliminada correctamente");
     }
 
+    @PostMapping("/{idChanga}/iniciar")
+    public ResponseEntity<DetalleChangaDTO> iniciarChanga(@PathVariable Long idChanga) {
+        return ResponseEntity.ok(changaServicio.iniciarChanga(idChanga));
+    }
+
 }

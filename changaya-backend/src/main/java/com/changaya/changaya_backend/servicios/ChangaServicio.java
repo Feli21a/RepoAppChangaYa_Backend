@@ -38,6 +38,7 @@ public class ChangaServicio {
     private final PostulacionRepositorio postulacionRepositorio;
 
     private final ValoracionServicio valoracionServicio;
+    private final ChatServicio chatServicio;
 
     public ChangaServicio(
             ChangaRepositorio changaRepositorio,
@@ -46,7 +47,8 @@ public class ChangaServicio {
             ChangaTradicionalRepositorio changaTradicionalRepositorio,
             ChangaExpressRepositorio changaExpressRepositorio,
             PostulacionRepositorio postulacionRepositorio,
-            ValoracionServicio valoracionServicio) {
+            ValoracionServicio valoracionServicio,
+            ChatServicio chatServicio) {
         this.changaRepositorio = changaRepositorio;
         this.usuarioRepositorio = usuarioRepositorio;
         this.rubroRepositorio = rubroRepositorio;
@@ -54,6 +56,7 @@ public class ChangaServicio {
         this.changaExpressRepositorio = changaExpressRepositorio;
         this.postulacionRepositorio = postulacionRepositorio;
         this.valoracionServicio = valoracionServicio;
+        this.chatServicio = chatServicio;
     }
 
     @Transactional
@@ -304,20 +307,22 @@ public class ChangaServicio {
         postulacionRepositorio.save(postulacion);
 
         // Rechazar los demás postulantes
-        List<Postulacion> otrasPostulaciones = postulacionRepositorio.findByChangaTradicional_IdChangaTradicional(changaTradicional.getIdChangaTradicional());
-        otrasPostulaciones.stream()
+        postulacionRepositorio.findByChangaTradicional_IdChangaTradicional(changaTradicional.getIdChangaTradicional())
+                .stream()
                 .filter(p -> !p.getIdPostulacion().equals(idPostulacion))
                 .forEach(p -> {
                     p.setEstado("RECHAZADA");
                     postulacionRepositorio.save(p);
                 });
 
-        // Asignar changuero y pasar la changa a EN CURSO
+        // ✅ Ahora la changa queda en estado PENDIENTE (no en curso todavía)
         changa.setChangueroAsignado(postulacion.getUsuario());
-        changa.setEstado("EN CURSO");
+        changa.setEstado("PENDIENTE");
         changaRepositorio.save(changa);
 
-        // Reusar método de detalle
+        // Crear el chat automáticamente
+        chatServicio.crearChatSiNoExiste(changa);
+
         return obtenerDetalleChanga(changa.getIdChanga());
     }
 
@@ -334,6 +339,21 @@ public class ChangaServicio {
         }
 
         postulacionRepositorio.delete(postulacion);
+    }
+
+    @Transactional
+    public DetalleChangaDTO iniciarChanga(Long idChanga) {
+        Changa changa = changaRepositorio.findById(idChanga)
+                .orElseThrow(() -> new RuntimeException("Changa no encontrada"));
+
+        if (!"PENDIENTE".equalsIgnoreCase(changa.getEstado())) {
+            throw new RuntimeException("La changa no está en estado pendiente");
+        }
+
+        changa.setEstado("EN CURSO");
+        changaRepositorio.save(changa);
+
+        return obtenerDetalleChanga(changa.getIdChanga());
     }
 
 }

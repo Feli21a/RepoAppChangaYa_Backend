@@ -19,36 +19,68 @@ public class Chat {
     private Long idChat;
 
     @ManyToOne
-    @JoinColumn(name = "id_publicacion", nullable = false)
-    private Publicacion publicacion;
+    @JoinColumn(name = "id_changa", nullable = false)
+    private Changa changa;
 
     @ManyToOne
-    @JoinColumn(name = "id_creadorChanga")
-    private Usuario creadorChanga;
+    @JoinColumn(name = "id_cliente", nullable = false)
+    private Usuario cliente;
 
     @ManyToOne
-    @JoinColumn(name = "id_postulado")
-    private Usuario postulado;
+    @JoinColumn(name = "id_changuero", nullable = false)
+    private Usuario changuero;
 
-    // === Constructores ===
-    public Chat() {}
+    @Column(nullable = false)
+    private Boolean activo = true;
 
-    public Chat(Publicacion publicacion, Usuario creadorChanga, Usuario postulado) {
-        this.publicacion = publicacion;
-        this.creadorChanga = creadorChanga;
-        this.postulado = postulado;
+    public Chat() {
+    }
+
+    public Chat(Changa changa, Usuario cliente, Usuario changuero) {
+        this.changa = changa;
+        this.cliente = cliente;
+        this.changuero = changuero;
+        this.activo = true;
     }
 
     // === Getters y Setters ===
-    public Long getIdChat() { return idChat; }
-    public void setIdChat(Long idChat) { this.idChat = idChat; }
+    public Long getIdChat() {
+        return idChat;
+    }
 
-    public Publicacion getPublicacion() { return publicacion; }
-    public void setPublicacion(Publicacion publicacion) { this.publicacion = publicacion; }
+    public void setIdChat(Long idChat) {
+        this.idChat = idChat;
+    }
 
-    public Usuario getCreadorChanga() { return creadorChanga; }
-    public void setCreadorChanga(Usuario creadorChanga) { this.creadorChanga = creadorChanga; }
+    public Changa getChanga() {
+        return changa;
+    }
 
-    public Usuario getPostulado() { return postulado; }
-    public void setPostulado(Usuario postulado) { this.postulado = postulado; }
+    public void setChanga(Changa changa) {
+        this.changa = changa;
+    }
+
+    public Usuario getCliente() {
+        return cliente;
+    }
+
+    public void setCliente(Usuario cliente) {
+        this.cliente = cliente;
+    }
+
+    public Usuario getChanguero() {
+        return changuero;
+    }
+
+    public void setChanguero(Usuario changuero) {
+        this.changuero = changuero;
+    }
+
+    public Boolean getActivo() {
+        return activo;
+    }
+
+    public void setActivo(Boolean activo) {
+        this.activo = activo;
+    }
 }
