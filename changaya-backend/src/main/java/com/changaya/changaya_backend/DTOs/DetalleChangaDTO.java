@@ -18,10 +18,11 @@ public class DetalleChangaDTO {
     private String distancia;
     private String estado;
     private LocalDateTime fechaPublicacion;
+    private Long idChat; // 👈 nuevo
 
     public DetalleChangaDTO(Long idChanga, String titulo, String descripcion, String rubro, String ubicacion,
             BigDecimal presupuesto, String tipoChanga, Long idUsuario, String nombreUsuario, String fotoClienteUrl,
-            String distancia, String estado, LocalDateTime fechaPublicacion) {
+            String distancia, String estado, LocalDateTime fechaPublicacion, Long idChat) { // 👈 nuevo
         this.idChanga = idChanga;
         this.titulo = titulo;
         this.descripcion = descripcion;
@@ -35,8 +36,7 @@ public class DetalleChangaDTO {
         this.distancia = distancia;
         this.estado = estado;
         this.fechaPublicacion = fechaPublicacion;
-
-        // getters y setters para idUsuario
+        this.idChat = idChat;  // 👈 asignar
     }
 
     public Long getIdChanga() {
@@ -141,5 +141,13 @@ public class DetalleChangaDTO {
 
     public void setIdUsuario(Long idUsuario) {
         this.idUsuario = idUsuario;
+    }
+
+    public Long getIdChat() {
+        return idChat;
+    }
+
+    public void setIdChat(Long idChat) {
+        this.idChat = idChat;
     }
 }

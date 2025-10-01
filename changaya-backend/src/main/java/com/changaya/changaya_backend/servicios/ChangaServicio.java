@@ -14,6 +14,7 @@ import com.changaya.changaya_backend.DTOs.RegistroChangaDTO;
 import com.changaya.changaya_backend.modelos.Changa;
 import com.changaya.changaya_backend.modelos.ChangaExpress;
 import com.changaya.changaya_backend.modelos.ChangaTradicional;
+import com.changaya.changaya_backend.modelos.Chat;
 import com.changaya.changaya_backend.modelos.Imagen;
 import com.changaya.changaya_backend.modelos.Postulacion;
 import com.changaya.changaya_backend.modelos.Rubro;
@@ -153,10 +154,15 @@ public class ChangaServicio {
 
         Usuario cliente = changa.getUsuario();
         Imagen imagenPerfil = cliente.getImagenPerfil();
-
         String fotoUrl = imagenPerfil != null ? imagenPerfil.getUrl() : null;
 
-        String distancia = changa.getUbicacion() != null ? "Distancia aproximada disponible" : "Distancia no disponible";
+        String distancia = changa.getUbicacion() != null
+                ? "Distancia aproximada disponible"
+                : "Distancia no disponible";
+
+        // 👇 obtenemos el chat
+        Chat chat = chatServicio.crearChatSiNoExiste(changa);
+        Long idChat = chat != null ? chat.getIdChat() : null;
 
         return new DetalleChangaDTO(
                 changa.getIdChanga(),
@@ -166,14 +172,14 @@ public class ChangaServicio {
                 changa.getUbicacion(),
                 changa.getPresupuesto(),
                 changa.getTipoChanga(),
-                cliente.getIdUsuario(), // ✅ ahora también va el id
+                cliente.getIdUsuario(),
                 cliente.getNombreUsuario(),
                 fotoUrl,
                 distancia,
                 changa.getEstado(),
-                changa.getFechaCreacion()
+                changa.getFechaCreacion(),
+                idChat // 👈 devolvemos el idChat
         );
-
     }
 
     public List<ChangaResumenDTO> listarChangasPorUsuario(Long idUsuario) {
@@ -279,13 +285,21 @@ public class ChangaServicio {
             String foto = (u.getImagenPerfil() != null) ? u.getImagenPerfil().getUrl() : null;
             Double promedio = valoracionServicio.calcularPromedio(u.getIdUsuario());
 
+            // 👇 Si la postulación está aceptada, obtenemos el chat asociado a la changa
+            Long idChat = null;
+            if ("ACEPTADA".equalsIgnoreCase(p.getEstado())) {
+                Chat chat = chatServicio.crearChatSiNoExiste(p.getChangaTradicional().getChanga());
+                idChat = chat != null ? chat.getIdChat() : null;
+            }
+
             return new PostulacionDTO(
                     p.getIdPostulacion(),
                     u.getIdUsuario(),
                     u.getNombreUsuario(),
                     foto,
                     promedio,
-                    p.getEstado()
+                    p.getEstado(),
+                    idChat // 👈 ahora sí, solo cuando corresponde
             );
         }).collect(Collectors.toList());
     }

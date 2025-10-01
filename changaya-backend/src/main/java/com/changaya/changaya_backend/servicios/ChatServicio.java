@@ -29,9 +29,15 @@ public class ChatServicio {
 
     @Transactional
     public Chat crearChatSiNoExiste(Changa changa) {
+        // 🚨 si la changa todavía no tiene changuero, no se crea chat
+        if (changa.getChangueroAsignado() == null) {
+            return null;
+        }
+
         return chatRepositorio.findByChanga(changa)
                 .orElseGet(() -> {
                     Chat nuevo = new Chat(changa, changa.getUsuario(), changa.getChangueroAsignado());
+                    nuevo.setActivo(true);
                     return chatRepositorio.save(nuevo);
                 });
     }
