@@ -1,10 +1,12 @@
 package com.changaya.changaya_backend.servicios;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
+import com.changaya.changaya_backend.DTOs.ChatResumenDTO;
 import com.changaya.changaya_backend.DTOs.EnviarMensajeRequest;
 import com.changaya.changaya_backend.DTOs.MensajeDTO;
 import com.changaya.changaya_backend.modelos.Changa;
@@ -13,6 +15,7 @@ import com.changaya.changaya_backend.modelos.Mensaje;
 import com.changaya.changaya_backend.modelos.Usuario;
 import com.changaya.changaya_backend.repositorios.ChatRepositorio;
 import com.changaya.changaya_backend.repositorios.MensajeRepositorio;
+import com.changaya.changaya_backend.repositorios.UsuarioRepositorio;
 
 import jakarta.transaction.Transactional;
 
@@ -21,15 +24,18 @@ public class ChatServicio {
 
     private final ChatRepositorio chatRepositorio;
     private final MensajeRepositorio mensajeRepositorio;
+    private final UsuarioRepositorio usuarioRepositorio;
 
-    public ChatServicio(ChatRepositorio chatRepositorio, MensajeRepositorio mensajeRepositorio) {
+    public ChatServicio(ChatRepositorio chatRepositorio,
+            MensajeRepositorio mensajeRepositorio,
+            UsuarioRepositorio usuarioRepositorio) {
         this.chatRepositorio = chatRepositorio;
         this.mensajeRepositorio = mensajeRepositorio;
+        this.usuarioRepositorio = usuarioRepositorio;
     }
 
     @Transactional
     public Chat crearChatSiNoExiste(Changa changa) {
-        // 🚨 si la changa todavía no tiene changuero, no se crea chat
         if (changa.getChangueroAsignado() == null) {
             return null;
         }
@@ -80,4 +86,37 @@ public class ChatServicio {
                 .collect(Collectors.toList());
     }
 
+    // 🔹 Listar chats de un usuario
+    public List<ChatResumenDTO> listarChatsPorUsuario(Long idUsuario) {
+        Usuario usuario = usuarioRepositorio.findById(idUsuario)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+
+        List<Chat> chats = chatRepositorio.findByClienteOrChanguero(usuario, usuario);
+
+        return chats.stream().map(chat -> {
+            // Determinar receptor
+            Usuario receptor = chat.getCliente().getIdUsuario().equals(idUsuario)
+                    ? chat.getChanguero()
+                    : chat.getCliente();
+
+            String fotoReceptor = (receptor != null && receptor.getImagenPerfil() != null)
+                    ? receptor.getImagenPerfil().getUrl()
+                    : null;
+
+            // Último mensaje
+            Mensaje ultimo = (chat.getMensajes() != null && !chat.getMensajes().isEmpty())
+                    ? chat.getMensajes().stream()
+                            .max(Comparator.comparing(Mensaje::getFechaEnvio))
+                            .orElse(null)
+                    : null;
+
+            return new ChatResumenDTO(
+                    chat.getIdChat(),
+                    receptor != null ? receptor.getNombreUsuario() : "Usuario desconocido",
+                    fotoReceptor,
+                    ultimo != null ? ultimo.getContenido() : null,
+                    ultimo != null ? ultimo.getFechaEnvio() : null
+            );
+        }).collect(Collectors.toList());
+    }
 }

@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.changaya.changaya_backend.DTOs.ChatResumenDTO;
 import com.changaya.changaya_backend.DTOs.EnviarMensajeRequest;
 import com.changaya.changaya_backend.DTOs.MensajeDTO;
 import com.changaya.changaya_backend.modelos.Usuario;
@@ -42,4 +43,11 @@ public class ChatControlador {
 
         return ResponseEntity.ok(chatServicio.enviarMensaje(idChat, remitente, request));
     }
+
+    @GetMapping("/{idUsuario}")
+    public ResponseEntity<List<ChatResumenDTO>> listarChatsPorUsuario(@PathVariable Long idUsuario) {
+        List<ChatResumenDTO> chats = chatServicio.listarChatsPorUsuario(idUsuario);
+        return ResponseEntity.ok(chats);
+    }
+
 }
