@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -54,6 +55,12 @@ public class ChatControlador {
     public ResponseEntity<ChatResumenDTO> obtenerChatPorChanga(@PathVariable Long idChanga) {
         ChatResumenDTO chat = chatServicio.obtenerChatPorChanga(idChanga);
         return ResponseEntity.ok(chat);
+    }
+
+    @DeleteMapping("/{idChat}")
+    public ResponseEntity<Void> eliminarChat(@PathVariable Long idChat) {
+        chatServicio.eliminarChat(idChat);
+        return ResponseEntity.noContent().build(); // 204 No Content
     }
 
 }

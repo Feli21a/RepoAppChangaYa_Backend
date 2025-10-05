@@ -148,4 +148,18 @@ public class ChatServicio {
         );
     }
 
+    @Transactional
+    public void eliminarChat(Long idChat) {
+        Chat chat = chatRepositorio.findById(idChat)
+                .orElseThrow(() -> new RuntimeException("Chat no encontrado"));
+
+        // Primero eliminamos los mensajes asociados (para no violar FK)
+        if (chat.getMensajes() != null && !chat.getMensajes().isEmpty()) {
+            mensajeRepositorio.deleteAll(chat.getMensajes());
+        }
+
+        // Luego eliminamos el chat
+        chatRepositorio.delete(chat);
+    }
+
 }
