@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.changaya.changaya_backend.DTOs.CambioContrasenaDTO;
 import com.changaya.changaya_backend.DTOs.LoginDTO;
+import com.changaya.changaya_backend.DTOs.LoginResponseDTO;
 import com.changaya.changaya_backend.DTOs.RegistroChangueroDTO;
 import com.changaya.changaya_backend.DTOs.RegistroClienteDTO;
 import com.changaya.changaya_backend.DTOs.UsuarioListaDTO;
@@ -50,7 +51,16 @@ public class UsuarioControlador {
     public ResponseEntity<?> login(@RequestBody LoginDTO dto) {
         try {
             String token = autenticacionServicio.autenticar(dto);
-            return ResponseEntity.ok().body(token);
+            String email = dto.getEmail();
+
+            // Recuperar el perfil completo del usuario autenticado
+            UsuarioPerfilDTO usuario = usuarioServicio.obtenerPerfilPorEmail(email);
+
+            // Retornar token + datos del usuario
+            LoginResponseDTO response = new LoginResponseDTO(token, usuario);
+
+            return ResponseEntity.ok(response);
+
         } catch (RuntimeException e) {
             return ResponseEntity.status(401).body(e.getMessage());
         }

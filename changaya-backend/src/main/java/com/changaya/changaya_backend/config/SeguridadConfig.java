@@ -50,7 +50,8 @@ public class SeguridadConfig {
                         // ✅ Agregamos el acceso público al endpoint de IA
                         "/api/chatgpt/**",
                         "/api/valoraciones/**",
-                        "/api/chats/**"
+                        "/api/chats/**",
+                        "/ws/**"
                 ).permitAll()
                 .requestMatchers("/api/valoraciones/ia/**").hasAnyRole("CLIENTE", "CHANGUERO")
                 // ✅ perfil público (solo GET)

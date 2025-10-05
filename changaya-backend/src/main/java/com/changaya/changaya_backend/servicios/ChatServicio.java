@@ -162,4 +162,14 @@ public class ChatServicio {
         chatRepositorio.delete(chat);
     }
 
+    @Transactional
+    public MensajeDTO enviarMensajeWebSocket(Long idChat, Long idRemitente, String contenido) {
+        Usuario remitente = usuarioRepositorio.findById(idRemitente)
+                .orElseThrow(() -> new RuntimeException("Remitente no encontrado"));
+        EnviarMensajeRequest request = new EnviarMensajeRequest();
+        request.setContenido(contenido);
+        request.setIdRemitente(idRemitente);
+        return enviarMensaje(idChat, remitente, request);
+    }
+
 }
