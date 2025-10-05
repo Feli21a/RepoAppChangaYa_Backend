@@ -119,4 +119,33 @@ public class ChatServicio {
             );
         }).collect(Collectors.toList());
     }
+
+    public ChatResumenDTO obtenerChatPorChanga(Long idChanga) {
+        Chat chat = chatRepositorio.findByChanga_IdChanga(idChanga)
+                .orElseThrow(() -> new RuntimeException("No se encontró chat para esta changa"));
+
+        Usuario cliente = chat.getCliente();
+        Usuario changuero = chat.getChanguero();
+
+        Usuario receptor = cliente != null ? changuero : null;
+        String fotoReceptor = (receptor != null && receptor.getImagenPerfil() != null)
+                ? receptor.getImagenPerfil().getUrl()
+                : null;
+
+        // Último mensaje
+        Mensaje ultimo = (chat.getMensajes() != null && !chat.getMensajes().isEmpty())
+                ? chat.getMensajes().stream()
+                        .max(Comparator.comparing(Mensaje::getFechaEnvio))
+                        .orElse(null)
+                : null;
+
+        return new ChatResumenDTO(
+                chat.getIdChat(),
+                receptor != null ? receptor.getNombreUsuario() : "Usuario desconocido",
+                fotoReceptor,
+                ultimo != null ? ultimo.getContenido() : null,
+                ultimo != null ? ultimo.getFechaEnvio() : null
+        );
+    }
+
 }

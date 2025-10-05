@@ -17,4 +17,6 @@ public interface ChatRepositorio extends JpaRepository<Chat, Long> {
     // Listar todos los chats de un usuario (como cliente o changuero)
     List<Chat> findByClienteOrChanguero(Usuario cliente, Usuario changuero);
 
+    Optional<Chat> findByChanga_IdChanga(Long idChanga); // ✅ necesario para este caso
+
 }

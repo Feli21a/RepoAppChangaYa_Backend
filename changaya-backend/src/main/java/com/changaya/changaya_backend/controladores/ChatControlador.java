@@ -50,4 +50,10 @@ public class ChatControlador {
         return ResponseEntity.ok(chats);
     }
 
+    @GetMapping("/changa/{idChanga}")
+    public ResponseEntity<ChatResumenDTO> obtenerChatPorChanga(@PathVariable Long idChanga) {
+        ChatResumenDTO chat = chatServicio.obtenerChatPorChanga(idChanga);
+        return ResponseEntity.ok(chat);
+    }
+
 }
