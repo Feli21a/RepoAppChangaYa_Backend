@@ -4,6 +4,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
 import com.changaya.changaya_backend.DTOs.ChatResumenDTO;
@@ -25,13 +26,16 @@ public class ChatServicio {
     private final ChatRepositorio chatRepositorio;
     private final MensajeRepositorio mensajeRepositorio;
     private final UsuarioRepositorio usuarioRepositorio;
+    private final SimpMessagingTemplate messagingTemplate;
 
     public ChatServicio(ChatRepositorio chatRepositorio,
             MensajeRepositorio mensajeRepositorio,
-            UsuarioRepositorio usuarioRepositorio) {
+            UsuarioRepositorio usuarioRepositorio,
+            SimpMessagingTemplate messagingTemplate) {
         this.chatRepositorio = chatRepositorio;
         this.mensajeRepositorio = mensajeRepositorio;
         this.usuarioRepositorio = usuarioRepositorio;
+        this.messagingTemplate = messagingTemplate;
     }
 
     @Transactional
@@ -149,6 +153,64 @@ public class ChatServicio {
     }
 
     @Transactional
+    public MensajeDTO enviarMensajeWebSocket(Long idChat, Long idRemitente, String contenido) {
+        Usuario remitente = usuarioRepositorio.findById(idRemitente)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+        Chat chat = chatRepositorio.findById(idChat)
+                .orElseThrow(() -> new RuntimeException("Chat no encontrado"));
+
+        // Validar acceso
+        if (!remitente.equals(chat.getCliente()) && !remitente.equals(chat.getChanguero())) {
+            throw new RuntimeException("Usuario no autorizado en este chat");
+        }
+
+        // Guardar mensaje
+        Mensaje mensaje = new Mensaje(chat, remitente, contenido);
+        Mensaje guardado = mensajeRepositorio.save(mensaje);
+
+        // Crear DTO para enviar al chat abierto
+        MensajeDTO dto = new MensajeDTO(
+                guardado.getIdMensaje(),
+                guardado.getRemitente().getIdUsuario(),
+                guardado.getContenido(),
+                guardado.getFechaEnvio(),
+                guardado.getLeido(),
+                "CHANGA"
+        );
+
+        // 🔹 Actualizar listado de chats en tiempo real
+        ChatResumenDTO resumenCliente = construirResumenChat(chat, chat.getCliente().getIdUsuario());
+        ChatResumenDTO resumenChanguero = construirResumenChat(chat, chat.getChanguero().getIdUsuario());
+
+        messagingTemplate.convertAndSend("/topic/chats/" + chat.getCliente().getIdUsuario(), resumenCliente);
+        messagingTemplate.convertAndSend("/topic/chats/" + chat.getChanguero().getIdUsuario(), resumenChanguero);
+
+        return dto;
+    }
+
+    private ChatResumenDTO construirResumenChat(Chat chat, Long idUsuario) {
+        Usuario receptor = chat.getCliente().getIdUsuario().equals(idUsuario)
+                ? chat.getChanguero()
+                : chat.getCliente();
+
+        String fotoReceptor = (receptor != null && receptor.getImagenPerfil() != null)
+                ? receptor.getImagenPerfil().getUrl()
+                : null;
+
+        Mensaje ultimo = chat.getMensajes().stream()
+                .max(Comparator.comparing(Mensaje::getFechaEnvio))
+                .orElse(null);
+
+        return new ChatResumenDTO(
+                chat.getIdChat(),
+                receptor != null ? receptor.getNombreUsuario() : "Usuario desconocido",
+                fotoReceptor,
+                ultimo != null ? ultimo.getContenido() : null,
+                ultimo != null ? ultimo.getFechaEnvio() : null
+        );
+    }
+
+    @Transactional
     public void eliminarChat(Long idChat) {
         Chat chat = chatRepositorio.findById(idChat)
                 .orElseThrow(() -> new RuntimeException("Chat no encontrado"));
@@ -160,16 +222,6 @@ public class ChatServicio {
 
         // Luego eliminamos el chat
         chatRepositorio.delete(chat);
-    }
-
-    @Transactional
-    public MensajeDTO enviarMensajeWebSocket(Long idChat, Long idRemitente, String contenido) {
-        Usuario remitente = usuarioRepositorio.findById(idRemitente)
-                .orElseThrow(() -> new RuntimeException("Remitente no encontrado"));
-        EnviarMensajeRequest request = new EnviarMensajeRequest();
-        request.setContenido(contenido);
-        request.setIdRemitente(idRemitente);
-        return enviarMensaje(idChat, remitente, request);
     }
 
 }
