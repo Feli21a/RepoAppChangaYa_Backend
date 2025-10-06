@@ -370,4 +370,20 @@ public class ChangaServicio {
         return obtenerDetalleChanga(changa.getIdChanga());
     }
 
+    @Transactional
+    public void finalizarChanga(Long idChanga) {
+        Changa changa = changaRepositorio.findById(idChanga)
+                .orElseThrow(() -> new RuntimeException("Changa no encontrada"));
+
+        if (!"EN CURSO".equalsIgnoreCase(changa.getEstado())) {
+            throw new RuntimeException("Solo se pueden finalizar changas en curso");
+        }
+
+        changa.setEstado("FINALIZADA");
+        changaRepositorio.save(changa);
+
+        // 👇 Deshabilitar el chat asociado
+        chatServicio.deshabilitarChatPorChanga(idChanga);
+    }
+
 }

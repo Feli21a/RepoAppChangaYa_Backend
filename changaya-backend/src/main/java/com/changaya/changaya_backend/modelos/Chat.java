@@ -86,7 +86,7 @@ public class Chat {
         this.changuero = changuero;
     }
 
-    public Boolean getActivo() {
+    public Boolean isActivo() {
         return activo;
     }
 

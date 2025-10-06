@@ -10,21 +10,35 @@ public class ChatResumenDTO {
     private String ultimoMensaje;
     private LocalDateTime fechaUltimoMensaje;
 
-    // === Constructor vacío (necesario para serialización) ===
-    public ChatResumenDTO() {
-    }
+    // 🔹 Nuevos campos de referencia a la changa
+    private Long idChanga;
+    private String tituloChanga;
+    private String descripcionChanga;
+    private String tipoChanga;
 
-    // === Constructor completo ===
+    // ✅ Constructor extendido
     public ChatResumenDTO(Long idChat, String nombreReceptor, String fotoReceptor,
-            String ultimoMensaje, LocalDateTime fechaUltimoMensaje) {
+            String ultimoMensaje, LocalDateTime fechaUltimoMensaje,
+            Long idChanga, String tituloChanga,
+            String descripcionChanga, String tipoChanga) {
         this.idChat = idChat;
         this.nombreReceptor = nombreReceptor;
         this.fotoReceptor = fotoReceptor;
         this.ultimoMensaje = ultimoMensaje;
         this.fechaUltimoMensaje = fechaUltimoMensaje;
+        this.idChanga = idChanga;
+        this.tituloChanga = tituloChanga;
+        this.descripcionChanga = descripcionChanga;
+        this.tipoChanga = tipoChanga;
     }
 
-    // === Getters y Setters ===
+    // ✅ Constructor básico (sin changa)
+    public ChatResumenDTO(Long idChat, String nombreReceptor, String fotoReceptor,
+            String ultimoMensaje, LocalDateTime fechaUltimoMensaje) {
+        this(idChat, nombreReceptor, fotoReceptor, ultimoMensaje, fechaUltimoMensaje, null, null, null, null);
+    }
+
+    // Getters y Setters
     public Long getIdChat() {
         return idChat;
     }
@@ -63,5 +77,37 @@ public class ChatResumenDTO {
 
     public void setFechaUltimoMensaje(LocalDateTime fechaUltimoMensaje) {
         this.fechaUltimoMensaje = fechaUltimoMensaje;
+    }
+
+    public Long getIdChanga() {
+        return idChanga;
+    }
+
+    public void setIdChanga(Long idChanga) {
+        this.idChanga = idChanga;
+    }
+
+    public String getTituloChanga() {
+        return tituloChanga;
+    }
+
+    public void setTituloChanga(String tituloChanga) {
+        this.tituloChanga = tituloChanga;
+    }
+
+    public String getDescripcionChanga() {
+        return descripcionChanga;
+    }
+
+    public void setDescripcionChanga(String descripcionChanga) {
+        this.descripcionChanga = descripcionChanga;
+    }
+
+    public String getTipoChanga() {
+        return tipoChanga;
+    }
+
+    public void setTipoChanga(String tipoChanga) {
+        this.tipoChanga = tipoChanga;
     }
 }
