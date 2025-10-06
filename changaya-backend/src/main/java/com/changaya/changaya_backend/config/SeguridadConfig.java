@@ -58,7 +58,7 @@ public class SeguridadConfig {
                 .requestMatchers(HttpMethod.GET, "/api/usuarios/perfil").permitAll()
                 // ✅ POST del formulario/app para restablecer
                 .requestMatchers(HttpMethod.POST, "/api/auth/restablecer/**").permitAll()
-                // (Opcional) CORS preflight
+                .requestMatchers(HttpMethod.PUT, "/api/chats/**/leidos/**").permitAll() // (Opcional) CORS preflight
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 // 🔒 Todo lo demás requiere autenticación
                 .anyRequest().authenticated()

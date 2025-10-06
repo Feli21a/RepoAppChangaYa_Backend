@@ -280,4 +280,27 @@ public class ChatServicio {
         });
     }
 
+    @Transactional
+    public void marcarMensajesComoLeidos(Long idChat, Long idUsuario) {
+        Chat chat = chatRepositorio.findById(idChat)
+                .orElseThrow(() -> new RuntimeException("Chat no encontrado"));
+
+        System.out.println("🟢 Chat encontrado: " + chat.getIdChat());
+        System.out.println("🟢 Total mensajes: " + chat.getMensajes().size());
+
+        List<Mensaje> noLeidos = chat.getMensajes().stream()
+                .filter(m -> !m.getRemitente().getIdUsuario().equals(idUsuario) && !m.getLeido())
+                .collect(Collectors.toList());
+
+        System.out.println("🟠 Mensajes no leídos encontrados: " + noLeidos.size());
+
+        if (!noLeidos.isEmpty()) {
+            noLeidos.forEach(m -> m.setLeido(true));
+            mensajeRepositorio.saveAll(noLeidos);
+            System.out.println("✅ Mensajes marcados como leídos");
+        } else {
+            System.out.println("ℹ️ No hay mensajes por marcar como leídos");
+        }
+    }
+
 }
