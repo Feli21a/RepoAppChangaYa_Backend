@@ -27,6 +27,7 @@ public class SeguridadConfig {
                 .authorizeHttpRequests(auth -> auth
                 // ✅ Endpoints públicos (no requieren autenticación)
                 .requestMatchers(
+                        "/api/**",
                         "/api/usuarios/registro/**",
                         "/api/usuarios/login",
                         "/api/usuarios/reenviar-verificacion",
@@ -47,7 +48,7 @@ public class SeguridadConfig {
                         "/api/chats/**", // 🔓 Chat público (por ahora sin restricción)
                         "/ws/**", // WebSocket handshake
                         "/restablecer/**"
-                ).permitAll()
+                ).permitAll().requestMatchers("/api/changas/**").permitAll()
                 // ✅ Endpoints restringidos a roles (si querés mantenerlo)
                 .requestMatchers("/api/valoraciones/ia/**").hasAnyRole("CLIENTE", "CHANGUERO")
                 // ✅ GET del perfil público y privado (lo usás en UsuarioServicio)

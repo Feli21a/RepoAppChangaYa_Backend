@@ -386,4 +386,12 @@ public class ChangaServicio {
         chatServicio.deshabilitarChatPorChanga(idChanga);
     }
 
+    @Transactional
+    public void eliminarChanga(Long idChanga) {
+        if (!changaRepositorio.existsById(idChanga)) {
+            throw new RuntimeException("Changa no encontrada");
+        }
+        changaRepositorio.deleteById(idChanga);
+    }
+
 }

@@ -3,9 +3,12 @@ package com.changaya.changaya_backend.modelos;
 import java.time.LocalDate;
 import java.util.List;
 
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
+
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.MapsId;
@@ -29,7 +32,8 @@ public class ChangaTradicional {
     @Column(name = "fecha_inicio_estimada")
     private LocalDate fechaInicioEstimada;
 
-    @OneToMany(mappedBy = "changaTradicional", fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "changaTradicional", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private List<Postulacion> postulaciones;
 
     // === Constructores ===
