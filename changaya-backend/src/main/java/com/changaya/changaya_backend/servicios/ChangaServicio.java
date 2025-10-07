@@ -168,7 +168,8 @@ public class ChangaServicio {
                 changa.getIdChanga(),
                 changa.getTitulo(),
                 changa.getDescripcion(),
-                changa.getRubro().getNombre(),
+                changa.getRubro().getIdRubro(), // id del rubro
+                changa.getRubro().getNombre(), // nombre del rubro
                 changa.getUbicacion(),
                 changa.getPresupuesto(),
                 changa.getTipoChanga(),
@@ -178,8 +179,9 @@ public class ChangaServicio {
                 distancia,
                 changa.getEstado(),
                 changa.getFechaCreacion(),
-                idChat // 👈 devolvemos el idChat
+                idChat
         );
+
     }
 
     public List<ChangaResumenDTO> listarChangasPorUsuario(Long idUsuario) {
@@ -384,6 +386,30 @@ public class ChangaServicio {
 
         // 👇 Deshabilitar el chat asociado
         chatServicio.deshabilitarChatPorChanga(idChanga);
+    }
+
+    @Transactional
+    public DetalleChangaDTO editarChanga(Long idChanga, RegistroChangaDTO dto) {
+        Changa changa = changaRepositorio.findById(idChanga)
+                .orElseThrow(() -> new RuntimeException("Changa no encontrada"));
+
+        // 🔒 Validar que el usuario que edita sea el propietario
+        if (!changa.getUsuario().getIdUsuario().equals(dto.getIdUsuario())) {
+            throw new RuntimeException("No autorizado para editar esta changa");
+        }
+
+        // 🔹 Actualizar campos editables
+        changa.setTitulo(dto.getTitulo());
+        changa.setDescripcion(dto.getDescripcion());
+        changa.setUbicacion(dto.getUbicacion());
+        changa.setPresupuesto(dto.getPresupuesto());
+        changa.setObservaciones(dto.getObservaciones());
+        changa.setFechaRealizacion(dto.getFechaRealizacion());
+
+        changaRepositorio.save(changa);
+
+        // ✅ Retornar changa actualizada como DetalleChangaDTO
+        return obtenerDetalleChanga(idChanga);
     }
 
     @Transactional

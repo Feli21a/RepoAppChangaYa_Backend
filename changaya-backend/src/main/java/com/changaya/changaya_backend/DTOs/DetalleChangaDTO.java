@@ -8,6 +8,7 @@ public class DetalleChangaDTO {
     private Long idChanga;
     private String titulo;
     private String descripcion;
+    private Long idRubro; // Descripción detallada de la changa
     private String rubro;
     private String ubicacion;
     private BigDecimal presupuesto;
@@ -20,12 +21,13 @@ public class DetalleChangaDTO {
     private LocalDateTime fechaPublicacion;
     private Long idChat; // 👈 nuevo
 
-    public DetalleChangaDTO(Long idChanga, String titulo, String descripcion, String rubro, String ubicacion,
+    public DetalleChangaDTO(Long idChanga, String titulo, String descripcion, Long idRubro, String rubro, String ubicacion,
             BigDecimal presupuesto, String tipoChanga, Long idUsuario, String nombreUsuario, String fotoClienteUrl,
             String distancia, String estado, LocalDateTime fechaPublicacion, Long idChat) { // 👈 nuevo
         this.idChanga = idChanga;
         this.titulo = titulo;
         this.descripcion = descripcion;
+        this.idRubro = idRubro;
         this.rubro = rubro;
         this.ubicacion = ubicacion;
         this.presupuesto = presupuesto;
@@ -61,6 +63,14 @@ public class DetalleChangaDTO {
 
     public void setDescripcion(String descripcion) {
         this.descripcion = descripcion;
+    }
+
+    public Long getIdRubro() {
+        return idRubro;
+    }
+
+    public void setIdRubro(Long idRubro) {
+        this.idRubro = idRubro;
     }
 
     public String getRubro() {
