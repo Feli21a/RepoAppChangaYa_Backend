@@ -10,14 +10,16 @@ public class MensajeDTO {
     private LocalDateTime fechaEnvio;
     private Boolean leido;
     private String tipoChat; // "CHANGA" o "POSTULACION"
+    private String estadoEntrega; // 👈 nuevo
 
-    public MensajeDTO(Long idMensaje, Long idRemitente, String contenido, LocalDateTime fechaEnvio, Boolean leido, String tipoChat) {
+    public MensajeDTO(Long idMensaje, Long idRemitente, String contenido, LocalDateTime fechaEnvio, Boolean leido, String tipoChat, String estadoEntrega) {
         this.idMensaje = idMensaje;
         this.idRemitente = idRemitente;
         this.contenido = contenido;
         this.fechaEnvio = fechaEnvio;
         this.leido = leido;
         this.tipoChat = tipoChat;
+        this.estadoEntrega = estadoEntrega;
     }
 
     public Long getIdMensaje() {
@@ -58,6 +60,14 @@ public class MensajeDTO {
 
     public void setLeido(Boolean leido) {
         this.leido = leido;
+    }
+
+    public String getEstadoEntrega() {
+        return estadoEntrega;
+    }
+
+    public void setEstadoEntrega(String estadoEntrega) {
+        this.estadoEntrega = estadoEntrega;
     }
 
     public String getTipoChat() {

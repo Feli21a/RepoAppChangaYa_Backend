@@ -41,23 +41,28 @@ public class Mensaje {
     @Column(name = "leido", nullable = false)
     private Boolean leido = false;
 
+    @Column(name = "estado_entrega", nullable = false, length = 20)
+    private String estadoEntrega = "ENTREGADO";
+
     public Mensaje() {
     }
 
-    public Mensaje(Chat chat, Usuario remitente, String contenido) {
+    public Mensaje(Chat chat, Usuario remitente, String contenido, String estadoEntrega) {
         this.chat = chat;
         this.remitente = remitente;
         this.contenido = contenido;
         this.fechaEnvio = LocalDateTime.now();
         this.leido = false;
+        this.estadoEntrega = estadoEntrega;
     }
 
-    public Mensaje(ChatPostulacion chatPostulacion, Usuario remitente, String contenido) {
+    public Mensaje(ChatPostulacion chatPostulacion, Usuario remitente, String contenido, String estadoEntrega) {
         this.chatPostulacion = chatPostulacion;
         this.remitente = remitente;
         this.contenido = contenido;
         this.fechaEnvio = LocalDateTime.now();
         this.leido = false;
+        this.estadoEntrega = estadoEntrega;
     }
 
     // === Getters y Setters ===
@@ -115,5 +120,13 @@ public class Mensaje {
 
     public void setLeido(Boolean leido) {
         this.leido = leido;
+    }
+
+    public String getEstadoEntrega() {
+        return estadoEntrega;
+    }
+
+    public void setEstadoEntrega(String estadoEntrega) {
+        this.estadoEntrega = estadoEntrega;
     }
 }

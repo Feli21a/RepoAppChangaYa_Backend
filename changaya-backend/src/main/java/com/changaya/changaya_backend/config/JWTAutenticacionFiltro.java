@@ -30,26 +30,28 @@ public class JWTAutenticacionFiltro extends OncePerRequestFilter {
 
     // Patrones públicos (coinciden con tu SecurityConfig)
     private static final List<String> PUBLIC_PATHS = List.of(
-    "/restablecer",                         
-    "/restablecer/**",                      
-    "/api/auth/recuperar",
-    "/api/auth/restablecer/**",
-    "/api/usuarios/registro/**",
-    "/api/usuarios/login",
-    "/api/usuarios/reenviar-verificacion",
-    "/api/usuarios/perfil",
-    "/api/rubros/**",
-    "/api/changas/**",
-    "/api/validar-cedula",
-    "/api/configuracion/**",
-    "/api/distintivo/verificado/**",
-    "/api/estado-conexion/**",
-    "/api/estado-disponibilidad/actualizar",
-    "/api/perfiles/publico/**",
-    "/api/imagenes/portfolio/**",
-    "/api/imagenes/perfil/**",
-    "/api/verificar"
-);
+            "/restablecer",
+            "/restablecer/**",
+            "/api/auth/recuperar",
+            "/api/auth/restablecer/**",
+            "/api/usuarios/registro/**",
+            "/api/usuarios/login",
+            "/api/usuarios/reenviar-verificacion",
+            "/api/usuarios/perfil",
+            "/api/rubros/**",
+            "/api/changas/**",
+            "/api/validar-cedula",
+            "/api/configuracion/**",
+            "/api/distintivo/verificado/**",
+            "/api/estado-conexion/**",
+            "/api/estado-disponibilidad/actualizar",
+            "/api/perfiles/publico/**",
+            "/api/imagenes/portfolio/**",
+            "/api/imagenes/perfil/**",
+            "/api/verificar",
+            "/api/chats/**", // ✅ agregado
+            "/ws/**" // ✅ agregado para WebSocket
+    );
 
     private final AntPathMatcher matcher = new AntPathMatcher();
 
@@ -58,7 +60,9 @@ public class JWTAutenticacionFiltro extends OncePerRequestFilter {
         final String path = request.getRequestURI();
 
         // Ignorar preflight CORS
-        if ("OPTIONS".equalsIgnoreCase(request.getMethod())) return true;
+        if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
+            return true;
+        }
 
         // /api/usuarios/perfil solo público para GET
         if ("/api/usuarios/perfil".equals(path) && !"GET".equalsIgnoreCase(request.getMethod())) {
@@ -66,15 +70,17 @@ public class JWTAutenticacionFiltro extends OncePerRequestFilter {
         }
 
         for (String p : PUBLIC_PATHS) {
-            if (matcher.match(p, path)) return true;
+            if (matcher.match(p, path)) {
+                return true;
+            }
         }
         return false;
     }
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
-                                    HttpServletResponse response,
-                                    FilterChain chain)
+            HttpServletResponse response,
+            FilterChain chain)
             throws ServletException, IOException {
 
         final String authHeader = request.getHeader(HttpHeaders.AUTHORIZATION);
@@ -102,6 +108,9 @@ public class JWTAutenticacionFiltro extends OncePerRequestFilter {
             if (idNum != null) {
                 System.out.println("🔐 Token verificado para usuario ID: " + idNum.longValue());
             }
+            
+            System.out.println("🧩 Filtro JWT interceptando: " + request.getRequestURI());
+
 
             chain.doFilter(request, response); // seguir cadena
 

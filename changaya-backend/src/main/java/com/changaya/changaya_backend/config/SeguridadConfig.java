@@ -25,44 +25,40 @@ public class SeguridadConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                // 🔓 Endpoints públicos
+                // ✅ Endpoints públicos (no requieren autenticación)
                 .requestMatchers(
-                        "/api/usuarios/registro/cliente",
-                        "/api/usuarios/registro/changuero",
+                        "/api/usuarios/registro/**",
                         "/api/usuarios/login",
+                        "/api/usuarios/reenviar-verificacion",
                         "/api/auth/recuperar",
-                        "/api/changas/registrar",
-                        "/api/changas",
+                        "/api/auth/restablecer/**",
                         "/api/changas/**",
                         "/api/rubros/**",
-                        "/api/validar-cedula",
                         "/api/configuracion/**",
+                        "/api/validar-cedula",
+                        "/api/perfiles/publico/**",
+                        "/api/imagenes/perfil/**",
+                        "/api/imagenes/portfolio/**",
                         "/api/distintivo/verificado/**",
                         "/api/estado-conexion/**",
                         "/api/estado-disponibilidad/actualizar",
-                        "/api/perfiles/publico/**",
-                        "/api/imagenes/portfolio/**",
-                        "/api/imagenes/perfil/**",
-                        "/api/verificar",
-                        "/api/usuarios/reenviar-verificacion",
-                        "/restablecer",
-                        "/restablecer/**",
-                        // ✅ Agregamos el acceso público al endpoint de IA
                         "/api/chatgpt/**",
                         "/api/valoraciones/**",
-                        "/api/chats/**",
-                        "/ws/**"
+                        "/api/chats/**", // 🔓 Chat público (por ahora sin restricción)
+                        "/ws/**", // WebSocket handshake
+                        "/restablecer/**"
                 ).permitAll()
+                // ✅ Endpoints restringidos a roles (si querés mantenerlo)
                 .requestMatchers("/api/valoraciones/ia/**").hasAnyRole("CLIENTE", "CHANGUERO")
-                // ✅ perfil público (solo GET)
+                // ✅ GET del perfil público y privado (lo usás en UsuarioServicio)
                 .requestMatchers(HttpMethod.GET, "/api/usuarios/perfil").permitAll()
-                // ✅ POST del formulario/app para restablecer
-                .requestMatchers(HttpMethod.POST, "/api/auth/restablecer/**").permitAll()
-                .requestMatchers(HttpMethod.PUT, "/api/chats/**/leidos/**").permitAll() // (Opcional) CORS preflight
+                .requestMatchers(HttpMethod.GET, "/api/perfiles/publico/**").permitAll()
+                // ✅ Permitir preflight de CORS
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 // 🔒 Todo lo demás requiere autenticación
                 .anyRequest().authenticated()
                 )
+                // ✅ Filtro JWT para las rutas protegidas
                 .addFilterBefore(new JWTAutenticacionFiltro(jwtServicio), UsernamePasswordAuthenticationFilter.class)
                 .formLogin(form -> form.disable())
                 .httpBasic(httpBasic -> httpBasic.disable());

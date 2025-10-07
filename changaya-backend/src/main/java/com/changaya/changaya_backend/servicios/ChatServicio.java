@@ -38,6 +38,9 @@ public class ChatServicio {
         this.messagingTemplate = messagingTemplate;
     }
 
+    /* ============================================================
+       🧩 CREAR CHAT SI NO EXISTE
+     ============================================================ */
     @Transactional
     public Chat crearChatSiNoExiste(Changa changa) {
         if (changa.getChangueroAsignado() == null) {
@@ -47,31 +50,30 @@ public class ChatServicio {
         Usuario cliente = changa.getUsuario();
         Usuario changuero = changa.getChangueroAsignado();
 
-        // 🔍 Buscar si ya existe un chat entre este cliente y changuero
         Chat chatExistente = chatRepositorio
                 .findByClienteAndChanguero(cliente, changuero)
                 .orElse(null);
 
         if (chatExistente != null) {
-            // ✅ Si ya existe, actualizar la asociación a la nueva changa
             chatExistente.setChanga(changa);
             chatExistente.setActivo(true);
             chatRepositorio.save(chatExistente);
             return chatExistente;
         }
 
-        // 🚀 Si no existe, crear uno nuevo
         Chat nuevo = new Chat(changa, cliente, changuero);
         nuevo.setActivo(true);
         return chatRepositorio.save(nuevo);
     }
 
+    /* ============================================================
+       📤 ENVÍO TRADICIONAL (por REST)
+     ============================================================ */
     @Transactional
     public MensajeDTO enviarMensaje(Long idChat, Usuario remitente, EnviarMensajeRequest request) {
         Chat chat = chatRepositorio.findById(idChat)
                 .orElseThrow(() -> new RuntimeException("Chat no encontrado"));
 
-        // 🚫 Verificar si el chat está deshabilitado
         if (!chat.isActivo()) {
             throw new RuntimeException("El chat está cerrado. No se pueden enviar más mensajes.");
         }
@@ -80,7 +82,7 @@ public class ChatServicio {
             throw new RuntimeException("Usuario no autorizado en este chat");
         }
 
-        Mensaje mensaje = new Mensaje(chat, remitente, request.getContenido());
+        Mensaje mensaje = new Mensaje(chat, remitente, request.getContenido(), "ENTREGADO");
         Mensaje guardado = mensajeRepositorio.save(mensaje);
 
         String tipo = (guardado.getChat() != null) ? "CHANGA" : "POSTULACION";
@@ -91,10 +93,98 @@ public class ChatServicio {
                 guardado.getContenido(),
                 guardado.getFechaEnvio(),
                 guardado.getLeido(),
-                tipo
+                tipo,
+                guardado.getEstadoEntrega()
         );
     }
 
+    /* ============================================================
+       💬 ENVÍO POR WEBSOCKET (Tiempo real)
+     ============================================================ */
+    @Transactional
+    public MensajeDTO enviarMensajeWebSocket(Long idChat, Long idRemitente, String contenido) {
+        Usuario remitente = usuarioRepositorio.findById(idRemitente)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+
+        Chat chat = chatRepositorio.findById(idChat)
+                .orElseThrow(() -> new RuntimeException("Chat no encontrado"));
+
+        if (!chat.isActivo()) {
+            throw new RuntimeException("El chat está cerrado. No se pueden enviar más mensajes.");
+        }
+
+        if (!remitente.equals(chat.getCliente()) && !remitente.equals(chat.getChanguero())) {
+            throw new RuntimeException("Usuario no autorizado en este chat");
+        }
+
+        // ✅ Constructor corregido
+        Mensaje mensaje = new Mensaje(chat, remitente, contenido, "ENTREGADO");
+        Mensaje guardado = mensajeRepositorio.save(mensaje);
+
+        MensajeDTO dto = new MensajeDTO(
+                guardado.getIdMensaje(),
+                guardado.getRemitente().getIdUsuario(),
+                guardado.getContenido(),
+                guardado.getFechaEnvio(),
+                guardado.getLeido(),
+                "CHANGA",
+                guardado.getEstadoEntrega()
+        );
+
+        messagingTemplate.convertAndSend("/topic/chat/" + idChat, dto);
+
+        ChatResumenDTO resumenCliente = construirResumenChat(chat, chat.getCliente().getIdUsuario());
+        ChatResumenDTO resumenChanguero = construirResumenChat(chat, chat.getChanguero().getIdUsuario());
+
+        messagingTemplate.convertAndSend("/topic/chats/" + chat.getCliente().getIdUsuario(), resumenCliente);
+        messagingTemplate.convertAndSend("/topic/chats/" + chat.getChanguero().getIdUsuario(), resumenChanguero);
+
+        return dto;
+    }
+
+
+    /* ============================================================
+       👁️ MARCAR MENSAJES COMO LEÍDOS
+     ============================================================ */
+    @Transactional
+    public List<Long> marcarMensajesComoLeidos(Long idChat, Long idUsuario) {
+        Chat chat = chatRepositorio.findById(idChat)
+                .orElseThrow(() -> new RuntimeException("Chat no encontrado"));
+
+        List<Mensaje> noLeidos = chat.getMensajes().stream()
+                .filter(m -> !m.getRemitente().getIdUsuario().equals(idUsuario) && !m.getLeido())
+                .collect(Collectors.toList());
+
+        if (noLeidos.isEmpty()) {
+            return List.of();
+        }
+
+        noLeidos.forEach(m -> {
+            m.setLeido(true);
+            m.setEstadoEntrega("LEIDO");
+        });
+        mensajeRepositorio.saveAll(noLeidos);
+
+        // 🔔 Notificar actualización de estado
+        noLeidos.forEach(m -> {
+            MensajeDTO dto = new MensajeDTO(
+                    m.getIdMensaje(),
+                    m.getRemitente().getIdUsuario(),
+                    m.getContenido(),
+                    m.getFechaEnvio(),
+                    true,
+                    "CHANGA",
+                    "LEIDO"
+            );
+            messagingTemplate.convertAndSend("/topic/chat/" + idChat, dto);
+        });
+
+        return noLeidos.stream().map(Mensaje::getIdMensaje).collect(Collectors.toList());
+    }
+
+    /* ============================================================
+       📜 OBTENER MENSAJES DE UN CHAT
+     ============================================================ */
     public List<MensajeDTO> obtenerMensajes(Long idChat) {
         return mensajeRepositorio.findByChat_IdChatOrderByFechaEnvioAsc(idChat)
                 .stream()
@@ -104,12 +194,15 @@ public class ChatServicio {
                 m.getContenido(),
                 m.getFechaEnvio(),
                 m.getLeido(),
-                m.getChat() != null ? "CHANGA" : "POSTULACION"
+                m.getChat() != null ? "CHANGA" : "POSTULACION",
+                m.getEstadoEntrega()
         ))
                 .collect(Collectors.toList());
     }
 
-    // 🔹 Listar chats de un usuario
+    /* ============================================================
+       📋 LISTAR CHATS DE UN USUARIO
+     ============================================================ */
     public List<ChatResumenDTO> listarChatsPorUsuario(Long idUsuario) {
         Usuario usuario = usuarioRepositorio.findById(idUsuario)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
@@ -117,7 +210,6 @@ public class ChatServicio {
         List<Chat> chats = chatRepositorio.findByClienteOrChanguero(usuario, usuario);
 
         return chats.stream().map(chat -> {
-            // Determinar receptor
             Usuario receptor = chat.getCliente().getIdUsuario().equals(idUsuario)
                     ? chat.getChanguero()
                     : chat.getCliente();
@@ -126,19 +218,13 @@ public class ChatServicio {
                     ? receptor.getImagenPerfil().getUrl()
                     : null;
 
-            // Último mensaje
             Mensaje ultimo = (chat.getMensajes() != null && !chat.getMensajes().isEmpty())
                     ? chat.getMensajes().stream()
                             .max(Comparator.comparing(Mensaje::getFechaEnvio))
                             .orElse(null)
                     : null;
 
-            // 🔹 Datos de la changa asociada
             Changa changa = chat.getChanga();
-            Long idChanga = changa != null ? changa.getIdChanga() : null;
-            String tituloChanga = changa != null ? changa.getTitulo() : null;
-            String descripcionChanga = changa != null ? changa.getDescripcion() : null;
-            String tipoChanga = changa != null ? changa.getTipoChanga().toString() : null;
 
             return new ChatResumenDTO(
                     chat.getIdChat(),
@@ -146,12 +232,20 @@ public class ChatServicio {
                     fotoReceptor,
                     ultimo != null ? ultimo.getContenido() : null,
                     ultimo != null ? ultimo.getFechaEnvio() : null,
-                    idChanga,
-                    tituloChanga,
-                    descripcionChanga,
-                    tipoChanga
+                    changa != null ? changa.getIdChanga() : null,
+                    changa != null ? changa.getTitulo() : null,
+                    changa != null ? changa.getDescripcion() : null,
+                    changa != null ? changa.getTipoChanga().toString() : null
             );
         }).collect(Collectors.toList());
+    }
+
+    /* ============================================================
+       🔍 OBTENER CHAT POR ID / CHANGA
+     ============================================================ */
+    public Chat obtenerChat(Long idChat) {
+        return chatRepositorio.findById(idChat)
+                .orElseThrow(() -> new RuntimeException("Chat no encontrado"));
     }
 
     public ChatResumenDTO obtenerChatPorChanga(Long idChanga) {
@@ -172,7 +266,6 @@ public class ChatServicio {
                         .orElse(null)
                 : null;
 
-        // 🔹 Datos de la changa asociada
         Changa changa = chat.getChanga();
 
         return new ChatResumenDTO(
@@ -188,6 +281,9 @@ public class ChatServicio {
         );
     }
 
+    /* ============================================================
+       ⚙️ UTILIDAD INTERNA
+     ============================================================ */
     private ChatResumenDTO construirResumenChat(Chat chat, Long idUsuario) {
         Usuario receptor = chat.getCliente().getIdUsuario().equals(idUsuario)
                 ? chat.getChanguero()
@@ -216,59 +312,18 @@ public class ChatServicio {
         );
     }
 
-    @Transactional
-    public MensajeDTO enviarMensajeWebSocket(Long idChat, Long idRemitente, String contenido) {
-        Usuario remitente = usuarioRepositorio.findById(idRemitente)
-                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
-
-        Chat chat = chatRepositorio.findById(idChat)
-                .orElseThrow(() -> new RuntimeException("Chat no encontrado"));
-
-        // 🚫 Verificar si el chat está deshabilitado
-        if (!chat.isActivo()) {
-            throw new RuntimeException("El chat está cerrado. No se pueden enviar más mensajes.");
-        }
-
-        // ✅ Validar acceso
-        if (!remitente.equals(chat.getCliente()) && !remitente.equals(chat.getChanguero())) {
-            throw new RuntimeException("Usuario no autorizado en este chat");
-        }
-
-        // 💾 Guardar mensaje
-        Mensaje mensaje = new Mensaje(chat, remitente, contenido);
-        Mensaje guardado = mensajeRepositorio.save(mensaje);
-
-        // 📦 Crear DTO para enviar al chat abierto
-        MensajeDTO dto = new MensajeDTO(
-                guardado.getIdMensaje(),
-                guardado.getRemitente().getIdUsuario(),
-                guardado.getContenido(),
-                guardado.getFechaEnvio(),
-                guardado.getLeido(),
-                "CHANGA"
-        );
-
-        // 🔄 Actualizar listado de chats en tiempo real
-        ChatResumenDTO resumenCliente = construirResumenChat(chat, chat.getCliente().getIdUsuario());
-        ChatResumenDTO resumenChanguero = construirResumenChat(chat, chat.getChanguero().getIdUsuario());
-
-        messagingTemplate.convertAndSend("/topic/chats/" + chat.getCliente().getIdUsuario(), resumenCliente);
-        messagingTemplate.convertAndSend("/topic/chats/" + chat.getChanguero().getIdUsuario(), resumenChanguero);
-
-        return dto;
-    }
-
+    /* ============================================================
+       🗑️ ELIMINAR / DESHABILITAR CHAT
+     ============================================================ */
     @Transactional
     public void eliminarChat(Long idChat) {
         Chat chat = chatRepositorio.findById(idChat)
                 .orElseThrow(() -> new RuntimeException("Chat no encontrado"));
 
-        // Primero eliminamos los mensajes asociados (para no violar FK)
         if (chat.getMensajes() != null && !chat.getMensajes().isEmpty()) {
             mensajeRepositorio.deleteAll(chat.getMensajes());
         }
 
-        // Luego eliminamos el chat
         chatRepositorio.delete(chat);
     }
 
@@ -279,28 +334,4 @@ public class ChatServicio {
             chatRepositorio.save(chat);
         });
     }
-
-    @Transactional
-    public void marcarMensajesComoLeidos(Long idChat, Long idUsuario) {
-        Chat chat = chatRepositorio.findById(idChat)
-                .orElseThrow(() -> new RuntimeException("Chat no encontrado"));
-
-        System.out.println("🟢 Chat encontrado: " + chat.getIdChat());
-        System.out.println("🟢 Total mensajes: " + chat.getMensajes().size());
-
-        List<Mensaje> noLeidos = chat.getMensajes().stream()
-                .filter(m -> !m.getRemitente().getIdUsuario().equals(idUsuario) && !m.getLeido())
-                .collect(Collectors.toList());
-
-        System.out.println("🟠 Mensajes no leídos encontrados: " + noLeidos.size());
-
-        if (!noLeidos.isEmpty()) {
-            noLeidos.forEach(m -> m.setLeido(true));
-            mensajeRepositorio.saveAll(noLeidos);
-            System.out.println("✅ Mensajes marcados como leídos");
-        } else {
-            System.out.println("ℹ️ No hay mensajes por marcar como leídos");
-        }
-    }
-
 }
