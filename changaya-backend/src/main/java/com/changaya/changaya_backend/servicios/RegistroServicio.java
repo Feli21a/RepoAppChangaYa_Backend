@@ -18,10 +18,13 @@ import com.changaya.changaya_backend.modelos.Rol;
 import com.changaya.changaya_backend.modelos.TokenVerificacion;
 import com.changaya.changaya_backend.modelos.Usuario;
 import com.changaya.changaya_backend.modelos.UsuarioChanguero;
+import com.changaya.changaya_backend.modelos.UsuarioRubro;
 import com.changaya.changaya_backend.repositorios.PerfilPublicoRepositorio;
 import com.changaya.changaya_backend.repositorios.RolRepositorio;
+import com.changaya.changaya_backend.repositorios.RubroRepositorio;
 import com.changaya.changaya_backend.repositorios.UsuarioChangueroRepositorio;
 import com.changaya.changaya_backend.repositorios.UsuarioRepositorio;
+import com.changaya.changaya_backend.repositorios.UsuarioRubroRepositorio;
 
 @Service
 public class RegistroServicio {
@@ -50,6 +53,12 @@ public class RegistroServicio {
 
     @Autowired
     private ConfiguracionUsuarioServicio configuracionUsuarioServicio; // NUEVO: para crear configuración por defecto
+
+    @Autowired
+    private UsuarioRubroRepositorio usuarioRubroRepositorio;
+
+    @Autowired
+    private RubroRepositorio rubroRepositorio;
 
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
@@ -169,15 +178,21 @@ public class RegistroServicio {
             changuero.setRol(rolChanguero);
             changuero.setChangasRealizadas(0);
 
-            changuero.setRubros((dto.getRubros() != null && !dto.getRubros().isEmpty())
-                    ? String.join(",", dto.getRubros())
-                    : "");
-
             usuarioChangueroRepositorio.save(changuero);
+            usuarioChangueroRepositorio.flush(); // asegura ID asignado antes de asociar rubros
+
+            if (dto.getRubros() != null && !dto.getRubros().isEmpty()) {
+                for (String rubroNombre : dto.getRubros()) {
+                    rubroRepositorio.findByNombreIgnoreCase(rubroNombre.trim())
+                            .ifPresent(rubro -> {
+                                UsuarioRubro usuarioRubro = new UsuarioRubro(changuero, rubro);
+                                usuarioRubroRepositorio.save(usuarioRubro);
+                            });
+                }
+            }
 
             // 👇 NUEVO: crear configuración predeterminada
             configuracionUsuarioServicio.crearPredeterminadaPara(changuero);
-            usuarioChangueroRepositorio.flush(); // fuerza asignación de ID
 
             PerfilPublico perfil = new PerfilPublico();
             perfil.setUsuario(changuero);

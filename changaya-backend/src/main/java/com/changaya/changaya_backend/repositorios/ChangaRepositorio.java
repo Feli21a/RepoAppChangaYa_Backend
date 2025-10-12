@@ -25,4 +25,10 @@ public interface ChangaRepositorio extends JpaRepository<Changa, Long> {
     List<Changa> findDistinctByEstadoInAndRubro_NombreContainingIgnoreCaseAndTipoChangaContainingIgnoreCaseOrderByTipoChangaAscFechaCreacionDesc(
             List<String> estados, String rubro, String tipoChanga
     );
+
+    List<Changa> findDistinctByEstadoInAndRubro_NombreInAndUsuario_IdUsuarioNot(
+            List<String> estados,
+            List<String> nombresRubros,
+            Long idUsuario);
+
 }

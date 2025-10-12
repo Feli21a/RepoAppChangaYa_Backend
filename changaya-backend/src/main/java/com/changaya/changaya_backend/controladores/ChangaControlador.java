@@ -109,6 +109,22 @@ public class ChangaControlador {
         return ResponseEntity.ok(changaServicio.listarPostulaciones(idChanga));
     }
 
+    @GetMapping("/en-curso/{idUsuario}")
+    public ResponseEntity<ChangaResumenDTO> obtenerChangaEnCurso(@PathVariable Long idUsuario) {
+        List<ChangaResumenDTO> changas = changaServicio.listarChangasPorUsuario(idUsuario);
+        return changas.stream()
+                .filter(ch -> "EN CURSO".equalsIgnoreCase(ch.getEstado()))
+                .findFirst()
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.noContent().build());
+    }
+
+    @GetMapping("/sugeridas/{idUsuario}")
+    public ResponseEntity<List<ChangaResumenDTO>> obtenerChangasSugeridas(
+            @PathVariable Long idUsuario) {
+        return ResponseEntity.ok(changaServicio.listarChangasSugeridasPorRubros(idUsuario));
+    }
+
     // ✅ Asignar postulante a una changa tradicional
     @PostMapping("/postulaciones/{idPostulacion}/asignar")
     public ResponseEntity<DetalleChangaDTO> asignarPostulante(

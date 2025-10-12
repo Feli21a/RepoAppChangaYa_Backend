@@ -19,12 +19,14 @@ import com.changaya.changaya_backend.modelos.Imagen;
 import com.changaya.changaya_backend.modelos.Postulacion;
 import com.changaya.changaya_backend.modelos.Rubro;
 import com.changaya.changaya_backend.modelos.Usuario;
+import com.changaya.changaya_backend.modelos.UsuarioRubro;
 import com.changaya.changaya_backend.repositorios.ChangaExpressRepositorio;
 import com.changaya.changaya_backend.repositorios.ChangaRepositorio;
 import com.changaya.changaya_backend.repositorios.ChangaTradicionalRepositorio;
 import com.changaya.changaya_backend.repositorios.PostulacionRepositorio;
 import com.changaya.changaya_backend.repositorios.RubroRepositorio;
 import com.changaya.changaya_backend.repositorios.UsuarioRepositorio;
+import com.changaya.changaya_backend.repositorios.UsuarioRubroRepositorio;
 
 import jakarta.transaction.Transactional;
 
@@ -37,6 +39,7 @@ public class ChangaServicio {
     private final ChangaTradicionalRepositorio changaTradicionalRepositorio;
     private final ChangaExpressRepositorio changaExpressRepositorio;
     private final PostulacionRepositorio postulacionRepositorio;
+    private final UsuarioRubroRepositorio usuarioRubroRepositorio; // 👈 nuevo
 
     private final ValoracionServicio valoracionServicio;
     private final ChatServicio chatServicio;
@@ -49,7 +52,9 @@ public class ChangaServicio {
             ChangaExpressRepositorio changaExpressRepositorio,
             PostulacionRepositorio postulacionRepositorio,
             ValoracionServicio valoracionServicio,
-            ChatServicio chatServicio) {
+            ChatServicio chatServicio,
+            UsuarioRubroRepositorio usuarioRubroRepositorio // 👈 nuevo
+    ) {
         this.changaRepositorio = changaRepositorio;
         this.usuarioRepositorio = usuarioRepositorio;
         this.rubroRepositorio = rubroRepositorio;
@@ -58,6 +63,7 @@ public class ChangaServicio {
         this.postulacionRepositorio = postulacionRepositorio;
         this.valoracionServicio = valoracionServicio;
         this.chatServicio = chatServicio;
+        this.usuarioRubroRepositorio = usuarioRubroRepositorio;
     }
 
     @Transactional
@@ -146,6 +152,44 @@ public class ChangaServicio {
         ))
                 .collect(Collectors.toList());
 
+    }
+
+    public List<ChangaResumenDTO> listarChangasSugeridasPorRubros(Long idUsuario) {
+        Usuario changuero = usuarioRepositorio.findById(idUsuario)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+
+        List<UsuarioRubro> asociaciones = usuarioRubroRepositorio.findByIdUsuario(changuero);
+
+        if (asociaciones == null || asociaciones.isEmpty()) {
+            return List.of();
+        }
+
+        List<String> nombresRubros = asociaciones.stream()
+                .map(ur -> ur.getRubro().getNombre())
+                .toList();
+
+        List<Changa> changas = changaRepositorio
+                .findDistinctByEstadoInAndRubro_NombreInAndUsuario_IdUsuarioNot(
+                        List.of("ACTIVA"),
+                        nombresRubros,
+                        idUsuario
+                );
+
+        return changas.stream()
+                .map(ch -> new ChangaResumenDTO(
+                ch.getIdChanga(),
+                ch.getTitulo(),
+                ch.getDescripcion(),
+                ch.getUsuario().getNombreUsuario(),
+                ch.getTipoChanga(),
+                ch.getRubro().getNombre(),
+                ch.getUbicacion(),
+                ch.getPresupuesto(),
+                ch.getFechaCreacion(),
+                ch.getEstado(),
+                ch.getUsuario().getIdUsuario()
+        ))
+                .toList();
     }
 
     public DetalleChangaDTO obtenerDetalleChanga(Long idChanga) {

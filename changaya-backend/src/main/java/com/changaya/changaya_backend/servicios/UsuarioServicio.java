@@ -2,6 +2,7 @@ package com.changaya.changaya_backend.servicios;
 
 import java.time.LocalDate;
 import java.time.Period;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,6 +17,7 @@ import com.changaya.changaya_backend.modelos.Usuario;
 import com.changaya.changaya_backend.repositorios.ImagenRepositorio;
 import com.changaya.changaya_backend.repositorios.PerfilPublicoRepositorio;
 import com.changaya.changaya_backend.repositorios.UsuarioRepositorio;
+import com.changaya.changaya_backend.repositorios.UsuarioRubroRepositorio;
 
 @Service
 public class UsuarioServicio {
@@ -32,6 +34,9 @@ public class UsuarioServicio {
     // 🔐 Nuevo: para verificar y hashear contraseñas
     @Autowired
     private PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private UsuarioRubroRepositorio usuarioRubroRepositorio;
 
     // =========================
     // PERFIL (tu método existente)
@@ -68,15 +73,12 @@ public class UsuarioServicio {
 
         double valoracion = 0.0;
 
-        List<String> rubros = new java.util.ArrayList<>();
+        List<String> rubros = new ArrayList<>();
         if (tipoCuenta.equals("changuero")) {
-            perfilPublicoRepositorio.findByUsuarioIdUsuario(idUsuario)
-                    .ifPresent(perfil -> {
-                        if (perfil.getRubros() != null && !perfil.getRubros().isBlank()) {
-                            rubros.clear();
-                            rubros.addAll(List.of(perfil.getRubros().split(",")));
-                        }
-                    });
+            rubros = usuarioRubroRepositorio.findByIdUsuario_IdUsuario(idUsuario)
+                    .stream()
+                    .map(ur -> ur.getRubro().getNombre())
+                    .toList();
         }
 
         List<String> urlsPortafolio = imagenRepositorio

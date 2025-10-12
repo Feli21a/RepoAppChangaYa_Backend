@@ -16,9 +16,6 @@ import jakarta.persistence.Table;
 @PrimaryKeyJoinColumn(name = "id_usuario") // comparte la PK con Usuario
 public class UsuarioChanguero extends Usuario {
 
-    @Column(name = "rubros")
-    private String rubros;
-
     @Column(name = "changas_realizadas")
     private int changasRealizadas;
 
@@ -29,7 +26,7 @@ public class UsuarioChanguero extends Usuario {
     public UsuarioChanguero() {
     }
 
-    public UsuarioChanguero(Usuario usuarioBase, String rubros, List<Imagen> portfolios, int changasRealizadas) {
+    public UsuarioChanguero(Usuario usuarioBase, List<Imagen> portfolios, int changasRealizadas) {
         // Copiar atributos del usuario base a este
         this.setIdUsuario(usuarioBase.getIdUsuario());
         this.setCedula(usuarioBase.getCedula());
@@ -45,17 +42,8 @@ public class UsuarioChanguero extends Usuario {
         this.setTerminosAceptados(usuarioBase.isTerminosAceptados());
         this.setRol(usuarioBase.getRol());
 
-        this.rubros = rubros;
         this.portfolios = portfolios;
         this.changasRealizadas = changasRealizadas;
-    }
-
-    public String getRubros() {
-        return rubros;
-    }
-
-    public void setRubros(String rubros) {
-        this.rubros = rubros;
     }
 
     public List<Imagen> getPortfolios() {
