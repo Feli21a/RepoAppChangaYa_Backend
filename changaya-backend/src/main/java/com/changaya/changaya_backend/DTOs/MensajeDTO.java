@@ -2,6 +2,13 @@ package com.changaya.changaya_backend.DTOs;
 
 import java.time.LocalDateTime;
 
+import com.changaya.changaya_backend.enums.TipoMensaje;
+import com.changaya.changaya_backend.modelos.Mensaje;
+
+/**
+ * DTO para enviar mensajes del chat hacia el frontend (Flutter) Incluye
+ * información esencial como tipo de mensaje, estado y contenido.
+ */
 public class MensajeDTO {
 
     private Long idMensaje;
@@ -10,9 +17,20 @@ public class MensajeDTO {
     private LocalDateTime fechaEnvio;
     private Boolean leido;
     private String tipoChat; // "CHANGA" o "POSTULACION"
-    private String estadoEntrega; // 👈 nuevo
+    private String estadoEntrega;
+    private String tipoMensaje; // 👈 NUEVO: tipo de mensaje (MENSAJE, CONFIRMACION_CHANGA, etc.)
 
-    public MensajeDTO(Long idMensaje, Long idRemitente, String contenido, LocalDateTime fechaEnvio, Boolean leido, String tipoChat, String estadoEntrega) {
+    // =============================================================
+    // 🧱 Constructores
+    // =============================================================
+    public MensajeDTO(Long idMensaje,
+            Long idRemitente,
+            String contenido,
+            LocalDateTime fechaEnvio,
+            Boolean leido,
+            String tipoChat,
+            String estadoEntrega,
+            String tipoMensaje) {
         this.idMensaje = idMensaje;
         this.idRemitente = idRemitente;
         this.contenido = contenido;
@@ -20,8 +38,28 @@ public class MensajeDTO {
         this.leido = leido;
         this.tipoChat = tipoChat;
         this.estadoEntrega = estadoEntrega;
+        this.tipoMensaje = tipoMensaje;
     }
 
+    /**
+     * Constructor directo desde entidad Mensaje
+     */
+    public MensajeDTO(Mensaje mensaje) {
+        this.idMensaje = mensaje.getIdMensaje();
+        this.idRemitente = mensaje.getRemitente() != null ? mensaje.getRemitente().getIdUsuario() : null;
+        this.contenido = mensaje.getContenido();
+        this.fechaEnvio = mensaje.getFechaEnvio();
+        this.leido = mensaje.getLeido();
+        this.tipoChat = (mensaje.getChat() != null) ? "CHANGA" : "POSTULACION";
+        this.estadoEntrega = mensaje.getEstadoEntrega();
+        this.tipoMensaje = (mensaje.getTipoMensaje() != null)
+                ? mensaje.getTipoMensaje().name()
+                : TipoMensaje.MENSAJE.name();
+    }
+
+    // =============================================================
+    // 🔹 Getters y Setters
+    // =============================================================
     public Long getIdMensaje() {
         return idMensaje;
     }
@@ -62,6 +100,14 @@ public class MensajeDTO {
         this.leido = leido;
     }
 
+    public String getTipoChat() {
+        return tipoChat;
+    }
+
+    public void setTipoChat(String tipoChat) {
+        this.tipoChat = tipoChat;
+    }
+
     public String getEstadoEntrega() {
         return estadoEntrega;
     }
@@ -70,11 +116,11 @@ public class MensajeDTO {
         this.estadoEntrega = estadoEntrega;
     }
 
-    public String getTipoChat() {
-        return tipoChat;
+    public String getTipoMensaje() {
+        return tipoMensaje;
     }
 
-    public void setTipoChat(String tipoChat) {
-        this.tipoChat = tipoChat;
+    public void setTipoMensaje(String tipoMensaje) {
+        this.tipoMensaje = tipoMensaje;
     }
 }

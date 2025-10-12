@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import com.changaya.changaya_backend.DTOs.ChatResumenDTO;
 import com.changaya.changaya_backend.DTOs.EnviarMensajeRequest;
 import com.changaya.changaya_backend.DTOs.MensajeDTO;
+import com.changaya.changaya_backend.enums.TipoMensaje;
 import com.changaya.changaya_backend.modelos.Changa;
 import com.changaya.changaya_backend.modelos.Chat;
 import com.changaya.changaya_backend.modelos.Mensaje;
@@ -66,9 +67,6 @@ public class ChatServicio {
         return chatRepositorio.save(nuevo);
     }
 
-    /* ============================================================
-       📤 ENVÍO TRADICIONAL (por REST)
-     ============================================================ */
     @Transactional
     public MensajeDTO enviarMensaje(Long idChat, Usuario remitente, EnviarMensajeRequest request) {
         Chat chat = chatRepositorio.findById(idChat)
@@ -83,9 +81,11 @@ public class ChatServicio {
         }
 
         Mensaje mensaje = new Mensaje(chat, remitente, request.getContenido(), "ENTREGADO");
+        mensaje.setTipoMensaje(TipoMensaje.MENSAJE);
+
         Mensaje guardado = mensajeRepositorio.save(mensaje);
 
-        String tipo = (guardado.getChat() != null) ? "CHANGA" : "POSTULACION";
+        String tipoChat = (guardado.getChat() != null) ? "CHANGA" : "POSTULACION";
 
         return new MensajeDTO(
                 guardado.getIdMensaje(),
@@ -93,14 +93,16 @@ public class ChatServicio {
                 guardado.getContenido(),
                 guardado.getFechaEnvio(),
                 guardado.getLeido(),
-                tipo,
-                guardado.getEstadoEntrega()
+                tipoChat,
+                guardado.getEstadoEntrega(),
+                guardado.getTipoMensaje().name()
         );
     }
 
+
     /* ============================================================
-       💬 ENVÍO POR WEBSOCKET (Tiempo real)
-     ============================================================ */
+   💬 ENVÍO POR WEBSOCKET (Tiempo real)
+ ============================================================ */
     @Transactional
     public MensajeDTO enviarMensajeWebSocket(Long idChat, Long idRemitente, String contenido) {
         Usuario remitente = usuarioRepositorio.findById(idRemitente)
@@ -117,10 +119,13 @@ public class ChatServicio {
             throw new RuntimeException("Usuario no autorizado en este chat");
         }
 
-        // ✅ Constructor corregido
+        // 🆕 Mensaje con tipo (por defecto: MENSAJE)
         Mensaje mensaje = new Mensaje(chat, remitente, contenido, "ENTREGADO");
+        mensaje.setTipoMensaje(TipoMensaje.MENSAJE);
+
         Mensaje guardado = mensajeRepositorio.save(mensaje);
 
+        // ✅ Construimos manualmente el DTO (más control y compatibilidad con frontend)
         MensajeDTO dto = new MensajeDTO(
                 guardado.getIdMensaje(),
                 guardado.getRemitente().getIdUsuario(),
@@ -128,11 +133,14 @@ public class ChatServicio {
                 guardado.getFechaEnvio(),
                 guardado.getLeido(),
                 "CHANGA",
-                guardado.getEstadoEntrega()
+                guardado.getEstadoEntrega(),
+                guardado.getTipoMensaje().name() // 👈 nuevo campo tipoMensaje
         );
 
+        // 📡 Notificar al canal del chat (en tiempo real)
         messagingTemplate.convertAndSend("/topic/chat/" + idChat, dto);
 
+        // 🔁 Actualizar los listados de chats de ambos usuarios
         ChatResumenDTO resumenCliente = construirResumenChat(chat, chat.getCliente().getIdUsuario());
         ChatResumenDTO resumenChanguero = construirResumenChat(chat, chat.getChanguero().getIdUsuario());
 
@@ -141,7 +149,6 @@ public class ChatServicio {
 
         return dto;
     }
-
 
     /* ============================================================
        👁️ MARCAR MENSAJES COMO LEÍDOS
@@ -174,7 +181,8 @@ public class ChatServicio {
                     m.getFechaEnvio(),
                     true,
                     "CHANGA",
-                    "LEIDO"
+                    "LEIDO",
+                    m.getTipoMensaje() != null ? m.getTipoMensaje().name() : TipoMensaje.MENSAJE.name() // ✅ agregado tipoMensaje
             );
             messagingTemplate.convertAndSend("/topic/chat/" + idChat, dto);
         });
@@ -195,7 +203,8 @@ public class ChatServicio {
                 m.getFechaEnvio(),
                 m.getLeido(),
                 m.getChat() != null ? "CHANGA" : "POSTULACION",
-                m.getEstadoEntrega()
+                m.getEstadoEntrega(),
+                m.getTipoMensaje() != null ? m.getTipoMensaje().name() : TipoMensaje.MENSAJE.name() // ✅ agregado tipoMensaje
         ))
                 .collect(Collectors.toList());
     }

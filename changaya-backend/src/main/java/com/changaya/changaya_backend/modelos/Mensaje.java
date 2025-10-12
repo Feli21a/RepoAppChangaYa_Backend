@@ -2,8 +2,12 @@ package com.changaya.changaya_backend.modelos;
 
 import java.time.LocalDateTime;
 
+import com.changaya.changaya_backend.enums.TipoMensaje;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -29,8 +33,12 @@ public class Mensaje {
     private ChatPostulacion chatPostulacion;
 
     @ManyToOne
-    @JoinColumn(name = "id_remitente", nullable = false)
+    @JoinColumn(name = "id_remitente")
     private Usuario remitente;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "tipo_mensaje", nullable = false, length = 40)
+    private TipoMensaje tipoMensaje = TipoMensaje.MENSAJE;
 
     @Column(nullable = false, columnDefinition = "TEXT")
     private String contenido;
@@ -44,6 +52,7 @@ public class Mensaje {
     @Column(name = "estado_entrega", nullable = false, length = 20)
     private String estadoEntrega = "ENTREGADO";
 
+    // === Constructores ===
     public Mensaje() {
     }
 
@@ -52,8 +61,17 @@ public class Mensaje {
         this.remitente = remitente;
         this.contenido = contenido;
         this.fechaEnvio = LocalDateTime.now();
-        this.leido = false;
         this.estadoEntrega = estadoEntrega;
+        this.tipoMensaje = TipoMensaje.MENSAJE;
+    }
+
+    public Mensaje(Chat chat, Usuario remitente, String contenido, String estadoEntrega, TipoMensaje tipoMensaje) {
+        this.chat = chat;
+        this.remitente = remitente;
+        this.contenido = contenido;
+        this.fechaEnvio = LocalDateTime.now();
+        this.estadoEntrega = estadoEntrega;
+        this.tipoMensaje = tipoMensaje;
     }
 
     public Mensaje(ChatPostulacion chatPostulacion, Usuario remitente, String contenido, String estadoEntrega) {
@@ -61,8 +79,8 @@ public class Mensaje {
         this.remitente = remitente;
         this.contenido = contenido;
         this.fechaEnvio = LocalDateTime.now();
-        this.leido = false;
         this.estadoEntrega = estadoEntrega;
+        this.tipoMensaje = TipoMensaje.MENSAJE;
     }
 
     // === Getters y Setters ===
@@ -96,6 +114,14 @@ public class Mensaje {
 
     public void setRemitente(Usuario remitente) {
         this.remitente = remitente;
+    }
+
+    public TipoMensaje getTipoMensaje() {
+        return tipoMensaje;
+    }
+
+    public void setTipoMensaje(TipoMensaje tipoMensaje) {
+        this.tipoMensaje = tipoMensaje;
     }
 
     public String getContenido() {
