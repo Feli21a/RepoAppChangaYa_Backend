@@ -1,6 +1,7 @@
 package com.changaya.changaya_backend.servicios;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.messaging.simp.SimpMessagingTemplate;
@@ -45,6 +46,7 @@ public class ConfirmacionChangaServicio {
         this.messagingTemplate = messagingTemplate;
     }
 
+    // 🔹 Procesa la confirmación de inicio de changa
     @Transactional
     public void procesarConfirmacion(Long idChat, Long idRemitente, boolean acepta) {
         Chat chat = chatRepo.findById(idChat)
@@ -60,33 +62,34 @@ public class ConfirmacionChangaServicio {
 
         System.out.println("💾 Procesando ConfirmacionChanga: changa=" + changa.getIdChanga() + " | chat=" + chat.getIdChat());
 
-        // Buscar o crear confirmación
-        ConfirmacionChanga confirmacion = confirmacionRepo.findByChat_IdChat(idChat).orElse(null);
-        if (confirmacion == null) {
-            confirmacion = new ConfirmacionChanga(changa, chat);
-            confirmacion = confirmacionRepo.saveAndFlush(confirmacion);
-            System.out.println("✅ Nueva ConfirmacionChanga guardada con ID: " + confirmacion.getIdConfirmacion());
-        }
+        // ✅ Buscar o crear confirmación (sin nulls)
+        ConfirmacionChanga confirmacion = confirmacionRepo.findByChat_IdChat(idChat)
+                .stream()
+                .findFirst()
+                .orElseGet(() -> {
+                    ConfirmacionChanga nueva = new ConfirmacionChanga(changa, chat);
+                    nueva = confirmacionRepo.saveAndFlush(nueva);
+                    System.out.println("✅ Nueva ConfirmacionChanga guardada con ID: " + nueva.getIdConfirmacion());
+                    return nueva;
+                });
 
-        // Si ya está cerrada
+        // 🚫 Si ya está cancelada o completada, solo reenviar evento
         if (confirmacion.isCancelada() || confirmacion.isCompletada()) {
             enviarEventoConfirmacion(chat, confirmacion);
             return;
         }
 
-        // Si rechaza
+        // ❌ Si rechaza la confirmación
         if (!acepta) {
             confirmacion.setCancelada(true);
             confirmacionRepo.saveAndFlush(confirmacion);
 
-            // 🔹 Guardar mensaje de confirmación cancelada
             guardarMensajeConfirmacion(chat, usuario, "__CONFIRMAR_CHANGA__");
-
             enviarEventoConfirmacion(chat, confirmacion);
             return;
         }
 
-        // Registrar confirmaciones
+        // 🧩 Registrar la confirmación según el tipo de usuario
         if (usuario.getIdUsuario().equals(changa.getUsuario().getIdUsuario())) {
             confirmacion.setClienteConfirmo(true);
         } else if (changa.getChangueroAsignado() != null
@@ -98,7 +101,7 @@ public class ConfirmacionChangaServicio {
 
         confirmacionRepo.saveAndFlush(confirmacion);
 
-        // Si ambos confirman
+        // 🚀 Si ambos confirmaron, marcar como completada
         if (confirmacion.isClienteConfirmo() && confirmacion.isChangueroConfirmo()) {
             changa.setEstado("EN CURSO");
             changaRepo.saveAndFlush(changa);
@@ -106,17 +109,14 @@ public class ConfirmacionChangaServicio {
             confirmacionRepo.saveAndFlush(confirmacion);
         }
 
-        // 🔹 Guardar el mensaje persistente de confirmación
+        // 💬 Guardar mensaje persistente
         guardarMensajeConfirmacion(chat, usuario, "__CONFIRMAR_CHANGA__");
 
-        // Emitir evento WebSocket
+        // 📡 Enviar evento WebSocket a ambos usuarios
         enviarEventoConfirmacion(chat, confirmacion);
     }
 
-    /**
-     * Crea un mensaje persistente de tipo CONFIRMACION_CHANGA en la base de
-     * datos.
-     */
+    // 🔹 Crea mensaje de tipo CONFIRMACION_CHANGA
     private void guardarMensajeConfirmacion(Chat chat, Usuario usuario, String contenido) {
         Mensaje mensaje = new Mensaje();
         mensaje.setChat(chat);
@@ -130,6 +130,7 @@ public class ConfirmacionChangaServicio {
         System.out.println("💬 Mensaje CONFIRMACION_CHANGA guardado en DB (chat " + chat.getIdChat() + ")");
     }
 
+    // 🔹 Envía evento WebSocket a /topic/chat/{id}
     private void enviarEventoConfirmacion(Chat chat, ConfirmacionChanga c) {
         Map<String, Object> payload = new HashMap<>();
         payload.put("tipo", "confirmacion");
@@ -142,26 +143,61 @@ public class ConfirmacionChangaServicio {
         messagingTemplate.convertAndSend("/topic/chat/" + chat.getIdChat(), payload);
     }
 
+    // 🔹 Cancela confirmación y elimina todo el chat (en orden correcto)
     @Transactional
     public void cancelarConfirmacion(Long idChat, Long idUsuario) {
         Chat chat = chatRepo.findById(idChat)
                 .orElseThrow(() -> new RuntimeException("Chat no encontrado"));
 
-        ConfirmacionChanga confirmacion = confirmacionRepo.findByChat_IdChat(idChat)
-                .orElseThrow(() -> new RuntimeException("No hay confirmación activa"));
+        ConfirmacionChanga confirmacion = confirmacionRepo
+                .findTopByChat_IdChatOrderByFechaCreacionDesc(idChat)
+                .orElseThrow(() -> new RuntimeException("No hay confirmación activa para este chat"));
 
         if (confirmacion.isCompletada()) {
             throw new RuntimeException("No se puede cancelar una confirmación completada");
         }
 
+        // 1️⃣ Marcar confirmación como cancelada
         confirmacion.setCancelada(true);
         confirmacionRepo.saveAndFlush(confirmacion);
 
-        // Guardar mensaje de cancelación
         Usuario usuario = usuarioRepo.findById(idUsuario)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+
         guardarMensajeConfirmacion(chat, usuario, "__CONFIRMAR_CHANGA__");
 
-        enviarEventoConfirmacion(chat, confirmacion);
+        // 2️⃣ Reactivar changa
+        Changa changa = chat.getChanga();
+        if (changa != null) {
+            changa.setEstado("ACTIVA");
+            changa.setChangueroAsignado(null);
+            changaRepo.saveAndFlush(changa);
+        }
+
+        // 3️⃣ Borrar confirmaciones asociadas
+        List<ConfirmacionChanga> confirmaciones = confirmacionRepo.findByChat_IdChat(idChat);
+        if (!confirmaciones.isEmpty()) {
+            confirmacionRepo.deleteAll(confirmaciones);
+        }
+
+        // 4️⃣ Borrar mensajes del chat
+        List<Mensaje> mensajes = mensajeRepo.findByChat_IdChat(idChat);
+        if (!mensajes.isEmpty()) {
+            mensajeRepo.deleteAll(mensajes);
+        }
+
+        // 5️⃣ Borrar el chat
+        chatRepo.delete(chat);
+        chatRepo.flush();
+
+        // 6️⃣ Emitir evento WS
+        Map<String, Object> payload = new HashMap<>();
+        payload.put("tipo", "confirmacion");
+        payload.put("idChat", idChat);
+        payload.put("cancelada", true);
+        payload.put("mensaje", "La changa fue cancelada y el chat eliminado.");
+        messagingTemplate.convertAndSend("/topic/chat/" + idChat, payload);
+
+        System.out.println("❌ Confirmación cancelada: chat eliminado y changa reactivada.");
     }
 }

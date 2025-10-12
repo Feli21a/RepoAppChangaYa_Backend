@@ -245,7 +245,7 @@ public class ChangaServicio {
 
         // Asignar changuero y cambiar estado
         changa.setChangueroAsignado(changuero);
-        changa.setEstado("EN CURSO");
+        changa.setEstado("PENDIENTE");
         changaRepositorio.save(changa);
 
         // ✅ Reusar método existente para armar el DTO de detalle

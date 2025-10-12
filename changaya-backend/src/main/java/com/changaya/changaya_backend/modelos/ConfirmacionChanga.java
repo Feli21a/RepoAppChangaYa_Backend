@@ -2,6 +2,9 @@ package com.changaya.changaya_backend.modelos;
 
 import java.time.LocalDateTime;
 
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -24,6 +27,7 @@ public class ConfirmacionChanga {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "id_chat", nullable = false, unique = true)
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private Chat chat;
 
     @Column(nullable = false)

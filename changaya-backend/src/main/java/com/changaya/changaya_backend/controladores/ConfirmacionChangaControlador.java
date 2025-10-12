@@ -54,6 +54,8 @@ public class ConfirmacionChangaControlador {
 
         ConfirmacionChanga confirmacion = confirmacionRepo
                 .findByChat_IdChat(chat.getIdChat())
+                .stream()
+                .findFirst()
                 .orElse(null);
 
         Map<String, Object> data = new HashMap<>();
