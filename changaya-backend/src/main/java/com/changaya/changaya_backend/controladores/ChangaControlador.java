@@ -111,12 +111,13 @@ public class ChangaControlador {
 
     @GetMapping("/en-curso/{idUsuario}")
     public ResponseEntity<ChangaResumenDTO> obtenerChangaEnCurso(@PathVariable Long idUsuario) {
-        List<ChangaResumenDTO> changas = changaServicio.listarChangasPorUsuario(idUsuario);
-        return changas.stream()
-                .filter(ch -> "EN CURSO".equalsIgnoreCase(ch.getEstado()))
-                .findFirst()
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.noContent().build());
+        ChangaResumenDTO changa = changaServicio.obtenerChangaEnCurso(idUsuario);
+
+        if (changa != null) {
+            return ResponseEntity.ok(changa);
+        } else {
+            return ResponseEntity.noContent().build();
+        }
     }
 
     @GetMapping("/sugeridas/{idUsuario}")

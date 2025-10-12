@@ -192,6 +192,32 @@ public class ChangaServicio {
                 .toList();
     }
 
+    public ChangaResumenDTO obtenerChangaEnCurso(Long idUsuario) {
+        // Buscar changas en curso donde el usuario es cliente o changuero asignado
+        List<Changa> changas = changaRepositorio.findByEstadoAndParticipante("EN CURSO", idUsuario);
+
+        if (changas.isEmpty()) {
+            return null;
+        }
+
+        // Tomamos la primera (solo debería haber una)
+        Changa ch = changas.get(0);
+
+        return new ChangaResumenDTO(
+                ch.getIdChanga(),
+                ch.getTitulo(),
+                ch.getDescripcion(),
+                ch.getUsuario().getNombreUsuario(),
+                ch.getTipoChanga(),
+                ch.getRubro().getNombre(),
+                ch.getUbicacion(),
+                ch.getPresupuesto(),
+                ch.getFechaCreacion(),
+                ch.getEstado(),
+                ch.getUsuario().getIdUsuario()
+        );
+    }
+
     public DetalleChangaDTO obtenerDetalleChanga(Long idChanga) {
         Changa changa = changaRepositorio.findById(idChanga)
                 .orElseThrow(() -> new RuntimeException("Changa no encontrada"));
