@@ -107,13 +107,27 @@ public class UsuarioServicio {
     public List<UsuarioListaDTO> obtenerTodos() {
         List<Usuario> usuarios = usuarioRepositorio.findAll();
 
-        return usuarios.stream()
-                .map(usuario -> new UsuarioListaDTO(
-                usuario.getIdUsuario(),
-                usuario.getNombre() + " " + usuario.getApellido(),
-                usuario.getNombreUsuario()
-        ))
-                .toList();
+        return usuarios.stream().map(usuario -> {
+            String nombreRol = usuario.getRol().getNombre();
+            String tipoCuenta = (nombreRol != null && nombreRol.equalsIgnoreCase("CHANGUERO"))
+                    ? "Changuero"
+                    : "Cliente";
+
+            String urlFoto = imagenRepositorio
+                    .findByUsuarioIdUsuarioAndTipo(usuario.getIdUsuario(), TipoImagen.PERFIL)
+                    .stream()
+                    .findFirst()
+                    .map(imagen -> imagen.getUrl())
+                    .orElse("https://cdn-icons-png.flaticon.com/512/149/149071.png");
+
+            return new UsuarioListaDTO(
+                    usuario.getIdUsuario(),
+                    usuario.getNombre() + " " + usuario.getApellido(),
+                    usuario.getNombreUsuario(),
+                    tipoCuenta,
+                    urlFoto
+            );
+        }).toList();
     }
 
     // =========================
