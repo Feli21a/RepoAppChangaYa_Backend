@@ -40,4 +40,11 @@ public interface ChangaRepositorio extends JpaRepository<Changa, Long> {
             List<String> nombresRubros,
             Long idUsuario);
 
+    @Query("""
+SELECT c FROM Changa c
+WHERE c.estado = 'FINALIZADA'
+AND (c.usuario.idUsuario = :idUsuario OR c.changueroAsignado.idUsuario = :idUsuario)
+""")
+    List<Changa> findChangasFinalizadasRelacionadas(@Param("idUsuario") Long idUsuario);
+
 }

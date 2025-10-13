@@ -1,6 +1,7 @@
 package com.changaya.changaya_backend.servicios;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -9,10 +10,13 @@ import org.springframework.stereotype.Service;
 
 import com.changaya.changaya_backend.DTOs.IA.ValoracionIAResultadoDTO;
 import com.changaya.changaya_backend.DTOs.IA.ValoracionIASolicitudDTO;
+import com.changaya.changaya_backend.DTOs.ValoracionPendienteDTO;
 import com.changaya.changaya_backend.DTOs.ValoracionRequestDTO;
 import com.changaya.changaya_backend.DTOs.ValoracionResponseDTO;
+import com.changaya.changaya_backend.modelos.Changa;
 import com.changaya.changaya_backend.modelos.Usuario;
 import com.changaya.changaya_backend.modelos.Valoracion;
+import com.changaya.changaya_backend.repositorios.ChangaRepositorio;
 import com.changaya.changaya_backend.repositorios.UsuarioRepositorio;
 import com.changaya.changaya_backend.repositorios.ValoracionRepositorio;
 
@@ -24,6 +28,9 @@ public class ValoracionServicio {
     private final ValoracionIAServicio valoracionIAServicio;
 
     @Autowired
+    private ChangaRepositorio changaRepositorio;
+
+    @Autowired
     public ValoracionServicio(
             ValoracionRepositorio valoracionRepositorio,
             UsuarioRepositorio usuarioRepositorio,
@@ -33,15 +40,17 @@ public class ValoracionServicio {
         this.valoracionIAServicio = valoracionIAServicio;
     }
 
-    // 🔹 Registrar valoración manual (sin IA)
     public ValoracionResponseDTO registrarValoracionManual(ValoracionRequestDTO dto) {
         Usuario emisor = usuarioRepositorio.findById(dto.getIdEmisor())
                 .orElseThrow(() -> new RuntimeException("Emisor no encontrado"));
         Usuario receptor = usuarioRepositorio.findById(dto.getIdReceptor())
                 .orElseThrow(() -> new RuntimeException("Receptor no encontrado"));
 
+        Changa changa = changaRepositorio.findById(dto.getIdChanga())
+                .orElseThrow(() -> new RuntimeException("Changa no encontrada"));
+
         Valoracion valoracion = new Valoracion(
-                null,
+                changa,
                 emisor,
                 receptor,
                 dto.getPuntuacion(),
@@ -51,11 +60,10 @@ public class ValoracionServicio {
                 dto.getComunicacion(),
                 LocalDateTime.now(),
                 dto.isRecomendado(),
-                null // nuevo campo
+                null
         );
 
         Valoracion guardada = valoracionRepositorio.save(valoracion);
-
         return mapToResponseDTO(guardada);
     }
 
@@ -65,22 +73,24 @@ public class ValoracionServicio {
                 .orElseThrow(() -> new RuntimeException("Emisor no encontrado"));
         Usuario receptor = usuarioRepositorio.findById(idReceptor)
                 .orElseThrow(() -> new RuntimeException("Receptor no encontrado"));
+        Changa changa = changaRepositorio.findById(dtoIA.getIdChanga())
+                .orElseThrow(() -> new RuntimeException("Changa no encontrada"));
 
         // Pedimos a la IA los puntajes
         ValoracionIAResultadoDTO resultadoIA = valoracionIAServicio.generarValoracion(dtoIA);
 
         Valoracion valoracion = new Valoracion(
-                null,
+                changa,
                 emisor,
                 receptor,
-                resultadoIA.getPuntuacion(), // ✅ promedio de la IA
-                dtoIA.getComentario(), // comentario ingresado por el usuario
+                resultadoIA.getPuntuacion(),
+                dtoIA.getComentario(),
                 resultadoIA.getCalidadTrabajo(),
                 resultadoIA.getProfesionalismo(),
                 resultadoIA.getComunicacion(),
                 LocalDateTime.now(),
                 resultadoIA.isRecomendado(),
-                resultadoIA.getResumenIA() // ✅ comentario generado por IA
+                resultadoIA.getResumenIA()
         );
 
         Valoracion guardada = valoracionRepositorio.save(valoracion);
@@ -126,4 +136,45 @@ public class ValoracionServicio {
 
         return dto;
     }
+
+    public List<ValoracionPendienteDTO> obtenerPendientes(Long idUsuarioActual) {
+        List<Changa> changasFinalizadas = changaRepositorio.findChangasFinalizadasRelacionadas(idUsuarioActual);
+
+        List<ValoracionPendienteDTO> pendientes = new ArrayList<>();
+
+        for (Changa c : changasFinalizadas) {
+            Usuario cliente = c.getUsuario();
+            Usuario changuero = c.getChangueroAsignado();
+
+            if (changuero == null) {
+                continue;
+            }
+
+            // determinar a quién debe valorar el usuario actual
+            Usuario receptor = cliente.getIdUsuario().equals(idUsuarioActual) ? changuero : cliente;
+
+            boolean yaValorado = valoracionRepositorio.existeValoracionEntreUsuarios(
+                    c.getIdChanga(),
+                    idUsuarioActual,
+                    receptor.getIdUsuario()
+            );
+
+            if (!yaValorado) {
+                String foto = receptor.getImagenPerfil() != null
+                        ? receptor.getImagenPerfil().getUrl()
+                        : "https://cdn-icons-png.flaticon.com/512/149/149071.png";
+
+                pendientes.add(new ValoracionPendienteDTO(
+                        c.getIdChanga(),
+                        c.getTitulo(),
+                        receptor.getIdUsuario(),
+                        receptor.getNombreUsuario(),
+                        foto
+                ));
+            }
+        }
+
+        return pendientes;
+    }
+
 }

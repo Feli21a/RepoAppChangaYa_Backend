@@ -44,5 +44,6 @@ public class VerificacionControlador {
         // return "redirect:" + frontendUrl + "/verificado?ok=1";
         return "✅ Cuenta verificada correctamente. Ya podés iniciar sesión.";
     }
+    
 
 }

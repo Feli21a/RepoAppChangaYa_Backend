@@ -5,6 +5,7 @@ import java.util.Map;
 
 public class ValoracionIASolicitudDTO {
 
+    private Long idChanga; // 👈 NUEVO
     private String comentario; // opcional (libre)
 
     // 🔹 Preguntas base fijas (siempre en formulario)
@@ -17,6 +18,14 @@ public class ValoracionIASolicitudDTO {
     private Map<String, List<String>> respuestasExtra;
 
     // Getters y Setters
+    public Long getIdChanga() {
+        return idChanga;
+    }
+
+    public void setIdChanga(Long idChanga) {
+        this.idChanga = idChanga;
+    }
+
     public String getComentario() {
         return comentario;
     }

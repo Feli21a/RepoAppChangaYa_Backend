@@ -14,4 +14,16 @@ public interface ValoracionRepositorio extends JpaRepository<Valoracion, Long> {
 
     @Query("SELECT AVG(v.puntuacion) FROM Valoracion v WHERE v.receptor.idUsuario = :idUsuario")
     Double calcularPromedioPorUsuario(@Param("idUsuario") Long idUsuario);
+
+    @Query("""
+SELECT COUNT(v) > 0 FROM Valoracion v
+WHERE v.changa.idChanga = :idChanga
+AND v.emisor.idUsuario = :idEmisor
+AND v.receptor.idUsuario = :idReceptor
+""")
+    boolean existeValoracionEntreUsuarios(
+            @Param("idChanga") Long idChanga,
+            @Param("idEmisor") Long idEmisor,
+            @Param("idReceptor") Long idReceptor);
+
 }

@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.changaya.changaya_backend.DTOs.IA.PreguntaIARespuestaDTO;
 import com.changaya.changaya_backend.DTOs.IA.ValoracionIAResultadoDTO;
 import com.changaya.changaya_backend.DTOs.IA.ValoracionIASolicitudDTO;
+import com.changaya.changaya_backend.DTOs.ValoracionPendienteDTO;
 import com.changaya.changaya_backend.DTOs.ValoracionRequestDTO;
 import com.changaya.changaya_backend.DTOs.ValoracionResponseDTO;
 import com.changaya.changaya_backend.servicios.ValoracionIAServicio;
@@ -50,6 +51,12 @@ public class ValoracionControlador {
         return ResponseEntity.ok(valoracionServicio.calcularPromedio(idUsuario));
     }
 
+    @GetMapping("/pendientes/{idUsuario}")
+    public ResponseEntity<List<ValoracionPendienteDTO>> obtenerPendientes(
+            @PathVariable Long idUsuario) {
+        return ResponseEntity.ok(valoracionServicio.obtenerPendientes(idUsuario));
+    }
+
     // === IA ===
     /**
      * Paso 1: Generar preguntas extra si hay puntuaciones negativas.
@@ -78,4 +85,5 @@ public class ValoracionControlador {
 
         return ResponseEntity.ok(valoracionServicio.registrarValoracionIA(idEmisor, idReceptor, dto));
     }
+
 }

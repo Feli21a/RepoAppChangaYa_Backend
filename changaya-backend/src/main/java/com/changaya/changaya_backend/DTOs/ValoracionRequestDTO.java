@@ -4,6 +4,7 @@ public class ValoracionRequestDTO {
 
     private Long idEmisor;
     private Long idReceptor;
+    private Long idChanga;
     private int puntuacion;
     private String comentario;
     private int calidadTrabajo;
@@ -26,6 +27,14 @@ public class ValoracionRequestDTO {
 
     public void setIdReceptor(Long idReceptor) {
         this.idReceptor = idReceptor;
+    }
+
+    public Long getIdChanga() {
+        return idChanga;
+    }
+
+    public void setIdChanga(Long idChanga) {
+        this.idChanga = idChanga;
     }
 
     public int getPuntuacion() {

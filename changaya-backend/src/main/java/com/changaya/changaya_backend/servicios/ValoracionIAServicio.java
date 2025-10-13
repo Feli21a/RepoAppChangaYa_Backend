@@ -25,33 +25,46 @@ public class ValoracionIAServicio {
     public PreguntaIARespuestaDTO generarPreguntasExtra(ValoracionIASolicitudDTO dto) {
         StringBuilder negativos = new StringBuilder();
 
-        if (dto.getCalidadTrabajo() <= 2) {
+        // 🔹 1. Detectar dimensiones débiles (menor a 3)
+        if (dto.getCalidadTrabajo() < 3) {
             negativos.append("- calidad de trabajo\n");
         }
-        if (dto.getProfesionalismo() <= 2) {
+        if (dto.getProfesionalismo() < 3) {
             negativos.append("- profesionalismo\n");
         }
-        if (dto.getComunicacion() <= 2) {
+        if (dto.getComunicacion() < 3) {
             negativos.append("- comunicación\n");
         }
 
+        // 🔹 2. Detectar comentarios poco informativos (cortos o genéricos)
+        String comentario = dto.getComentario() == null ? "" : dto.getComentario().trim().toLowerCase();
+        boolean comentarioPobre = comentario.isEmpty()
+                || comentario.length() < 10
+                || comentario.matches("(?i)^(ok|bien|normal|malo|bueno|regular|todo bien|todo ok|okey|más o menos)$");
+
+        if (comentarioPobre && negativos.isEmpty()) {
+            negativos.append("- falta de detalle en el comentario\n");
+        }
+
+        // Si no hay razones para preguntar, devolver vacío
         if (negativos.isEmpty()) {
             PreguntaIARespuestaDTO vacio = new PreguntaIARespuestaDTO();
-            vacio.setPreguntas(java.util.Collections.emptyList()); // ⚡ nunca null
+            vacio.setPreguntas(java.util.Collections.emptyList());
             return vacio;
         }
 
+        // 🔹 3. Prompt mejorado
         String prompt = """
-    El usuario dio bajas puntuaciones en:
+    El usuario dio bajas puntuaciones o brindó un comentario poco informativo:
     %s
 
-    Genera MÁXIMO TRES preguntas adicionales en formato JSON para profundizar en esos puntos negativos.
+    Genera MÁXIMO TRES preguntas adicionales en formato JSON para profundizar en los puntos débiles.
 
     ⚠️ IMPORTANTE:
-    - Las preguntas deben indagar en aspectos específicos y accionables, NO deben ser binarias de "sí/no".
-    - Cada set de opciones debe dar contexto claro (ejemplo: "Llegó tarde", "No respetó acuerdos", "Fue descortés", "Otro").
-    - Si hay más de una dimensión negativa, puedes generar una pregunta para cada dimensión.
-    - Las opciones deben ser entre 3 y 5, diferenciadas y relevantes.
+    - Si el comentario es muy corto o no describe bien la experiencia, genera preguntas generales para comprender mejor su percepción.
+    - Si hay dimensiones específicas con bajo puntaje (menor a 3), enfoca las preguntas en esas dimensiones.
+    - Las preguntas deben ser claras, accionables y no binarias ("sí/no").
+    - Cada pregunta debe tener entre 3 y 5 opciones, concisas y diferenciadas.
 
     Formato de salida esperado (SOLO JSON):
     {
@@ -67,7 +80,6 @@ public class ValoracionIAServicio {
             return mapper.readValue(raw, PreguntaIARespuestaDTO.class);
         } catch (Exception e) {
             System.err.println("⚠️ Error procesando preguntas extra IA: " + e.getMessage());
-            // 🔹 fallback seguro
             PreguntaIARespuestaDTO fallback = new PreguntaIARespuestaDTO();
             fallback.setPreguntas(java.util.Collections.emptyList());
             return fallback;
