@@ -112,7 +112,6 @@ public class ChangaControlador {
     @GetMapping("/en-curso/{idUsuario}")
     public ResponseEntity<ChangaResumenDTO> obtenerChangaEnCurso(@PathVariable Long idUsuario) {
         ChangaResumenDTO changa = changaServicio.obtenerChangaEnCurso(idUsuario);
-
         if (changa != null) {
             return ResponseEntity.ok(changa);
         } else {

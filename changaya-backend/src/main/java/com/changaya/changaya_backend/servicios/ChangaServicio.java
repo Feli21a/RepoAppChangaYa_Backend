@@ -193,15 +193,22 @@ public class ChangaServicio {
     }
 
     public ChangaResumenDTO obtenerChangaEnCurso(Long idUsuario) {
-        // Buscar changas en curso donde el usuario es cliente o changuero asignado
-        List<Changa> changas = changaRepositorio.findByEstadoAndParticipante("EN CURSO", idUsuario);
+        List<Changa> changas = changaRepositorio.findChangasActivasPorUsuario(idUsuario);
 
+        // Si no hay changas activas o en curso
         if (changas.isEmpty()) {
             return null;
         }
 
-        // Tomamos la primera (solo debería haber una)
-        Changa ch = changas.get(0);
+        // 🔹 Tomamos la más reciente (por fecha de creación)
+        Changa ch = changas.stream()
+                .sorted((a, b) -> b.getFechaCreacion().compareTo(a.getFechaCreacion()))
+                .findFirst()
+                .orElse(null);
+
+        if (ch == null) {
+            return null;
+        }
 
         return new ChangaResumenDTO(
                 ch.getIdChanga(),
