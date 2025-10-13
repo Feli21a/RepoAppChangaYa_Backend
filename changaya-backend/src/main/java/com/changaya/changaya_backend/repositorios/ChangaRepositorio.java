@@ -30,7 +30,7 @@ public interface ChangaRepositorio extends JpaRepository<Changa, Long> {
 
     @Query("""
     SELECT c FROM Changa c
-    WHERE c.estado IN ('EN CURSO', 'PENDIENTE')
+    WHERE c.estado IN ('EN CURSO')
     AND (c.usuario.idUsuario = :idUsuario OR c.changueroAsignado.idUsuario = :idUsuario)
     """)
     List<Changa> findChangasActivasPorUsuario(@Param("idUsuario") Long idUsuario);
