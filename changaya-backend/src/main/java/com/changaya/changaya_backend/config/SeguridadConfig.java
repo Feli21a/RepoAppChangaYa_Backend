@@ -45,7 +45,8 @@ public class SeguridadConfig {
                         "/api/estado-disponibilidad/actualizar",
                         "/api/chatgpt/**",
                         "/api/valoraciones/**",
-                        "/api/chats/**", // 🔓 Chat público (por ahora sin restricción)
+                        "/api/chats/**",// 🔓 Chat público (por ahora sin restricción)
+                        "/api/chatPostulacion/**", 
                         "/ws/**", // WebSocket handshake
                         "/restablecer/**"
                 ).permitAll().requestMatchers("/api/changas/**").permitAll()

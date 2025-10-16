@@ -1,0 +1,34 @@
+package com.changaya.changaya_backend.controladores;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.messaging.handler.annotation.DestinationVariable;
+import org.springframework.messaging.handler.annotation.MessageMapping;
+import org.springframework.messaging.handler.annotation.Payload;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.stereotype.Controller;
+
+import com.changaya.changaya_backend.DTOs.EnviarMensajeRequest;
+import com.changaya.changaya_backend.DTOs.MensajeDTO;
+import com.changaya.changaya_backend.servicios.ChatPostulacionServicio;
+
+@Controller
+public class ChatPostulacionWSControlador {
+
+    @Autowired
+    private SimpMessagingTemplate messagingTemplate;
+
+    @Autowired
+    private ChatPostulacionServicio chatPostulacionServicio;
+
+    // 📨 /app/chatPostulacion/{id}/send
+    @MessageMapping("/chatPostulacion/{idChatPostulacion}/send")
+    public void enviarMensaje(@DestinationVariable Long idChatPostulacion, @Payload EnviarMensajeRequest request) {
+        MensajeDTO mensaje = chatPostulacionServicio.enviarMensajeWebSocket(
+                idChatPostulacion,
+                request.getIdRemitente(),
+                request.getContenido()
+        );
+
+        messagingTemplate.convertAndSend("/topic/chatPostulacion/" + idChatPostulacion, mensaje);
+    }
+}

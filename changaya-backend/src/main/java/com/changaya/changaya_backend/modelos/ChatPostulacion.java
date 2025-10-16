@@ -1,7 +1,10 @@
 package com.changaya.changaya_backend.modelos;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -18,8 +21,9 @@ public class ChatPostulacion {
     @Column(name = "id_chat_postulacion")
     private Long idChatPostulacion;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_postulacion", nullable = false)
+    @JsonIgnoreProperties({"changaTradicional"}) // evita recursión infinita
     private Postulacion postulacion;
 
     @Column(nullable = false)

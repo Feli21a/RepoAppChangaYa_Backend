@@ -43,6 +43,7 @@ public class ChangaServicio {
 
     private final ValoracionServicio valoracionServicio;
     private final ChatServicio chatServicio;
+    private final ChatPostulacionServicio chatPostulacionServicio; // 👈 nuevo
 
     public ChangaServicio(
             ChangaRepositorio changaRepositorio,
@@ -53,7 +54,8 @@ public class ChangaServicio {
             PostulacionRepositorio postulacionRepositorio,
             ValoracionServicio valoracionServicio,
             ChatServicio chatServicio,
-            UsuarioRubroRepositorio usuarioRubroRepositorio // 👈 nuevo
+            UsuarioRubroRepositorio usuarioRubroRepositorio,
+            ChatPostulacionServicio chatPostulacionServicio // 👈 nuevo
     ) {
         this.changaRepositorio = changaRepositorio;
         this.usuarioRepositorio = usuarioRepositorio;
@@ -64,6 +66,7 @@ public class ChangaServicio {
         this.valoracionServicio = valoracionServicio;
         this.chatServicio = chatServicio;
         this.usuarioRubroRepositorio = usuarioRubroRepositorio;
+        this.chatPostulacionServicio = chatPostulacionServicio;
     }
 
     @Transactional
@@ -413,6 +416,8 @@ public class ChangaServicio {
         changa.setEstado("PENDIENTE");
         changaRepositorio.save(changa);
 
+// 🔹 Eliminar todos los chats temporales de postulación
+        chatPostulacionServicio.eliminarChatsDePostulaciones(changaTradicional.getIdChangaTradicional());
         // Crear el chat automáticamente
         chatServicio.crearChatSiNoExiste(changa);
 
