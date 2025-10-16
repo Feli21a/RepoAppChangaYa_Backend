@@ -46,4 +46,13 @@ public class ChatPostulacionControlador {
     public ResponseEntity<?> obtenerMensajes(@PathVariable Long idChatPostulacion) {
         return ResponseEntity.ok(chatPostulacionServicio.obtenerMensajes(idChatPostulacion));
     }
+
+    // ============================================================
+// 📋 Listar chats de postulaciones por usuario
+// ============================================================
+    @GetMapping("/listar/{idUsuario}")
+    public ResponseEntity<?> listarChatsPorUsuario(@PathVariable Long idUsuario) {
+        return ResponseEntity.ok(chatPostulacionServicio.listarChatsPorUsuario(idUsuario));
+    }
+
 }

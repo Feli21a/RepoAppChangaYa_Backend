@@ -25,11 +25,11 @@ public class Mensaje {
     private Long idMensaje;
 
     @ManyToOne
-    @JoinColumn(name = "id_chat", nullable = false)
+    @JoinColumn(name = "id_chat", nullable = true)
     private Chat chat;
 
     @ManyToOne
-    @JoinColumn(name = "id_chat_postulacion")
+    @JoinColumn(name = "id_chat_postulacion", nullable = true) // ✅ explícito
     private ChatPostulacion chatPostulacion;
 
     @ManyToOne

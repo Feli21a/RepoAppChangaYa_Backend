@@ -335,6 +335,7 @@ public class ChatServicio {
 
         chatRepositorio.delete(chat);
     }
+    
 
     @Transactional
     public void deshabilitarChatPorChanga(Long idChanga) {

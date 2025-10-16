@@ -6,6 +6,7 @@ import java.util.stream.Collectors;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
+import com.changaya.changaya_backend.DTOs.ChatPostulacionResumenDTO;
 import com.changaya.changaya_backend.DTOs.MensajeDTO;
 import com.changaya.changaya_backend.enums.TipoMensaje;
 import com.changaya.changaya_backend.modelos.ChatPostulacion;
@@ -118,6 +119,81 @@ public class ChatPostulacionServicio {
             );
             chatPostulacionRepositorio.delete(c);
         });
+    }
+
+    /* ============================================================
+   📋 LISTAR CHATS DE POSTULACIONES POR USUARIO
+   ============================================================ */
+    public List<ChatPostulacionResumenDTO> listarChatsPorUsuario(Long idUsuario) {
+        Usuario usuario = usuarioRepositorio.findById(idUsuario)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+
+        List<ChatPostulacion> chats = chatPostulacionRepositorio.findAll().stream()
+                .filter(c -> {
+                    Long idCliente = c.getPostulacion().getChangaTradicional().getChanga().getUsuario().getIdUsuario();
+                    Long idChanguero = c.getPostulacion().getUsuario().getIdUsuario();
+                    return idUsuario.equals(idCliente) || idUsuario.equals(idChanguero);
+                })
+                .collect(Collectors.toList());
+
+        return chats.stream().map(c -> {
+            Usuario changuero = c.getPostulacion().getUsuario();
+            Usuario cliente = c.getPostulacion().getChangaTradicional().getChanga().getUsuario();
+            Usuario receptor = usuario.getIdUsuario().equals(changuero.getIdUsuario()) ? cliente : changuero;
+
+            Mensaje ultimoMensaje = mensajeRepositorio
+                    .findByChatPostulacion_IdChatPostulacionOrderByFechaEnvioAsc(c.getIdChatPostulacion())
+                    .stream()
+                    .reduce((first, second) -> second)
+                    .orElse(null);
+
+            return new ChatPostulacionResumenDTO(
+                    c.getIdChatPostulacion(),
+                    receptor.getNombreUsuario(),
+                    receptor.getImagenPerfil() != null ? receptor.getImagenPerfil().getUrl() : null,
+                    ultimoMensaje != null ? ultimoMensaje.getContenido() : "",
+                    ultimoMensaje != null ? ultimoMensaje.getFechaEnvio() : null,
+                    c.getPostulacion().getChangaTradicional().getIdChangaTradicional(),
+                    c.getPostulacion().getChangaTradicional().getChanga().getTitulo(),
+                    c.getPostulacion().getChangaTradicional().getChanga().getDescripcion()
+            );
+        }).collect(Collectors.toList());
+    }
+
+    /* ============================================================
+   ⚙️ CONSTRUIR RESUMEN DE CHAT DE POSTULACIÓN
+   ============================================================ */
+    public ChatPostulacionResumenDTO construirResumen(Long idChatPostulacion, Long idRemitente) {
+        ChatPostulacion chat = chatPostulacionRepositorio.findById(idChatPostulacion)
+                .orElseThrow(() -> new RuntimeException("Chat de postulación no encontrado"));
+
+        Usuario cliente = chat.getPostulacion().getChangaTradicional().getChanga().getUsuario();
+        Usuario changuero = chat.getPostulacion().getUsuario();
+
+        // 🔄 Determinar receptor dinámicamente
+        Usuario receptor = idRemitente.equals(cliente.getIdUsuario()) ? changuero : cliente;
+
+        Mensaje ultimoMensaje = mensajeRepositorio
+                .findByChatPostulacion_IdChatPostulacionOrderByFechaEnvioAsc(idChatPostulacion)
+                .stream()
+                .reduce((first, second) -> second)
+                .orElse(null);
+
+        return new ChatPostulacionResumenDTO(
+                chat.getIdChatPostulacion(),
+                receptor.getNombreUsuario(),
+                receptor.getImagenPerfil() != null ? receptor.getImagenPerfil().getUrl() : null,
+                ultimoMensaje != null ? ultimoMensaje.getContenido() : "",
+                ultimoMensaje != null ? ultimoMensaje.getFechaEnvio() : null,
+                chat.getPostulacion().getChangaTradicional().getIdChangaTradicional(),
+                chat.getPostulacion().getChangaTradicional().getChanga().getTitulo(),
+                chat.getPostulacion().getChangaTradicional().getChanga().getDescripcion()
+        );
+    }
+
+    public ChatPostulacion obtenerChatPostulacion(Long idChatPostulacion) {
+        return chatPostulacionRepositorio.findById(idChatPostulacion)
+                .orElseThrow(() -> new RuntimeException("Chat de postulación no encontrado"));
     }
 
 }
