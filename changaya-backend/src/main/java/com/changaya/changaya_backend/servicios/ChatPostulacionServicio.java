@@ -196,4 +196,26 @@ public class ChatPostulacionServicio {
                 .orElseThrow(() -> new RuntimeException("Chat de postulación no encontrado"));
     }
 
+    @Transactional
+    public List<Long> marcarMensajesComoLeidos(Long idChatPostulacion, Long idUsuario) {
+        ChatPostulacion chat = chatPostulacionRepositorio.findById(idChatPostulacion)
+                .orElseThrow(() -> new RuntimeException("Chat de postulación no encontrado"));
+
+        List<Mensaje> noLeidos = chat.getMensajes().stream()
+                .filter(m -> !m.getRemitente().getIdUsuario().equals(idUsuario) && !m.getLeido())
+                .collect(Collectors.toList());
+
+        if (noLeidos.isEmpty()) {
+            return List.of();
+        }
+
+        noLeidos.forEach(m -> {
+            m.setLeido(true);
+            m.setEstadoEntrega("LEIDO");
+        });
+        mensajeRepositorio.saveAll(noLeidos);
+
+        return noLeidos.stream().map(Mensaje::getIdMensaje).collect(Collectors.toList());
+    }
+
 }
