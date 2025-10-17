@@ -31,7 +31,6 @@ public class RolPermiso {
         this.id = new RolPermisoId(rol.getIdRol(), permiso.getIdPermiso());
     }
 
-    // Getters y Setters
     public RolPermisoId getId() {
         return id;
     }

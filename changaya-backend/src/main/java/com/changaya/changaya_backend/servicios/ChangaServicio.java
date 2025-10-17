@@ -39,11 +39,11 @@ public class ChangaServicio {
     private final ChangaTradicionalRepositorio changaTradicionalRepositorio;
     private final ChangaExpressRepositorio changaExpressRepositorio;
     private final PostulacionRepositorio postulacionRepositorio;
-    private final UsuarioRubroRepositorio usuarioRubroRepositorio; // 👈 nuevo
+    private final UsuarioRubroRepositorio usuarioRubroRepositorio;
 
     private final ValoracionServicio valoracionServicio;
     private final ChatServicio chatServicio;
-    private final ChatPostulacionServicio chatPostulacionServicio; // 👈 nuevo
+    private final ChatPostulacionServicio chatPostulacionServicio;
 
     public ChangaServicio(
             ChangaRepositorio changaRepositorio,
@@ -55,7 +55,7 @@ public class ChangaServicio {
             ValoracionServicio valoracionServicio,
             ChatServicio chatServicio,
             UsuarioRubroRepositorio usuarioRubroRepositorio,
-            ChatPostulacionServicio chatPostulacionServicio // 👈 nuevo
+            ChatPostulacionServicio chatPostulacionServicio
     ) {
         this.changaRepositorio = changaRepositorio;
         this.usuarioRepositorio = usuarioRepositorio;
@@ -107,7 +107,7 @@ public class ChangaServicio {
 
             ChangaExpress ce = new ChangaExpress();
             ce.setChanga(changaGuardada);
-            ce.setFechaRealizacion(dto.getFechaRealizacion()); // ✅ Línea agregada
+            ce.setFechaRealizacion(dto.getFechaRealizacion());
             changaExpressRepositorio.save(ce);
 
         } else {
@@ -130,7 +130,7 @@ public class ChangaServicio {
                             hayTipo ? tipo : ""
                     );
         } else {
-            // Sin filtros → mostrar ACTIVA + EN CURSO
+            // Sin filtros mostrar ACTIVA + EN CURSO
             changasActivas = changaRepositorio
                     .findDistinctByEstadoInAndRubro_NombreContainingIgnoreCaseAndTipoChangaContainingIgnoreCaseOrderByTipoChangaAscFechaCreacionDesc(
                             Arrays.asList("ACTIVA", "EN CURSO"),
@@ -203,7 +203,7 @@ public class ChangaServicio {
             return null;
         }
 
-        // 🔹 Tomamos la más reciente (por fecha de creación)
+        //por fecha de ceración
         Changa ch = changas.stream()
                 .sorted((a, b) -> b.getFechaCreacion().compareTo(a.getFechaCreacion()))
                 .findFirst()
@@ -240,7 +240,7 @@ public class ChangaServicio {
                 ? "Distancia aproximada disponible"
                 : "Distancia no disponible";
 
-        // 👇 obtenemos el chat
+        
         Chat chat = chatServicio.crearChatSiNoExiste(changa);
         Long idChat = chat != null ? chat.getIdChat() : null;
 
@@ -248,8 +248,8 @@ public class ChangaServicio {
                 changa.getIdChanga(),
                 changa.getTitulo(),
                 changa.getDescripcion(),
-                changa.getRubro().getIdRubro(), // id del rubro
-                changa.getRubro().getNombre(), // nombre del rubro
+                changa.getRubro().getIdRubro(),
+                changa.getRubro().getNombre(),
                 changa.getUbicacion(),
                 changa.getPresupuesto(),
                 changa.getTipoChanga(),
@@ -328,7 +328,6 @@ public class ChangaServicio {
         changa.setEstado("PENDIENTE");
         changaRepositorio.save(changa);
 
-        // ✅ Reusar método existente para armar el DTO de detalle
         return obtenerDetalleChanga(idChanga);
     }
 
@@ -367,7 +366,7 @@ public class ChangaServicio {
             String foto = (u.getImagenPerfil() != null) ? u.getImagenPerfil().getUrl() : null;
             Double promedio = valoracionServicio.calcularPromedio(u.getIdUsuario());
 
-            // 👇 Si la postulación está aceptada, obtenemos el chat asociado a la changa
+            //Si la postulación está aceptada, obtenemos el chat
             Long idChat = null;
             if ("ACEPTADA".equalsIgnoreCase(p.getEstado())) {
                 Chat chat = chatServicio.crearChatSiNoExiste(p.getChangaTradicional().getChanga());
@@ -381,7 +380,7 @@ public class ChangaServicio {
                     foto,
                     promedio,
                     p.getEstado(),
-                    idChat // 👈 ahora sí, solo cuando corresponde
+                    idChat
             );
         }).collect(Collectors.toList());
     }
@@ -398,7 +397,6 @@ public class ChangaServicio {
             throw new RuntimeException("La changa no está disponible para asignación");
         }
 
-        // Marcar postulante como aceptado
         postulacion.setEstado("ACEPTADA");
         postulacionRepositorio.save(postulacion);
 
@@ -411,12 +409,12 @@ public class ChangaServicio {
                     postulacionRepositorio.save(p);
                 });
 
-        // ✅ Ahora la changa queda en estado PENDIENTE (no en curso todavía)
+        //changa queda en estado PENDIENTE (no en curso todavía)
         changa.setChangueroAsignado(postulacion.getUsuario());
         changa.setEstado("PENDIENTE");
         changaRepositorio.save(changa);
 
-// 🔹 Eliminar todos los chats temporales de postulación
+//Eliminar todos los chats temporales de postulación
         chatPostulacionServicio.eliminarChatsDePostulaciones(changaTradicional.getIdChangaTradicional());
         // Crear el chat automáticamente
         chatServicio.crearChatSiNoExiste(changa);
@@ -466,7 +464,6 @@ public class ChangaServicio {
         changa.setEstado("FINALIZADA");
         changaRepositorio.save(changa);
 
-        // 👇 Deshabilitar el chat asociado
         chatServicio.deshabilitarChatPorChanga(idChanga);
     }
 
@@ -475,12 +472,11 @@ public class ChangaServicio {
         Changa changa = changaRepositorio.findById(idChanga)
                 .orElseThrow(() -> new RuntimeException("Changa no encontrada"));
 
-        // 🔒 Validar que el usuario que edita sea el propietario
         if (!changa.getUsuario().getIdUsuario().equals(dto.getIdUsuario())) {
             throw new RuntimeException("No autorizado para editar esta changa");
         }
 
-        // 🔹 Actualizar campos editables
+        //Actualizar campos
         changa.setTitulo(dto.getTitulo());
         changa.setDescripcion(dto.getDescripcion());
         changa.setUbicacion(dto.getUbicacion());
@@ -490,7 +486,6 @@ public class ChangaServicio {
 
         changaRepositorio.save(changa);
 
-        // ✅ Retornar changa actualizada como DetalleChangaDTO
         return obtenerDetalleChanga(idChanga);
     }
 

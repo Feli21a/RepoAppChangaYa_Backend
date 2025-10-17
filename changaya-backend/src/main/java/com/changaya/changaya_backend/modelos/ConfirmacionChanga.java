@@ -45,18 +45,15 @@ public class ConfirmacionChanga {
     @Column(nullable = false, updatable = false)
     private LocalDateTime fechaCreacion = LocalDateTime.now();
 
-    // ✅ Constructor vacío
     public ConfirmacionChanga() {
     }
 
-    // ✅ Constructor auxiliar
     public ConfirmacionChanga(Changa changa, Chat chat) {
         this.changa = changa;
         this.chat = chat;
         this.fechaCreacion = LocalDateTime.now();
     }
 
-    // ✅ Getters y Setters
     public Long getIdConfirmacion() {
         return idConfirmacion;
     }

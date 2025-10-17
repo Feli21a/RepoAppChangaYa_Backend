@@ -5,6 +5,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface UsuarioChangueroRepositorio extends JpaRepository<UsuarioChanguero, Long> {
 
-    // Aquí puedes agregar métodos específicos para UsuarioChanguero si es necesario
+   
 
 }

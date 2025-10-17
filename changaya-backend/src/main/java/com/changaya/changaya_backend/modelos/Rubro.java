@@ -19,21 +19,18 @@ public class Rubro {
     @Column(nullable = false, unique = true)
     private String nombre;
 
-    @Column(columnDefinition = "TEXT") // 🔹 nueva columna en la BD
+    @Column(columnDefinition = "TEXT") //Esta es la nueva que les dije IMPORTANT
     private String descripcion;
 
-    // === Constructor vacío ===
     public Rubro() {
     }
 
-    // === Constructor completo ===
     public Rubro(Long id, String nombre, String descripcion) {
         this.idRubro = id;
         this.nombre = nombre;
         this.descripcion = descripcion;
     }
 
-    // === Getters y Setters ===
     public Long getIdRubro() {
         return idRubro;
     }

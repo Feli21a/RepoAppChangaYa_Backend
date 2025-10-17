@@ -22,9 +22,7 @@ public class TokenRecuperacion {
 
     @OneToOne
     @JoinColumn(name = "usuario_id")
-    private Usuario usuario;
-
-    // Getters y setters
+    private Usuario usuario;    
 
     public Long getId() {
         return id;

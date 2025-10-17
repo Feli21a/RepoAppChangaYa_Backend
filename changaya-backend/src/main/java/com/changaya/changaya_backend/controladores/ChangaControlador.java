@@ -23,9 +23,7 @@ import com.changaya.changaya_backend.DTOs.PostulacionDTO;
 import com.changaya.changaya_backend.DTOs.RegistroChangaDTO;
 import com.changaya.changaya_backend.servicios.ChangaServicio;
 
-/**
- * Controlador REST para operaciones relacionadas con changas.
- */
+
 @RestController
 @RequestMapping("/api/changas")
 @CrossOrigin(origins = "*")
@@ -38,12 +36,7 @@ public class ChangaControlador {
         this.changaServicio = changaServicio;
     }
 
-    /**
-     * Endpoint para registrar una nueva changa.
-     *
-     * @param dto Objeto con los datos de la changa.
-     * @return Respuesta HTTP indicando éxito o error.
-     */
+    
     @PostMapping("/registrar")
     public ResponseEntity<String> registrarChanga(@RequestBody RegistroChangaDTO dto) {
         try {
@@ -54,11 +47,8 @@ public class ChangaControlador {
         }
     }
 
-    /**
-     * Endpoint para explorar changas activas, ordenadas por tipo y fecha.
-     *
-     * @return Lista de changas disponibles para mostrar al changuero.
-     */
+    
+    //Endpoint para explorar changas activas, ordenadas por tipo y fecha
     @GetMapping("/explorar")
     public ResponseEntity<List<ChangaResumenDTO>> explorarChangas(
             @RequestParam(required = false) String rubro,
@@ -83,7 +73,7 @@ public class ChangaControlador {
         return changaServicio.listarTodasChangas();
     }
 
-    // NUEVO: aceptar changa express
+
     @PostMapping("/{idChanga}/express/aceptar/{idChanguero}")
     public ResponseEntity<DetalleChangaDTO> aceptarChangaExpress(
             @PathVariable Long idChanga,
@@ -93,7 +83,7 @@ public class ChangaControlador {
         );
     }
 
-    // ✅ Postularse a una changa tradicional
+    // Postularse a una changa tradicional
     @PostMapping("/{idChanga}/tradicional/postular/{idUsuario}")
     public ResponseEntity<String> postularChangaTradicional(
             @PathVariable Long idChanga,
@@ -102,7 +92,7 @@ public class ChangaControlador {
         return ResponseEntity.ok("Postulación registrada");
     }
 
-    // ✅ Listar postulaciones de una changa tradicional
+    // Listar postulaciones de una changa tradicional
     @GetMapping("/{idChanga}/tradicional/postulaciones")
     public ResponseEntity<List<PostulacionDTO>> listarPostulaciones(
             @PathVariable Long idChanga) {
@@ -125,7 +115,7 @@ public class ChangaControlador {
         return ResponseEntity.ok(changaServicio.listarChangasSugeridasPorRubros(idUsuario));
     }
 
-    // ✅ Asignar postulante a una changa tradicional
+    //Asignar postulante a una changa tradicional
     @PostMapping("/postulaciones/{idPostulacion}/asignar")
     public ResponseEntity<DetalleChangaDTO> asignarPostulante(
             @PathVariable Long idPostulacion) {

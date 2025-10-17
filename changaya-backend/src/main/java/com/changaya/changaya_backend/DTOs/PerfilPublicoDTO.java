@@ -11,12 +11,12 @@ public class PerfilPublicoDTO {
     private BigDecimal promedioValoracion;
     private String descripcion;
     private List<String> rubros;
-    private int edad; // ✅ NUEVO
-    private String pais; // ✅ NUEVO
+    private int edad; 
+    private String pais; 
     private String urlImagenPerfil;
     private List<String> urlsPortafolio;
     private String rol;
-    private boolean verificado; // 👈 nuevo
+    private boolean verificado; 
 
     public PerfilPublicoDTO(Long idUsuario, String nombreCompleto, String nombreUsuario,
             BigDecimal promedioValoracion, String descripcion, List<String> rubros,
@@ -35,7 +35,7 @@ public class PerfilPublicoDTO {
         this.verificado = verificado;
     }
 
-    // Getters y Setters
+    
     public Long getIdUsuario() {
         return idUsuario;
     }

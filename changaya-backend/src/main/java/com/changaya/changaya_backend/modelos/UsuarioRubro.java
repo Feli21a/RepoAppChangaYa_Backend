@@ -21,17 +21,14 @@ public class UsuarioRubro {
     @ManyToOne
     @JoinColumn(name = "id_rubro", nullable = false)
     private Rubro idRubro;
-
-    // === Constructor vacío ===
+    
     public UsuarioRubro() {}
-
-    // === Constructor completo ===
+    
     public UsuarioRubro(Usuario usuario, Rubro rubro) {
         this.idUsuario = usuario;
         this.idRubro = rubro;
     }
-
-    // === Getters y Setters ===
+    
     public Usuario getUsuario() {
         return idUsuario;
     }

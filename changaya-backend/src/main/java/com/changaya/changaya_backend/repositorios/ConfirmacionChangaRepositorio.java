@@ -13,7 +13,7 @@ public interface ConfirmacionChangaRepositorio extends JpaRepository<Confirmacio
 
     Optional<ConfirmacionChanga> findByChanga_IdChangaAndCompletadaFalseAndCanceladaFalse(Long idChanga);
 
-    // ✅ En lugar de Optional<ConfirmacionChanga>
+    //Tuve que cambiar aca
     List<ConfirmacionChanga> findByChat_IdChat(Long idChat);
 
     Optional<ConfirmacionChanga> findByChat_IdChatAndCompletadaFalseAndCanceladaFalse(Long idChat);

@@ -21,17 +21,14 @@ public class Rol {
     @Column
     private String descripcion;
 
-    // === Constructor vacío ===
     public Rol() {}
 
-    // === Constructor completo ===
     public Rol(Long idRol, String nombre, String descripcion) {
         this.idRol = idRol;
         this.nombre = nombre;
         this.descripcion = descripcion;
     }
 
-    // === Getters y Setters ===
     public Long getIdRol() {
         return idRol;
     }

@@ -55,8 +55,7 @@ public class Valoracion {
 
     @Column(name = "resumen_ia")
     private String resumenIA;
-
-    // === Constructores ===
+    
     public Valoracion() {
     }
 
@@ -75,8 +74,7 @@ public class Valoracion {
         this.recomendado = recomendado;
         this.resumenIA = resumenIA;
     }
-
-    // === Getters y Setters ===
+   
     public Long getIdValoracion() {
         return idValoracion;
     }

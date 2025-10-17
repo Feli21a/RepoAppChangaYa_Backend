@@ -21,8 +21,7 @@ public class ConfiguracionUsuarioDTO {
         this.recibirNotificacionesChangueando = recibirNotificacionesChangueando;
         this.recibirNotificacionesOffline = recibirNotificacionesOffline;
     }
-
-    // === Getters y Setters ===
+    
     public Long getIdUsuario() {
         return idUsuario;
     }

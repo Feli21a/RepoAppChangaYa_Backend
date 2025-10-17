@@ -5,7 +5,7 @@ import java.util.Objects;
 public class SuscripcionVentajaId implements Serializable {
 
     private Long idSuscripcion;
-    private Long idVentaja; // <-- minúscula la "i"
+    private Long idVentaja; 
 
     public SuscripcionVentajaId() {}
 

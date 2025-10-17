@@ -27,11 +27,9 @@ public class Suscripcion {
 
     @Column(name = "duracion_dias", nullable = false)
     private Integer duracionDias;
-
-    // === Constructor vacío requerido por JPA ===
+    
     public Suscripcion() {}
-
-    // === Constructor completo ===
+    
     public Suscripcion(Long id, String nombre, String descripcion, BigDecimal precio, Integer duracionDias) {
         this.idSuscripcion = id;
         this.nombre = nombre;
@@ -39,8 +37,7 @@ public class Suscripcion {
         this.precio = precio;
         this.duracionDias = duracionDias;
     }
-
-    // === Getters y Setters ===
+   
     public Long getIdSuscripcion() {
         return idSuscripcion;
     }

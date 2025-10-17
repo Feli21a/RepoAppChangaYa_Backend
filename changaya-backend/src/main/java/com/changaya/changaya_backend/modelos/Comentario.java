@@ -38,7 +38,6 @@ public class Comentario {
     @Column(name = "fecha_comentario")
     private LocalDateTime fechaComentario;
 
-    // === Constructores ===
     public Comentario() {}
 
     public Comentario(Publicacion publicacion, Usuario emisor, Usuario receptor,
@@ -50,7 +49,6 @@ public class Comentario {
         this.fechaComentario = fechaComentario;
     }
 
-    // === Getters y Setters ===
     public Long getIdComentario() { return idComentario; }
     public void setIdComentario(Long idComentario) { this.idComentario = idComentario; }
 

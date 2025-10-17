@@ -21,17 +21,14 @@ public class Permiso {
     @Column
     private String descripcion;
 
-    // === Constructor vacío ===
     public Permiso() {}
 
-    // === Constructor completo ===
     public Permiso(Long idPermiso, String nombre, String descripcion) {
         this.idPermiso = idPermiso;
         this.nombre = nombre;
         this.descripcion = descripcion;
     }
 
-    // === Getters y Setters ===
     public Long getIdPermiso() {
         return idPermiso;
     }

@@ -38,9 +38,7 @@ public class ChatPostulacionServicio {
         this.messagingTemplate = messagingTemplate;
     }
 
-    /* ============================================================
-       🧩 CREAR CHAT DE POSTULACIÓN SI NO EXISTE
-     ============================================================ */
+
     @Transactional
     public ChatPostulacion crearChatPostulacionSiNoExiste(Postulacion postulacion) {
         return chatPostulacionRepositorio.findByPostulacion(postulacion)
@@ -48,7 +46,7 @@ public class ChatPostulacionServicio {
     }
 
     /* ============================================================
-       💬 ENVIAR MENSAJE (WebSocket)
+       ENVIAR MENSAJE (WebSocket)
      ============================================================ */
     @Transactional
     public MensajeDTO enviarMensajeWebSocket(Long idChatPostulacion, Long idRemitente, String contenido) {
@@ -78,15 +76,14 @@ public class ChatPostulacionServicio {
                 guardado.getTipoMensaje().name()
         );
 
-        // 📡 Notificar a canal de WebSocket específico
+        //Notificar a canal de WebSocket específico
         messagingTemplate.convertAndSend("/topic/chatPostulacion/" + idChatPostulacion, dto);
 
         return dto;
     }
 
-    /* ============================================================
-       📜 OBTENER MENSAJES
-     ============================================================ */
+    
+       //OBTENER MENSAJES
     public List<MensajeDTO> obtenerMensajes(Long idChatPostulacion) {
         return mensajeRepositorio.findByChatPostulacion_IdChatPostulacionOrderByFechaEnvioAsc(idChatPostulacion)
                 .stream()
@@ -103,9 +100,7 @@ public class ChatPostulacionServicio {
                 .collect(Collectors.toList());
     }
 
-    /* ============================================================
-       🗑️ ELIMINAR CHATS AL ASIGNAR CHANGUERO
-     ============================================================ */
+    
     @Transactional
     public void eliminarChatsDePostulaciones(Long idChanga) {
         // Buscar todos los chats de postulaciones relacionadas a la changa tradicional
@@ -121,9 +116,7 @@ public class ChatPostulacionServicio {
         });
     }
 
-    /* ============================================================
-   📋 LISTAR CHATS DE POSTULACIONES POR USUARIO
-   ============================================================ */
+        // Listar chats de postulaciones por usuario
     public List<ChatPostulacionResumenDTO> listarChatsPorUsuario(Long idUsuario) {
         Usuario usuario = usuarioRepositorio.findById(idUsuario)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
@@ -160,9 +153,7 @@ public class ChatPostulacionServicio {
         }).collect(Collectors.toList());
     }
 
-    /* ============================================================
-   ⚙️ CONSTRUIR RESUMEN DE CHAT DE POSTULACIÓN
-   ============================================================ */
+        // Construir resumen de chat de postulación
     public ChatPostulacionResumenDTO construirResumen(Long idChatPostulacion, Long idRemitente) {
         ChatPostulacion chat = chatPostulacionRepositorio.findById(idChatPostulacion)
                 .orElseThrow(() -> new RuntimeException("Chat de postulación no encontrado"));
@@ -170,7 +161,7 @@ public class ChatPostulacionServicio {
         Usuario cliente = chat.getPostulacion().getChangaTradicional().getChanga().getUsuario();
         Usuario changuero = chat.getPostulacion().getUsuario();
 
-        // 🔄 Determinar receptor dinámicamente
+        //Determinar receptor
         Usuario receptor = idRemitente.equals(cliente.getIdUsuario()) ? changuero : cliente;
 
         Mensaje ultimoMensaje = mensajeRepositorio

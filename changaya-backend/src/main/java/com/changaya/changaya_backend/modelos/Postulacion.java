@@ -35,7 +35,6 @@ public class Postulacion {
     @Column(name = "estado", nullable = false)
     private String estado;
 
-    // === Constructores ===
     public Postulacion() {
     }
 
@@ -46,7 +45,6 @@ public class Postulacion {
         this.estado = estado;
     }
 
-    // === Getters y Setters ===
     public Long getIdPostulacion() {
         return idPostulacion;
     }

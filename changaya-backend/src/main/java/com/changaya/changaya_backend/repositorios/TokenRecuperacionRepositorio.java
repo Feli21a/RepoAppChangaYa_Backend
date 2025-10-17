@@ -9,5 +9,5 @@ import com.changaya.changaya_backend.modelos.Usuario;
 
 public interface TokenRecuperacionRepositorio extends JpaRepository<TokenRecuperacion, Long> {
     Optional<TokenRecuperacion> findByToken(String token);
-    Optional<TokenRecuperacion> findByUsuario(Usuario usuario); // 🔧 Método agregado
+    Optional<TokenRecuperacion> findByUsuario(Usuario usuario); 
 }

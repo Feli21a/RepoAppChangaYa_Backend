@@ -5,16 +5,16 @@ import java.util.Map;
 
 public class ValoracionIASolicitudDTO {
 
-    private Long idChanga; // 👈 NUEVO
-    private String comentario; // opcional (libre)
+    private Long idChanga;
+    private String comentario; //opcional (libre)
 
-    // 🔹 Preguntas base fijas (siempre en formulario)
+    //Preguntas base fijas
     private int calidadTrabajo;
     private int profesionalismo;
     private int comunicacion;
     private boolean recomendado;
 
-    // 🔹 Respuestas adicionales (solo si IA hizo preguntas extra)
+    //Respuestas adicionales (solo si IA hizo preguntas extra)
     private Map<String, List<String>> respuestasExtra;
 
     // Getters y Setters

@@ -27,7 +27,7 @@ public class ChatPostulacionControlador {
         this.postulacionRepositorio = postulacionRepositorio;
     }
 
-    // 🔹 Endpoint: crear o recuperar chat de postulación
+    // Crear o recuperar chat de postulación
     @PostMapping("/crear/{idPostulacion}")
     public ResponseEntity<Map<String, Object>> crearChat(@PathVariable Long idPostulacion) {
         Postulacion postulacion = postulacionRepositorio.findById(idPostulacion)
@@ -41,15 +41,14 @@ public class ChatPostulacionControlador {
         ));
     }
 
-    // 🔹 Endpoint: obtener mensajes previos
+    //Obtener mensajes previos
     @GetMapping("/{idChatPostulacion}/mensajes")
     public ResponseEntity<?> obtenerMensajes(@PathVariable Long idChatPostulacion) {
         return ResponseEntity.ok(chatPostulacionServicio.obtenerMensajes(idChatPostulacion));
     }
 
-    // ============================================================
-// 📋 Listar chats de postulaciones por usuario
-// ============================================================
+ 
+// Listar chats de postulaciones por usuario
     @GetMapping("/listar/{idUsuario}")
     public ResponseEntity<?> listarChatsPorUsuario(@PathVariable Long idUsuario) {
         return ResponseEntity.ok(chatPostulacionServicio.listarChatsPorUsuario(idUsuario));

@@ -19,6 +19,6 @@ public interface ChatRepositorio extends JpaRepository<Chat, Long> {
 
     Optional<Chat> findByClienteAndChanguero(Usuario cliente, Usuario changuero);
 
-    Optional<Chat> findByChanga_IdChanga(Long idChanga); // ✅ necesario para este caso
+    Optional<Chat> findByChanga_IdChanga(Long idChanga); //necesario aca
 
 }

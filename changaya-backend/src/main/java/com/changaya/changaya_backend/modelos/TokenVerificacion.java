@@ -25,10 +25,9 @@ public class TokenVerificacion {
 
     @OneToOne
     @JoinColumn(name = "usuario_id", nullable = false, unique = true)
-    @OnDelete(action = OnDeleteAction.CASCADE) //<-- opcional (Hibernate), ver sección 2 
+    @OnDelete(action = OnDeleteAction.CASCADE) 
     private Usuario usuario;
-
-    // Getters y Setters
+    
     public Long getId() {
         return id;
     }

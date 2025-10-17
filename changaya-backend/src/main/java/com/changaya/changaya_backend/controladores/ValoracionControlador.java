@@ -35,7 +35,7 @@ public class ValoracionControlador {
         this.valoracionIAServicio = valoracionIAServicio;
     }
 
-    // === CRUD MANUAL ===
+    
     @PostMapping("/manual")
     public ResponseEntity<ValoracionResponseDTO> crearValoracionManual(@RequestBody ValoracionRequestDTO dto) {
         return ResponseEntity.ok(valoracionServicio.registrarValoracionManual(dto));
@@ -57,26 +57,17 @@ public class ValoracionControlador {
         return ResponseEntity.ok(valoracionServicio.obtenerPendientes(idUsuario));
     }
 
-    // === IA ===
-    /**
-     * Paso 1: Generar preguntas extra si hay puntuaciones negativas.
-     */
+   
     @PostMapping("/ia/preguntas-extra")
     public ResponseEntity<PreguntaIARespuestaDTO> generarPreguntasExtra(@RequestBody ValoracionIASolicitudDTO dto) {
         return ResponseEntity.ok(valoracionIAServicio.generarPreguntasExtra(dto));
     }
-
-    /**
-     * Paso 2: Obtener resumen final con IA.
-     */
+   
     @PostMapping("/ia/resumen")
     public ResponseEntity<ValoracionIAResultadoDTO> generarResumenIA(@RequestBody ValoracionIASolicitudDTO dto) {
         return ResponseEntity.ok(valoracionIAServicio.generarValoracion(dto));
     }
-
-    /**
-     * Paso 3: Guardar la valoración en base al resultado IA.
-     */
+    
     @PostMapping("/ia/{idEmisor}/{idReceptor}")
     public ResponseEntity<ValoracionResponseDTO> crearValoracionIA(
             @PathVariable Long idEmisor,

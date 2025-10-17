@@ -37,11 +37,9 @@ public class ConfiguracionUsuario {
     @Column(name = "notificaciones_offline")
     private Boolean recibirNotificacionesOffline;
 
-    // === Constructor vacío ===
     public ConfiguracionUsuario() {
     }
 
-    // === Constructor completo ===
     public ConfiguracionUsuario(Long id, Usuario usuario, Integer radioGeolocalizacion,
             Boolean notificacionesEmail, Boolean notificacionesPush, Boolean recibirNotificacionesChangueando, Boolean recibirNotificacionesOffline) {
         this.idConfiguracion = id;
@@ -53,7 +51,6 @@ public class ConfiguracionUsuario {
         this.recibirNotificacionesOffline = recibirNotificacionesOffline;
     }
 
-    // === Getters y Setters ===
     public Long getIdConfiguracion() {
         return idConfiguracion;
     }

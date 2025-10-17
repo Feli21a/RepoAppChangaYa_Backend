@@ -43,7 +43,7 @@ public class UsuarioControlador {
     @Autowired
     private RegistroServicio registroServicio;
 
-    // NUEVO: servicio para reenvío de verificación
+   
     @Autowired
     private ReenvioVerificacionServicio reenvioVerificacionServicio;
 
@@ -52,11 +52,9 @@ public class UsuarioControlador {
         try {
             String token = autenticacionServicio.autenticar(dto);
             String email = dto.getEmail();
-
-            // Recuperar el perfil completo del usuario autenticado
+            
             UsuarioPerfilDTO usuario = usuarioServicio.obtenerPerfilPorEmail(email);
-
-            // Retornar token + datos del usuario
+            
             LoginResponseDTO response = new LoginResponseDTO(token, usuario);
 
             return ResponseEntity.ok(response);
@@ -70,8 +68,7 @@ public class UsuarioControlador {
     public ResponseEntity<?> logout() {
         return ResponseEntity.ok("Sesión cerrada");
     }
-
-    // 👇 acepta el flag verificarAhora para tu modal
+   
     @PostMapping("/registro/cliente")
     public ResponseEntity<?> registrarCliente(
             @RequestBody RegistroClienteDTO dto,
@@ -83,8 +80,7 @@ public class UsuarioControlador {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
-
-    // 👇 idem changuero
+    
     @PostMapping("/registro/changuero")
     public ResponseEntity<?> registrarChanguero(
             @RequestBody RegistroChangueroDTO dto,
@@ -107,19 +103,7 @@ public class UsuarioControlador {
             return ResponseEntity.status(404).body(e.getMessage());
         }
     }
-
-    //@GetMapping("/usuarios/{id}/imagen-perfil")
-    //public ResponseEntity<String> obtenerUrlImagenPerfil(@PathVariable Long id) {
-    //    Usuario usuario = usuarioRepositorio.findById(id)
-    //            .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
-//
-    //    if (usuario.getImagenPerfil() != null) {
-    //        return ResponseEntity.ok(usuario.getImagenPerfil().getUrl());
-    //    } else {
-    //        return ResponseEntity.noContent().build();
-    //    }
-    //}
-    // 🔁 Reenvío de verificación (si el usuario eligió "NO" en el modal y luego quiere verificar)
+   
     @PostMapping("/reenviar-verificacion")
     public ResponseEntity<?> reenviarVerificacion(@RequestParam String email) {
         reenvioVerificacionServicio.reenviar(email);
@@ -134,7 +118,7 @@ public class UsuarioControlador {
 
     @PostMapping("/cambiar-contrasena")
     public ResponseEntity<Void> cambiar(@Valid @RequestBody CambioContrasenaDTO dto, Principal principal) {
-        String email = principal.getName(); // tomado del JWT
+        String email = principal.getName();
         usuarioServicio.cambiarContrasena(email, dto.getContrasenaActual(), dto.getContrasenaNueva());
         return ResponseEntity.noContent().build();
     }

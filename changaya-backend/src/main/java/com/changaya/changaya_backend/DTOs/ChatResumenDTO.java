@@ -10,13 +10,13 @@ public class ChatResumenDTO {
     private String ultimoMensaje;
     private LocalDateTime fechaUltimoMensaje;
 
-    // 🔹 Nuevos campos de referencia a la changa
+   
     private Long idChanga;
     private String tituloChanga;
     private String descripcionChanga;
     private String tipoChanga;
 
-    // ✅ Constructor extendido
+    //Constructor extendido
     public ChatResumenDTO(Long idChat, String nombreReceptor, String fotoReceptor,
             String ultimoMensaje, LocalDateTime fechaUltimoMensaje,
             Long idChanga, String tituloChanga,
@@ -32,7 +32,7 @@ public class ChatResumenDTO {
         this.tipoChanga = tipoChanga;
     }
 
-    // ✅ Constructor básico (sin changa)
+    //Constructor básico (sin changa)
     public ChatResumenDTO(Long idChat, String nombreReceptor, String fotoReceptor,
             String ultimoMensaje, LocalDateTime fechaUltimoMensaje) {
         this(idChat, nombreReceptor, fotoReceptor, ultimoMensaje, fechaUltimoMensaje, null, null, null, null);

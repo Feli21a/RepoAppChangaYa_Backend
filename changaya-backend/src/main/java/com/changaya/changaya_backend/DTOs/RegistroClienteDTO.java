@@ -6,7 +6,7 @@ public class RegistroClienteDTO {
     private String nombre;
     private String apellido;
     private String genero;
-    private String fechaNacimiento; // la recibimos como String (DD/MM/YYYY)
+    private String fechaNacimiento; // Esta puesto como string el formato es DD/MM/AA
     private String telefono;
     private String pais;
 
@@ -36,7 +36,7 @@ public class RegistroClienteDTO {
         this.terminosAceptados = terminosAceptados;
     }
 
-    // Getters y setters
+    
     public String getCedula() {
         return cedula;
     }

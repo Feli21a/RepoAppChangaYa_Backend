@@ -43,8 +43,7 @@ public class RegistroServicio {
 
     @Autowired
     private UsuarioChangueroRepositorio usuarioChangueroRepositorio;
-
-    // 👇 Añadidos para verificación opcional
+    
     @Autowired
     private TokenVerificacionServicio tokenVerificacionServicio;
 
@@ -62,15 +61,14 @@ public class RegistroServicio {
 
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
-    // ======================= CLIENTE =======================
-    // NUEVO: sobrecarga con verificarAhora
+    
     public String registrarUsuario(RegistroClienteDTO dto, boolean verificarAhora) {
-        // Validar términos aceptados
+        
         if (!dto.isTerminosAceptados()) {
             throw new RuntimeException("Debes aceptar los términos y condiciones.");
         }
 
-        // Verificar duplicados
+        
         if (usuarioRepositorio.existsByCedula(dto.getCedula())) {
             throw new RuntimeException("La cédula ya está registrada.");
         }
@@ -81,7 +79,7 @@ public class RegistroServicio {
             throw new RuntimeException("El nombre de usuario ya está en uso.");
         }
 
-        // Parsear fecha de nacimiento (formato DD/MM/YYYY)
+        // Parsear fecha de nacimiento (formato DD/MM/AAAA)
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("d/M/yyyy");
         LocalDate fechaNacimiento = LocalDate.parse(dto.getFechaNacimiento(), formatter);
 
@@ -109,18 +107,16 @@ public class RegistroServicio {
 
         usuarioRepositorio.save(usuario);
 
-        // 👇 NUEVO: crear configuración predeterminada
+        //  crear configuración predeterminada
         configuracionUsuarioServicio.crearPredeterminadaPara(usuario);
 
-        // 🔐 Envío opcional de verificación (según el modal del front)
-        if (verificarAhora) {
-            // (Opcional) higiene: eliminar tokens previos
+     
+        if (verificarAhora) {            
             tokenVerificacionServicio.eliminarTokensDeUsuario(usuario.getIdUsuario());
             TokenVerificacion token = tokenVerificacionServicio.generarToken(usuario);
             correoServicio.enviarCorreoVerificacion(usuario, token);
         }
-
-        // Generar JWT para login automático
+       
         Map<String, Object> claims = new HashMap<>();
         claims.put("id", usuario.getIdUsuario());
         claims.put("nombreUsuario", usuario.getNombreUsuario());
@@ -129,14 +125,11 @@ public class RegistroServicio {
 
         return jwtServicio.generarToken(usuario.getEmail(), claims);
     }
-
-    // Mantener compatibilidad: si no te pasan el flag, asume false
+    
     public String registrarUsuario(RegistroClienteDTO dto) {
         return registrarUsuario(dto, false);
     }
-
-    // ======================= CHANGUERO =======================
-    // NUEVO: sobrecarga con verificarAhora
+    
     public String registrarChanguero(RegistroChangueroDTO dto, boolean verificarAhora) {
         try {
             System.out.println("=== Iniciando registro changuero ===");
@@ -191,7 +184,7 @@ public class RegistroServicio {
                 }
             }
 
-            // 👇 NUEVO: crear configuración predeterminada
+            
             configuracionUsuarioServicio.crearPredeterminadaPara(changuero);
 
             PerfilPublico perfil = new PerfilPublico();
@@ -202,15 +195,13 @@ public class RegistroServicio {
                     ? String.join(",", dto.getRubros())
                     : "");
             perfilPublicoRepositorio.save(perfil);
-
-            // 🔐 Envío opcional de verificación (según el modal del front)
+            
             if (verificarAhora) {
                 tokenVerificacionServicio.eliminarTokensDeUsuario(changuero.getIdUsuario());
                 TokenVerificacion token = tokenVerificacionServicio.generarToken(changuero);
                 correoServicio.enviarCorreoVerificacion(changuero, token);
             }
-
-            // JWT
+            
             Map<String, Object> claims = new HashMap<>();
             claims.put("id", changuero.getIdUsuario());
             claims.put("nombreUsuario", changuero.getNombreUsuario());
@@ -224,8 +215,7 @@ public class RegistroServicio {
             throw new RuntimeException("Error en registro de changuero: " + e.getMessage());
         }
     }
-
-    // Mantener compatibilidad: si no te pasan el flag, asume false
+    
     public String registrarChanguero(RegistroChangueroDTO dto) {
         return registrarChanguero(dto, false);
     }

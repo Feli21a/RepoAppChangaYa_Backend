@@ -52,7 +52,6 @@ public class Denuncia {
     @Column(name = "estado", length = 50)
     private String estado;
 
-    // === Constructores ===
     public Denuncia() {}
 
     public Denuncia(Usuario denunciante, Usuario denunciado, Publicacion publicacion, Comentario comentario,
@@ -68,7 +67,6 @@ public class Denuncia {
         this.estado = estado;
     }
 
-    // === Getters y Setters ===
     public Long getIdDenuncia() { return idDenuncia; }
     public void setIdDenuncia(Long idDenuncia) { this.idDenuncia = idDenuncia; }
 

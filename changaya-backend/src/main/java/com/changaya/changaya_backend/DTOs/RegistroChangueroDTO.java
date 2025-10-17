@@ -4,7 +4,7 @@ import java.util.List;
 
 public class RegistroChangueroDTO {
 
-    // === Datos personales ===
+    // Datos personales
     private String cedula;
     private String nombre;
     private String apellido;
@@ -14,7 +14,7 @@ public class RegistroChangueroDTO {
     private String telefono;
     private boolean terminosAceptados;
 
-    // === Datos de acceso ===
+    // Datos de logueo
     private String nombreUsuario;
     private String email;
     private String contrasena;
@@ -39,7 +39,7 @@ public class RegistroChangueroDTO {
         this.rubros = rubros;
     }
 
-    // Getters y Setters
+    
     public String getCedula() {
         return cedula;
     }

@@ -42,7 +42,6 @@ public class HistorialChanga {
     @Column(name = "estado")
     private String estado;
 
-    // === Constructores ===
     public HistorialChanga() {}
 
     public HistorialChanga(Changa changa, Usuario usuario, Valoracion valoracion,
@@ -55,7 +54,6 @@ public class HistorialChanga {
         this.estado = estado;
     }
 
-    // === Getters y Setters ===
     public Long getIdHistorialChanga() { return idHistorialChanga; }
     public void setIdHistorialChanga(Long idHistorialChanga) { this.idHistorialChanga = idHistorialChanga; }
 

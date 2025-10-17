@@ -18,8 +18,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-// Filtro JWT que ignora rutas públicas y NO corta con 401 si el token es inválido.
-// Deja que Spring Security maneje el 401/403 en rutas protegidas.
+
 public class JWTAutenticacionFiltro extends OncePerRequestFilter {
 
     private final JWTServicio jwtServicio;
@@ -28,7 +27,7 @@ public class JWTAutenticacionFiltro extends OncePerRequestFilter {
         this.jwtServicio = jwtServicio;
     }
 
-    // Patrones públicos (coinciden con tu SecurityConfig)
+    // Patrones públicos
     private static final List<String> PUBLIC_PATHS = List.of(
             "/restablecer",
             "/restablecer/**",
@@ -49,8 +48,8 @@ public class JWTAutenticacionFiltro extends OncePerRequestFilter {
             "/api/imagenes/portfolio/**",
             "/api/imagenes/perfil/**",
             "/api/verificar",
-            "/api/chats/**", // ✅ agregado
-            "/ws/**" // ✅ agregado para WebSocket
+            "/api/chats/**", 
+            "/ws/**" 
     );
 
     private final AntPathMatcher matcher = new AntPathMatcher();
@@ -59,7 +58,7 @@ public class JWTAutenticacionFiltro extends OncePerRequestFilter {
     protected boolean shouldNotFilter(HttpServletRequest request) {
         final String path = request.getRequestURI();
 
-        // Ignorar preflight CORS
+        
         if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
             return true;
         }
@@ -85,7 +84,7 @@ public class JWTAutenticacionFiltro extends OncePerRequestFilter {
 
         final String authHeader = request.getHeader(HttpHeaders.AUTHORIZATION);
 
-        // Sin Authorization → dejar pasar (Security decidirá si requiere auth)
+        
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             chain.doFilter(request, response);
             return;
@@ -103,19 +102,12 @@ public class JWTAutenticacionFiltro extends OncePerRequestFilter {
                 SecurityContextHolder.getContext().setAuthentication(auth);
             }
 
-            // Evitar ClassCast (Integer vs Long)
             Number idNum = claims.get("id", Number.class);
-            if (idNum != null) {
-                System.out.println("🔐 Token verificado para usuario ID: " + idNum.longValue());
-            }
-            
-            System.out.println("🧩 Filtro JWT interceptando: " + request.getRequestURI());
-
-
-            chain.doFilter(request, response); // seguir cadena
+        
+            chain.doFilter(request, response); 
 
         } catch (Exception ex) {
-            // Token inválido: limpiar contexto y dejar continuar.
+            //Limpiar contexto y dejar continuar.
             SecurityContextHolder.clearContext();
             chain.doFilter(request, response);
         }

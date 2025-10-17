@@ -4,16 +4,14 @@ public class EstadoConexionDTO {
 
     private Long idUsuario;
     private Boolean estadoConexion;
-
-    // === Constructores ===
+    
     public EstadoConexionDTO() {}
 
     public EstadoConexionDTO(Long idUsuario, Boolean estadoConexion) {
         this.idUsuario = idUsuario;
         this.estadoConexion = estadoConexion;
     }
-
-    // === Getters y Setters ===
+    
     public Long getIdUsuario() {
         return idUsuario;
     }

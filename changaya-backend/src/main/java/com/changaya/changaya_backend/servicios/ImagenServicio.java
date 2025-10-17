@@ -36,21 +36,21 @@ public class ImagenServicio {
         Usuario usuario = usuarioRepositorio.findById(idUsuario)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
 
-        // 🔹 eliminar imagen anterior si existe
+    
         if (usuario.getImagenPerfil() != null) {
             Imagen anterior = usuario.getImagenPerfil();
             try {
                 String publicId = extraerPublicId(anterior.getUrl());
                 cloudinary.uploader().destroy(publicId, ObjectUtils.emptyMap());
             } catch (Exception e) {
-                System.out.println("❌ Error eliminando en Cloudinary: " + e.getMessage());
+                
             }
             usuario.setImagenPerfil(null);
             usuarioRepositorio.save(usuario);
             imagenRepositorio.delete(anterior);
         }
 
-        // 🔹 subir nueva
+        //subir nueva
         Map<?, ?> resultado = cloudinary.uploader().upload(archivo.getBytes(), ObjectUtils.emptyMap());
         String urlImagen = resultado.get("secure_url").toString();
 
@@ -71,7 +71,7 @@ public class ImagenServicio {
         Usuario usuario = usuarioRepositorio.findById(idUsuario)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
 
-        // ✅ Verificación de tipo de usuario
+        //Verificación de tipo de usuario
         if (!usuario.getRol().getNombre().equalsIgnoreCase("CHANGUERO")) {
             throw new RuntimeException("Solo los usuarios changueros pueden subir imágenes al portafolio.");
         }
@@ -103,14 +103,14 @@ public class ImagenServicio {
         return Optional.empty();
     }
 
-    // 🔍 Extraer el publicId desde la URL (para eliminar en Cloudinary)
+    //Extraer el publicId desde la URL
     private String extraerPublicId(String url) {
         try {
             String[] partes = url.split("/");
             String nombreConExtension = partes[partes.length - 1];
             return nombreConExtension.split("\\.")[0];
         } catch (Exception e) {
-            System.out.println("❌ Error al extraer publicId: " + url);
+            
             return "";
         }
     }

@@ -20,29 +20,24 @@ public class VerificacionControlador {
 
     @Autowired
     private UsuarioRepositorio usuarioRepositorio;
-
-    // en VerificacionControlador
+    
     @GetMapping("/verificar")
     public String verificarCuenta(@RequestParam("token") String token) {
         var tokenVerificacion = tokenVerificacionService.validarToken(token);
         if (tokenVerificacion == null) {
-            return "❌ El enlace de verificación es inválido o ha expirado.";
+            return "El enlace de verificación es inválido o ha expirado.";
         }
 
         var usuario = tokenVerificacion.getUsuario();
         if (Boolean.TRUE.equals(usuario.getVerificado())) {
-            return "✅ Tu cuenta ya estaba verificada.";
+            return "Tu cuenta ya estaba verificada.";
         }
 
         usuario.setVerificado(true);
         usuarioRepositorio.save(usuario);
-
-        // invalidar token
-        tokenVerificacionService.eliminar(tokenVerificacion.getId());
-
-        // opcional: redirigir al front en vez de texto
-        // return "redirect:" + frontendUrl + "/verificado?ok=1";
-        return "✅ Cuenta verificada correctamente. Ya podés iniciar sesión.";
+        
+        tokenVerificacionService.eliminar(tokenVerificacion.getId());       
+        return "Cuenta verificada correctamente. Ya podés iniciar sesión.";
     }
     
 

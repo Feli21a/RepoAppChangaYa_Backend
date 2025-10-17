@@ -24,18 +24,15 @@ public class SuscripcionVentaja {
 
     @Column(nullable = false)
     private String valor;
-
-    // === Constructor vacío ===
+    
     public SuscripcionVentaja() {}
 
-    // === Constructor completo ===
     public SuscripcionVentaja(Suscripcion suscripcion, Ventaja ventaja, String valor) {
         this.idSuscripcion = suscripcion;
         this.idVentaja = ventaja;
         this.valor = valor;
     }
-
-    // === Getters y Setters ===
+    
     public Suscripcion getSuscripcion() {
         return idSuscripcion;
     }

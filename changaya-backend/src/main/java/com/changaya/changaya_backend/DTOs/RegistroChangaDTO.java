@@ -15,18 +15,18 @@ public class RegistroChangaDTO {
 
     private BigDecimal presupuesto;
     private String estado;
-    private String tipoChanga; // "EXPRESS" o "TRADICIONAL"
+    private String tipoChanga; 
 
-    // ÚNICO CAMPO DE FECHA
+    
     private LocalDateTime fechaRealizacion;
 
-    // Campos opcionales según tipo
-    private Integer duracionEstimada; // Para Tradicional
+    
+    private Integer duracionEstimada; // Para Changa Tradicional
     
     public RegistroChangaDTO() {
     }
 
-    // Getters y Setters
+    
     public Long getIdUsuario() {
         return idUsuario;
     }

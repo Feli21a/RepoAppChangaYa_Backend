@@ -98,14 +98,10 @@ public class Usuario {
     @ManyToOne
     @JoinColumn(name = "id_rol", nullable = false)
     private Rol rol;
-
-    //@OneToMany(mappedBy = "usuario", cascade = CascadeType.ALL, orphanRemoval = true)
-    //private List<Changa> changas;
-    // === Constructor vacío ===
+    
     public Usuario() {
     }
-
-    // === Constructor completo ===
+    
     public Usuario(Long idUsuario, String cedula, String nombre, String apellido, String genero,
             LocalDate fechaNacimiento, String pais, String nombreUsuario, String email, String descripcionPerfil,
             String contrasena, String telefono, Boolean estadoConexion, String estadoDisponibilidad,
@@ -137,8 +133,7 @@ public class Usuario {
         this.configuracion = configuracion;
         this.valoracionesRecibidas = valoracionesRecibidas;
     }
-
-    // === Getters y Setters ===
+    
     public Long getIdUsuario() {
         return idUsuario;
     }

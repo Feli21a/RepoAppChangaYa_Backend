@@ -15,15 +15,13 @@ public class UsuarioDistintivoId implements Serializable {
     @Column(name = "id_distintivo")
     private Long idDistintivo;
 
-    // === Constructores ===
     public UsuarioDistintivoId() {}
 
     public UsuarioDistintivoId(Long idUsuario, Long idDistintivo) {
         this.idUsuario = idUsuario;
         this.idDistintivo = idDistintivo;
     }
-
-    // === Getters, Setters, equals y hashCode ===
+   
     public Long getIdUsuario() { return idUsuario; }
     public void setIdUsuario(Long idUsuario) { this.idUsuario = idUsuario; }
 

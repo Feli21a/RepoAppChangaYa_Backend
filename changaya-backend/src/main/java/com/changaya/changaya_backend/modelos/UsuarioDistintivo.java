@@ -18,8 +18,7 @@ public class UsuarioDistintivo {
     @MapsId("idDistintivo")
     @JoinColumn(name = "id_distintivo")
     private Distintivo distintivo;
-
-    // === Constructores ===
+ 
     public UsuarioDistintivo() {}
 
     public UsuarioDistintivo(Usuario usuario, Distintivo distintivo) {
@@ -27,8 +26,7 @@ public class UsuarioDistintivo {
         this.distintivo = distintivo;
         this.id = new UsuarioDistintivoId(usuario.getIdUsuario(), distintivo.getIdDistintivo());
     }
-
-    // === Getters y Setters ===
+    
     public UsuarioDistintivoId getId() { return id; }
     public void setId(UsuarioDistintivoId id) { this.id = id; }
 

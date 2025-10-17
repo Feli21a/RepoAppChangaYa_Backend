@@ -27,14 +27,12 @@ public class RecuperacionControladorContrasenia {
         return recuperacionServicio.iniciarRecuperacion(email);
     }
 
-    // ✅ APP (JSON)
     @PostMapping(value = "/restablecer/{token}", consumes = MediaType.APPLICATION_JSON_VALUE)
     public String actualizarContraseniaJson(@PathVariable String token,
                                             @RequestBody NuevaContrasenia nuevaContrasenia) {
         return recuperacionServicio.actualizarContrasenia(token, nuevaContrasenia);
     }
 
-    // ✅ PÁGINA WEB (FORM: application/x-www-form-urlencoded)
     @PostMapping(value = "/restablecer/{token}", consumes = MediaType.APPLICATION_FORM_URLENCODED_VALUE)
     public ResponseEntity<String> actualizarContraseniaForm(@PathVariable String token,
                                                             @RequestParam String nuevaContrasenia) {

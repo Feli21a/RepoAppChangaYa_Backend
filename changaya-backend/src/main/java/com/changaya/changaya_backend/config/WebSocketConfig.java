@@ -12,19 +12,19 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     @Override
     public void configureMessageBroker(MessageBrokerRegistry config) {
-        // 🔹 /topic → canales de salida (suscripciones)
-        // 🔹 /app → destinos de entrada (mensajes que envía el cliente)
+        //canales de salida (suscripciones)
+        //destinos de entrada (mensajes que envía el cliente)
         config.enableSimpleBroker("/topic");
         config.setApplicationDestinationPrefixes("/app");
     }
 
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
-        // ✅ Endpoint principal usado por Flutter: WebSocket nativo
+        //WebSocket nativo
         registry.addEndpoint("/ws/websocket")
                 .setAllowedOriginPatterns("*");
 
-        // ✅ Endpoint alternativo (solo para debug web o Postman)
+        //Endpoint alternativo (solo para Postman)
         registry.addEndpoint("/ws/websocket")
                 .setAllowedOriginPatterns("*")
                 .withSockJS();

@@ -47,10 +47,8 @@ public class Publicacion {
     @Column(name = "fecha_limite")
     private LocalDateTime fechaLimite;
 
-    // === Constructor vacío ===
     public Publicacion() {}
 
-    // === Constructor completo ===
     public Publicacion(Long id, Usuario usuario, String titulo, String descripcion,
                        LocalDateTime fechaPublicacion, String ubicacion,
                        Boolean visible, Changa changa, String estado, LocalDateTime fechaLimite) {
@@ -66,7 +64,6 @@ public class Publicacion {
         this.fechaLimite = fechaLimite;
     }
 
-    // === Getters y Setters ===
     public Long getIdPublicacion() { return idPublicacion; }
     public void setIdPublicacion(Long id) { this.idPublicacion = id; }
 

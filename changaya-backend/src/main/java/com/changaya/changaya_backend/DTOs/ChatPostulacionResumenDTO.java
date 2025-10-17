@@ -2,10 +2,6 @@ package com.changaya.changaya_backend.DTOs;
 
 import java.time.LocalDateTime;
 
-/**
- * DTO para representar los chats de postulaciones (temporales). Incluye
- * información del receptor, la changa asociada y el último mensaje.
- */
 public class ChatPostulacionResumenDTO {
 
     private Long idChatPostulacion;
@@ -36,7 +32,7 @@ public class ChatPostulacionResumenDTO {
         this.descripcionChanga = descripcionChanga;
     }
 
-    // === Getters & Setters ===
+    //Getters Setters
     public Long getIdChatPostulacion() {
         return idChatPostulacion;
     }

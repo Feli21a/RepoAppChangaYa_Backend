@@ -7,25 +7,21 @@ public class MensajeLeidoDTO {
     private Long idChat;
     private Long idUsuario;
     private List<Long> idsLeidos;
-
-    // 🔹 Constructor vacío (necesario para deserialización)
+    
     public MensajeLeidoDTO() {
     }
-
-    // 🔹 Constructor para idChat e idUsuario
+   
     public MensajeLeidoDTO(Long idChat, Long idUsuario) {
         this.idChat = idChat;
         this.idUsuario = idUsuario;
     }
-
-    // 🔹 ✅ Constructor completo (el que necesitás)
+    
     public MensajeLeidoDTO(Long idChat, Long idUsuario, List<Long> idsLeidos) {
         this.idChat = idChat;
         this.idUsuario = idUsuario;
         this.idsLeidos = idsLeidos;
     }
-
-    // 🔹 Getters y Setters
+    
     public Long getIdChat() {
         return idChat;
     }

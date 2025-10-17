@@ -66,7 +66,7 @@ public class Changa {
     @Column(columnDefinition = "TEXT")
     private String observaciones;
 
-    // === Getters y Setters ===
+    
     public Long getIdChanga() {
         return idChanga;
     }

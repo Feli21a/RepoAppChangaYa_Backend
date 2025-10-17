@@ -34,10 +34,8 @@ public class Log {
     @JoinColumn(name = "id_usuario")
     private Usuario usuario;
 
-    // === Constructor vacío ===
     public Log() {}
 
-    // === Constructor completo ===
     public Log(LocalDateTime fechaHora, String nivel, String origen, String mensaje, Usuario usuario) {
         this.fechaHora = fechaHora;
         this.nivel = nivel;
@@ -46,7 +44,6 @@ public class Log {
         this.usuario = usuario;
     }
 
-    // === Getters y Setters ===
     public Long getIdLog() {
         return idLog;
     }

@@ -23,7 +23,7 @@ public class ValoracionResponseDTO {
     private Long idReceptor;
     private String nombreUsuarioReceptor;
 
-    // === Getters y Setters ===
+    
     public Long getIdValoracion() {
         return idValoracion;
     }

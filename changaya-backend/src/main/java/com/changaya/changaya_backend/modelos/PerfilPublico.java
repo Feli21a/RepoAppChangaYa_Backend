@@ -33,18 +33,15 @@ public class PerfilPublico {
     @Column(name = "rubros")
     private String rubros; // Almacena "Electricista,Plomero" como string
 
-    // === Constructor vacío ===
     public PerfilPublico() {
     }
 
-    // === Constructor completo ===
     public PerfilPublico(Usuario usuario, String descripcion, BigDecimal promedioValoracion) {
         this.usuario = usuario;
         this.descripcion = descripcion;
         this.promedioValoracion = promedioValoracion;
     }
 
-    // === Getters y Setters ===
     public Long getIdPerfilPublico() {
         return idPerfilPublico;
     }

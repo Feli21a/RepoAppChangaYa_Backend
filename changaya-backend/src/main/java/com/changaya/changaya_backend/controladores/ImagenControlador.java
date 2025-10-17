@@ -25,7 +25,7 @@ public class ImagenControlador {
         this.imagenServicio = imagenServicio;
     }
 
-    // ✅ Perfil (reemplaza la existente si ya hay una)
+    //Perfil (reemplaza la existente si ya hay una)
     @PostMapping("/perfil/{idUsuario}")
     public ResponseEntity<String> subirImagenPerfil(@PathVariable Long idUsuario,
             @RequestParam("archivo") MultipartFile archivo) {
@@ -33,12 +33,11 @@ public class ImagenControlador {
             Imagen imagen = imagenServicio.subirImagenPerfil(idUsuario, archivo);
             return ResponseEntity.ok(imagen.getUrl());
         } catch (IOException e) {
-            e.printStackTrace();
             return ResponseEntity.internalServerError().body("Error al subir la imagen de perfil");
         }
     }
 
-    // ✅ Portfolio (puede agregar varias)
+    //Portfolio (puede agregar varias)
     @PostMapping("/portfolio/{idUsuario}")
     public ResponseEntity<String> subirImagenPortfolio(@PathVariable Long idUsuario,
             @RequestParam("archivo") MultipartFile archivo,
@@ -47,7 +46,6 @@ public class ImagenControlador {
             Imagen imagen = imagenServicio.subirImagenPortafolio(idUsuario, archivo, descripcion);
             return ResponseEntity.ok(imagen.getUrl());
         } catch (IOException e) {
-            e.printStackTrace();
             return ResponseEntity.internalServerError().body("Error al subir imagen al portafolio");
         }
     }
@@ -57,7 +55,7 @@ public class ImagenControlador {
         return ResponseEntity.ok(imagenServicio.obtenerImagenesPortafolio(idUsuario));
     }
 
-    // ✅ Nuevo: obtener url de imagen de perfil
+    //Obtener url de imagen de perfil
     @GetMapping("/perfil/{idUsuario}")
     public ResponseEntity<String> obtenerImagenPerfil(@PathVariable Long idUsuario) {
         return imagenServicio.obtenerImagenPerfil(idUsuario)

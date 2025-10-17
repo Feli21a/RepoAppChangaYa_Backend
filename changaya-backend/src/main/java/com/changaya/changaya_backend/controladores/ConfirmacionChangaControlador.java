@@ -20,12 +20,6 @@ import com.changaya.changaya_backend.repositorios.ChatRepositorio;
 import com.changaya.changaya_backend.repositorios.ConfirmacionChangaRepositorio;
 import com.changaya.changaya_backend.servicios.ConfirmacionChangaServicio;
 
-/**
- * Controlador WebSocket y REST para manejar la confirmación de changas.
- *
- * - WebSocket: /app/chats/{idChat}/confirmacion - REST:
- * /api/chats/{idChat}/confirmacion
- */
 @Controller
 @RequestMapping("/api/chats")
 public class ConfirmacionChangaControlador {
@@ -43,10 +37,8 @@ public class ConfirmacionChangaControlador {
         this.confirmacionRepo = confirmacionRepo;
     }
 
-    /**
-     * 🔹 Endpoint REST para obtener el estado actual de la confirmación. Se
-     * utiliza al abrir el chat para mostrar el estado persistido.
-     */
+    
+     //obtener el estado actual de la confirmación.
     @GetMapping("/{idChat}/confirmacion")
     public ResponseEntity<Map<String, Object>> obtenerEstadoConfirmacion(@PathVariable Long idChat) {
         Chat chat = chatRepo.findById(idChat)
@@ -80,12 +72,6 @@ public class ConfirmacionChangaControlador {
         return ResponseEntity.ok().build();
     }
 
-    /**
-     * 🔹 Endpoint WebSocket (STOMP) Flutter enviará mensajes a
-     * /app/chats/{idChat}/confirmacion
-     *
-     * Ejemplo del payload esperado: { "idRemitente": 5, "acepta": true }
-     */
     @MessageMapping("/chats/{idChat}/confirmacion")
     public void confirmarChanga(
             @DestinationVariable Long idChat,

@@ -5,10 +5,6 @@ import java.time.LocalDateTime;
 import com.changaya.changaya_backend.enums.TipoMensaje;
 import com.changaya.changaya_backend.modelos.Mensaje;
 
-/**
- * DTO para enviar mensajes del chat hacia el frontend (Flutter) Incluye
- * información esencial como tipo de mensaje, estado y contenido.
- */
 public class MensajeDTO {
 
     private Long idMensaje;
@@ -16,13 +12,10 @@ public class MensajeDTO {
     private String contenido;
     private LocalDateTime fechaEnvio;
     private Boolean leido;
-    private String tipoChat; // "CHANGA" o "POSTULACION"
+    private String tipoChat; 
     private String estadoEntrega;
-    private String tipoMensaje; // 👈 NUEVO: tipo de mensaje (MENSAJE, CONFIRMACION_CHANGA, etc.)
-
-    // =============================================================
-    // 🧱 Constructores
-    // =============================================================
+    private String tipoMensaje; 
+   
     public MensajeDTO(Long idMensaje,
             Long idRemitente,
             String contenido,
@@ -40,10 +33,7 @@ public class MensajeDTO {
         this.estadoEntrega = estadoEntrega;
         this.tipoMensaje = tipoMensaje;
     }
-
-    /**
-     * Constructor directo desde entidad Mensaje
-     */
+   
     public MensajeDTO(Mensaje mensaje) {
         this.idMensaje = mensaje.getIdMensaje();
         this.idRemitente = mensaje.getRemitente() != null ? mensaje.getRemitente().getIdUsuario() : null;
@@ -56,10 +46,7 @@ public class MensajeDTO {
                 ? mensaje.getTipoMensaje().name()
                 : TipoMensaje.MENSAJE.name();
     }
-
-    // =============================================================
-    // 🔹 Getters y Setters
-    // =============================================================
+   
     public Long getIdMensaje() {
         return idMensaje;
     }

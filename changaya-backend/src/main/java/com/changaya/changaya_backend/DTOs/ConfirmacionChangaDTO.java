@@ -24,7 +24,7 @@ public class ConfirmacionChangaDTO {
         this.fechaCreacion = c.getFechaCreacion();
     }
 
-    // Getters
+    // Getters Set
     public Long getIdConfirmacion() {
         return idConfirmacion;
     }

@@ -25,7 +25,7 @@ public class SeguridadConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                // ✅ Endpoints públicos (no requieren autenticación)
+                //Endpoints públicos (no requieren autenticación)
                 .requestMatchers(
                         "/api/**",
                         "/api/usuarios/registro/**",
@@ -43,24 +43,24 @@ public class SeguridadConfig {
                         "/api/distintivo/verificado/**",
                         "/api/estado-conexion/**",
                         "/api/estado-disponibilidad/actualizar",
-                        "/api/chatgpt/**",
+                        "/api/chatgpt/**", //No me borren este pls
                         "/api/valoraciones/**",
-                        "/api/chats/**",// 🔓 Chat público (por ahora sin restricción)
+                        "/api/chats/**",
                         "/api/chatPostulacion/**", 
                         "/ws/**", // WebSocket handshake
                         "/restablecer/**"
                 ).permitAll().requestMatchers("/api/changas/**").permitAll()
-                // ✅ Endpoints restringidos a roles (si querés mantenerlo)
+                //Endpoints restringidos a roles
                 .requestMatchers("/api/valoraciones/ia/**").hasAnyRole("CLIENTE", "CHANGUERO")
-                // ✅ GET del perfil público y privado (lo usás en UsuarioServicio)
+                // GET del perfil público y privado 
                 .requestMatchers(HttpMethod.GET, "/api/usuarios/perfil").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/perfiles/publico/**").permitAll()
-                // ✅ Permitir preflight de CORS
+                // Permitir preflight de CORS
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                // 🔒 Todo lo demás requiere autenticación
+                //Todo lo demás requiere autenticación
                 .anyRequest().authenticated()
                 )
-                // ✅ Filtro JWT para las rutas protegidas
+                //Filtro JWT para las rutas protegidas
                 .addFilterBefore(new JWTAutenticacionFiltro(jwtServicio), UsernamePasswordAuthenticationFilter.class)
                 .formLogin(form -> form.disable())
                 .httpBasic(httpBasic -> httpBasic.disable());

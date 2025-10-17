@@ -39,9 +39,7 @@ public class ChatServicio {
         this.messagingTemplate = messagingTemplate;
     }
 
-    /* ============================================================
-       🧩 CREAR CHAT SI NO EXISTE
-     ============================================================ */
+    //Crear chat si no existe (al asignar changuero)
     @Transactional
     public Chat crearChatSiNoExiste(Changa changa) {
         if (changa.getChangueroAsignado() == null) {
@@ -99,10 +97,7 @@ public class ChatServicio {
         );
     }
 
-
-    /* ============================================================
-   💬 ENVÍO POR WEBSOCKET (Tiempo real)
- ============================================================ */
+        //webSocket
     @Transactional
     public MensajeDTO enviarMensajeWebSocket(Long idChat, Long idRemitente, String contenido) {
         Usuario remitente = usuarioRepositorio.findById(idRemitente)
@@ -119,13 +114,12 @@ public class ChatServicio {
             throw new RuntimeException("Usuario no autorizado en este chat");
         }
 
-        // 🆕 Mensaje con tipo (por defecto: MENSAJE)
         Mensaje mensaje = new Mensaje(chat, remitente, contenido, "ENTREGADO");
         mensaje.setTipoMensaje(TipoMensaje.MENSAJE);
 
         Mensaje guardado = mensajeRepositorio.save(mensaje);
 
-        // ✅ Construimos manualmente el DTO (más control y compatibilidad con frontend)
+        //Constru manualmente el DTO (más control y compatibilidad con frontend)
         MensajeDTO dto = new MensajeDTO(
                 guardado.getIdMensaje(),
                 guardado.getRemitente().getIdUsuario(),
@@ -134,13 +128,13 @@ public class ChatServicio {
                 guardado.getLeido(),
                 "CHANGA",
                 guardado.getEstadoEntrega(),
-                guardado.getTipoMensaje().name() // 👈 nuevo campo tipoMensaje
+                guardado.getTipoMensaje().name()
         );
 
-        // 📡 Notificar al canal del chat (en tiempo real)
+        
         messagingTemplate.convertAndSend("/topic/chat/" + idChat, dto);
 
-        // 🔁 Actualizar los listados de chats de ambos usuarios
+        //Actualizar los listados de chats de ambos usuarios
         ChatResumenDTO resumenCliente = construirResumenChat(chat, chat.getCliente().getIdUsuario());
         ChatResumenDTO resumenChanguero = construirResumenChat(chat, chat.getChanguero().getIdUsuario());
 
@@ -150,9 +144,9 @@ public class ChatServicio {
         return dto;
     }
 
-    /* ============================================================
-       👁️ MARCAR MENSAJES COMO LEÍDOS
-     ============================================================ */
+    
+        //MARCAR MENSAJES COMO LEÍDOS
+     
     @Transactional
     public List<Long> marcarMensajesComoLeidos(Long idChat, Long idUsuario) {
         Chat chat = chatRepositorio.findById(idChat)
@@ -172,7 +166,7 @@ public class ChatServicio {
         });
         mensajeRepositorio.saveAll(noLeidos);
 
-        // 🔔 Notificar actualización de estado
+        // Notificar actualización de estado
         noLeidos.forEach(m -> {
             MensajeDTO dto = new MensajeDTO(
                     m.getIdMensaje(),
@@ -182,7 +176,7 @@ public class ChatServicio {
                     true,
                     "CHANGA",
                     "LEIDO",
-                    m.getTipoMensaje() != null ? m.getTipoMensaje().name() : TipoMensaje.MENSAJE.name() // ✅ agregado tipoMensaje
+                    m.getTipoMensaje() != null ? m.getTipoMensaje().name() : TipoMensaje.MENSAJE.name()
             );
             messagingTemplate.convertAndSend("/topic/chat/" + idChat, dto);
         });
@@ -190,9 +184,7 @@ public class ChatServicio {
         return noLeidos.stream().map(Mensaje::getIdMensaje).collect(Collectors.toList());
     }
 
-    /* ============================================================
-       📜 OBTENER MENSAJES DE UN CHAT
-     ============================================================ */
+    
     public List<MensajeDTO> obtenerMensajes(Long idChat) {
         return mensajeRepositorio.findByChat_IdChatOrderByFechaEnvioAsc(idChat)
                 .stream()
@@ -204,14 +196,12 @@ public class ChatServicio {
                 m.getLeido(),
                 m.getChat() != null ? "CHANGA" : "POSTULACION",
                 m.getEstadoEntrega(),
-                m.getTipoMensaje() != null ? m.getTipoMensaje().name() : TipoMensaje.MENSAJE.name() // ✅ agregado tipoMensaje
+                m.getTipoMensaje() != null ? m.getTipoMensaje().name() : TipoMensaje.MENSAJE.name()
         ))
                 .collect(Collectors.toList());
     }
 
-    /* ============================================================
-       📋 LISTAR CHATS DE UN USUARIO
-     ============================================================ */
+    
     public List<ChatResumenDTO> listarChatsPorUsuario(Long idUsuario) {
         Usuario usuario = usuarioRepositorio.findById(idUsuario)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
@@ -249,9 +239,7 @@ public class ChatServicio {
         }).collect(Collectors.toList());
     }
 
-    /* ============================================================
-       🔍 OBTENER CHAT POR ID / CHANGA
-     ============================================================ */
+    
     public Chat obtenerChat(Long idChat) {
         return chatRepositorio.findById(idChat)
                 .orElseThrow(() -> new RuntimeException("Chat no encontrado"));
@@ -290,9 +278,7 @@ public class ChatServicio {
         );
     }
 
-    /* ============================================================
-       ⚙️ UTILIDAD INTERNA
-     ============================================================ */
+    
     private ChatResumenDTO construirResumenChat(Chat chat, Long idUsuario) {
         Usuario receptor = chat.getCliente().getIdUsuario().equals(idUsuario)
                 ? chat.getChanguero()
@@ -321,9 +307,8 @@ public class ChatServicio {
         );
     }
 
-    /* ============================================================
-       🗑️ ELIMINAR / DESHABILITAR CHAT
-     ============================================================ */
+    
+     
     @Transactional
     public void eliminarChat(Long idChat) {
         Chat chat = chatRepositorio.findById(idChat)

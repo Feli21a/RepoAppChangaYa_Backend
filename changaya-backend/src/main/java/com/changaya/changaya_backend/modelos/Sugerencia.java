@@ -35,7 +35,6 @@ public class Sugerencia {
     @Column(name = "estado", length = 50)
     private String estado;
 
-    // === Constructores ===
     public Sugerencia() {}
 
     public Sugerencia(Usuario usuario, String asunto, String descripcion,
@@ -47,7 +46,6 @@ public class Sugerencia {
         this.estado = estado;
     }
 
-    // === Getters y Setters ===
     public Long getIdSugerencia() { return idSugerencia; }
     public void setIdSugerencia(Long idSugerencia) { this.idSugerencia = idSugerencia; }
 

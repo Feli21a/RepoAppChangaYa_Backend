@@ -36,7 +36,7 @@ public class ChangaTradicional {
     @OnDelete(action = OnDeleteAction.CASCADE)
     private List<Postulacion> postulaciones;
 
-    // === Constructores ===
+  
     public ChangaTradicional() {
     }
 
@@ -45,7 +45,7 @@ public class ChangaTradicional {
         this.fechaInicioEstimada = fechaInicioEstimada;
     }
 
-    // === Getters y Setters ===
+    
     public Long getIdChangaTradicional() {
         return idChangaTradicional;
     }

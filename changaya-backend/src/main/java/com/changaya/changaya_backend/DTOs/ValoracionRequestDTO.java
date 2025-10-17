@@ -12,7 +12,7 @@ public class ValoracionRequestDTO {
     private int comunicacion;
     private boolean recomendado;
 
-    // Getters y Setters
+    
     public Long getIdEmisor() {
         return idEmisor;
     }

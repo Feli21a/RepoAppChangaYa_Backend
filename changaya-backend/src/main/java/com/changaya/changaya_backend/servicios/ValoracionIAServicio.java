@@ -25,7 +25,7 @@ public class ValoracionIAServicio {
     public PreguntaIARespuestaDTO generarPreguntasExtra(ValoracionIASolicitudDTO dto) {
         StringBuilder negativos = new StringBuilder();
 
-        // 🔹 1. Detectar dimensiones débiles (menor a 3)
+        // 1. Detectar dimensiones débiles (menor a 3)
         if (dto.getCalidadTrabajo() < 3) {
             negativos.append("- calidad de trabajo\n");
         }
@@ -36,7 +36,7 @@ public class ValoracionIAServicio {
             negativos.append("- comunicación\n");
         }
 
-        // 🔹 2. Detectar comentarios poco informativos (cortos o genéricos)
+        // 2. Detectar comentarios poco informativos (cortos o genéricos)
         String comentario = dto.getComentario() == null ? "" : dto.getComentario().trim().toLowerCase();
         boolean comentarioPobre = comentario.isEmpty()
                 || comentario.length() < 10
@@ -53,14 +53,14 @@ public class ValoracionIAServicio {
             return vacio;
         }
 
-        // 🔹 3. Prompt mejorado
+        // Prompt mejorado
         String prompt = """
     El usuario dio bajas puntuaciones o brindó un comentario poco informativo:
     %s
 
     Genera MÁXIMO TRES preguntas adicionales en formato JSON para profundizar en los puntos débiles.
 
-    ⚠️ IMPORTANTE:
+    IMPORTANTE:
     - Si el comentario es muy corto o no describe bien la experiencia, genera preguntas generales para comprender mejor su percepción.
     - Si hay dimensiones específicas con bajo puntaje (menor a 3), enfoca las preguntas en esas dimensiones.
     - Las preguntas deben ser claras, accionables y no binarias ("sí/no").
@@ -86,9 +86,9 @@ public class ValoracionIAServicio {
         }
     }
 
-    /**
-     * Genera un resumen final de la valoración con IA.
-     */
+    
+     // Genera un resumen final de la valoración con IA.
+     
     public ValoracionIAResultadoDTO generarValoracion(ValoracionIASolicitudDTO dto) {
         StringBuilder extras = new StringBuilder();
         if (dto.getRespuestasExtra() != null && !dto.getRespuestasExtra().isEmpty()) {

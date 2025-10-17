@@ -47,12 +47,12 @@ public class PerfilPublicoServicio {
                 ? List.of(perfil.getRubros().split(","))
                 : List.of();
 
-        // 🧮 Calcular edad
+        // Calcular edad
         int edad = usuario.getFechaNacimiento() != null
                 ? Period.between(usuario.getFechaNacimiento(), LocalDate.now()).getYears()
                 : 0;
 
-        // 🌎 Obtener país
+        // Obtener país
         String pais = usuario.getPais() != null ? usuario.getPais() : "-";
         String urlImagenPerfil = imagenRepositorio
                 .findByUsuarioIdUsuarioAndTipo(idUsuario, TipoImagen.PERFIL)
@@ -84,5 +84,5 @@ public class PerfilPublicoServicio {
 
     }
 
-    // Métodos futuros: actualizarPerfilPublico, crearPerfilPublico, etc.
+    
 }

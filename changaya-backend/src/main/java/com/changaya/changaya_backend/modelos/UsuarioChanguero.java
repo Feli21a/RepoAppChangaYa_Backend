@@ -13,7 +13,7 @@ import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "usuario_changuero")
-@PrimaryKeyJoinColumn(name = "id_usuario") // comparte la PK con Usuario
+@PrimaryKeyJoinColumn(name = "id_usuario") 
 public class UsuarioChanguero extends Usuario {
 
     @Column(name = "changas_realizadas")

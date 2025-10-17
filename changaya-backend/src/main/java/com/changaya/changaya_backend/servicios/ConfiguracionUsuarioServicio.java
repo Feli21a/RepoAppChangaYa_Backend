@@ -29,7 +29,7 @@ public ConfiguracionUsuario crearPredeterminadaPara(Usuario usuario) {
             ConfiguracionUsuario cfg = new ConfiguracionUsuario();
             cfg.setUsuario(usuario);
 
-            // Defaults iniciales (ajustables):
+            // Defaults iniciales (puse lo que me parecío, lo podemos cambiar):
             cfg.setNotificacionesEmail(false);
             cfg.setNotificacionesPush(false);
             cfg.setRadioGeolocalizacion(10); // p.ej. 10 km

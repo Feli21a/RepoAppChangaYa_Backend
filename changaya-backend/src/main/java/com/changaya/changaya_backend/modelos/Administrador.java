@@ -29,10 +29,10 @@ public class Administrador {
     @Column(name = "fecha_asignacion")
     private LocalDateTime fechaAsignacion;
 
-    // === Constructor vacío ===
+    
     public Administrador() {}
 
-    // === Constructor completo ===
+    
     public Administrador(Long id, Usuario usuario, Boolean activo, LocalDateTime fechaAsignacion) {
         this.idAdministrador = id;
         this.usuario = usuario;
@@ -40,7 +40,7 @@ public class Administrador {
         this.fechaAsignacion = fechaAsignacion;
     }
 
-    // === Getters y Setters ===
+    
     public Long getIdAdministrador() {
         return idAdministrador;
     }

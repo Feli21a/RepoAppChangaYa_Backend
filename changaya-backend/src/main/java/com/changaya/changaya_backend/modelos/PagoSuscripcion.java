@@ -40,10 +40,8 @@ public class PagoSuscripcion {
     @Column(name = "metodo_pago")
     private String metodoPago;
 
-    // === Constructor vacío ===
     public PagoSuscripcion() {}
 
-    // === Constructor completo ===
     public PagoSuscripcion(Long id, Usuario usuario, Suscripcion suscripcion,
                            LocalDateTime fechaPago, BigDecimal monto,
                            String estado, String metodoPago) {
@@ -56,7 +54,6 @@ public class PagoSuscripcion {
         this.metodoPago = metodoPago;
     }
 
-    // === Getters y Setters ===
     public Long getIdPagoSuscripcion() { return idPagoSuscripcion; }
     public void setIdPagoSuscripcion(Long id) { this.idPagoSuscripcion = id; }
 

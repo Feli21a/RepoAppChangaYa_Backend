@@ -37,7 +37,6 @@ public class Notificacion {
         this.tipo = tipo;
     }
 
-    // Getters y setters...
     public Long getIdNotificacion() {
         return idNotificacion;
     }

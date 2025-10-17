@@ -31,26 +31,25 @@ public class RecuperacionServicioContrasenia {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
-    // 👉 Usamos SOLO el enlace web (clickeable desde PC / cualquier navegador)
+    
     @Value("${app.link.reset-web-base}")
     private String resetWebBase;
 
     private static final String RESPUESTA_GENERICA =
             "Si el correo existe, enviamos un enlace para restablecer la contraseña.";
 
-    // Paso 1: Generar/actualizar token y enviar correo (respuesta siempre genérica)
+    
     @Transactional
     public String iniciarRecuperacion(String email) {
         Optional<Usuario> optUsuario = usuarioRepositorio.findByEmail(email);
 
         if (optUsuario.isEmpty()) {
-            // No revelar si el correo existe
+            // No se revela si el correo existe
             return RESPUESTA_GENERICA;
         }
 
         Usuario usuario = optUsuario.get();
-
-        // Reutilizar token existente o crear uno nuevo
+        
         TokenRecuperacion tokenRec = tokenRepo.findByUsuario(usuario)
                 .orElseGet(() -> {
                     TokenRecuperacion t = new TokenRecuperacion();
@@ -62,8 +61,7 @@ public class RecuperacionServicioContrasenia {
         tokenRec.setToken(token);
         tokenRec.setFechaExpiracion(LocalDateTime.now().plusHours(24));
         tokenRepo.save(tokenRec);
-
-        // Enlace web: https://changaya.app/restablecer/<token>
+        
         String enlaceWeb = resetWebBase.endsWith("/")
                 ? resetWebBase + token
                 : resetWebBase + "/" + token;
@@ -82,7 +80,7 @@ public class RecuperacionServicioContrasenia {
         return RESPUESTA_GENERICA;
     }
 
-    // Paso 2: Usar el token para cambiar la contraseña
+    
     @Transactional
     public String actualizarContrasenia(String token, NuevaContrasenia nuevaContrasenia) {
         Optional<TokenRecuperacion> tokenOpt = tokenRepo.findByToken(token);

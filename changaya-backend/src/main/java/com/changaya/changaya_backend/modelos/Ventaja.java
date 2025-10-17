@@ -22,11 +22,9 @@ public class Ventaja {
     private String descripcion;
 
     private String tipo;
-
-    // === Constructor vacío requerido por JPA ===
+   
     public Ventaja() {}
-
-    // === Constructor con todos los campos ===
+  
     public Ventaja(Long id, String nombre, String descripcion, String tipo) {
         this.idVentaja = id;
         this.nombre = nombre;
@@ -34,7 +32,7 @@ public class Ventaja {
         this.tipo = tipo;
     }
 
-    // === Getters y Setters ===
+    
     public Long getIdVentaja() {
         return idVentaja;
     }

@@ -15,7 +15,7 @@ import io.jsonwebtoken.security.Keys;
 @Service
 public class JWTServicio {
 
-    // Clave secreta (debería ir en application.properties luego)
+    // Clave secreta (debería ir en application.properties desp)
     private static final SecretKey SECRET_KEY = Keys.secretKeyFor(SignatureAlgorithm.HS256);
 
     // Expira en 24 horas
@@ -39,7 +39,7 @@ public class JWTServicio {
                 .getBody();
     }
 
-    // === Nuevo método para extraer email (subject) ===
+    //extraer email
     public String extraerEmail(String token) {
         Claims claims = validarTokenYObtenerClaims(token);
         return claims.getSubject(); // El email guardado como subject

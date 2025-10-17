@@ -31,7 +31,7 @@ public class ReenvioVerificacionServicio {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado"));
 
         if (Boolean.TRUE.equals(u.getVerificado())) {
-            return; // opcional: lanzar 409
+            return; 
         }
         tokenSrv.eliminarTokensDeUsuario(u.getIdUsuario());
         TokenVerificacion token = tokenSrv.generarToken(u);

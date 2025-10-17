@@ -25,17 +25,17 @@ public class ChangaExpress {
     @Column(name = "fecha_realizacion", nullable = false)
     private LocalDateTime fechaRealizacion;
 
-    // Constructor vacío
+    
     public ChangaExpress() {
     }
 
-    // Constructor con campos
+    
     public ChangaExpress(Changa changa, LocalDateTime fechaRealizacion) {
         this.changa = changa;
         this.fechaRealizacion = fechaRealizacion;
     }
 
-    // Getters y setters
+
     public Long getIdChangaExpress() {
         return idChangaExpress;
     }

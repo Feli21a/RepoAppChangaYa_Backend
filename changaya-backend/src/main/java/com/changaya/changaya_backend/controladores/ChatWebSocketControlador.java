@@ -24,29 +24,24 @@ public class ChatWebSocketControlador {
     @Autowired
     private ChatServicio chatServicio;
 
-    // Endpoint WebSocket: /app/chat/{idChat}/send
+    // Endpoint WebSocket
     @MessageMapping("/chat/{idChat}/send")
     public void recibirMensaje(@DestinationVariable Long idChat, @Payload EnviarMensajeRequest request) {
         MensajeDTO mensajeGuardado = chatServicio.enviarMensajeWebSocket(idChat, request.getIdRemitente(), request.getContenido());
 
-        // Publicar a todos los suscriptores del chat
+        //Publicar a todos los suscriptores del chat
         messagingTemplate.convertAndSend("/topic/chat/" + idChat, mensajeGuardado);
     }
 
-    // 👁️‍🗨️ Marcar mensajes como leídos
+    //Marcar mensajes como leidos
     @MessageMapping("/chat/{idChat}/leidos")
     public void marcarMensajesLeidos(@DestinationVariable Long idChat, @Payload MensajeLeidoDTO request) {
-        System.out.println("👁️‍🗨️ WS recibido: marcar leídos chat " + idChat + " usuario " + request.getIdUsuario());
+        
 
-        // 📦 Actualizar mensajes en BD y obtener los IDs de los mensajes que cambiaron
+        //Actualizar mensajes en BD y obtener los IDs de los mensajes que cambiaron
         List<Long> idsLeidos = chatServicio.marcarMensajesComoLeidos(idChat, request.getIdUsuario());
 
-        if (idsLeidos.isEmpty()) {
-            System.out.println("ℹ️ No hay mensajes para marcar como leídos");
-            return;
-        }
-
-        // 📤 Notificar a ambos usuarios
+        //Notificar a ambos usuarios
         Chat chat = chatServicio.obtenerChat(idChat);
         Long idOtro = chat.getCliente().getIdUsuario().equals(request.getIdUsuario())
                 ? chat.getChanguero().getIdUsuario()
@@ -55,13 +50,12 @@ public class ChatWebSocketControlador {
         MensajeLeidoDTO dto = new MensajeLeidoDTO(idChat, request.getIdUsuario());
         dto.setIdsLeidos(idsLeidos);
 
-        // 🔄 Notificar al receptor (actual chat abierto)
+        //Notificar al receptor (actual chat abierto)
         messagingTemplate.convertAndSend("/topic/chat/" + idChat, dto);
 
-        // 🔔 Notificar al otro usuario (para actualizar lista de chats)
+        //Notificar al otro usuario (para actualizar lista de chats)
         messagingTemplate.convertAndSend("/topic/chats/" + idOtro, dto);
 
-        System.out.println("✅ Mensajes marcados como leídos: " + idsLeidos.size() + " notificado a usuario " + idOtro);
     }
 
 }

@@ -28,7 +28,6 @@ public class Distintivo {
     @Column(name = "tipo")
     private String tipo;
 
-    // === Constructores ===
     public Distintivo() {}
 
     public Distintivo(String nombre, String descripcion, String iconoUrl, String tipo) {
@@ -38,7 +37,6 @@ public class Distintivo {
         this.tipo = tipo;
     }
 
-    // === Getters y Setters ===
     public Long getIdDistintivo() { return idDistintivo; }
     public void setIdDistintivo(Long idDistintivo) { this.idDistintivo = idDistintivo; }
 

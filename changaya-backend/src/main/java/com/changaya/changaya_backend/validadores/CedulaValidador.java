@@ -10,7 +10,7 @@ public class CedulaValidador implements ConstraintValidator<CedulaValida, String
         return validarCedulaUruguaya(cedula);
     }
 
-    // Método reutilizable para validar cédula uruguaya
+    
     public static boolean validarCedulaUruguaya(String cedula) {
         if (cedula == null) return false;
         cedula = cedula.replaceAll("[^0-9]", "");

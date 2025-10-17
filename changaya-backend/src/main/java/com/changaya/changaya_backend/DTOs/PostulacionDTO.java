@@ -8,9 +8,9 @@ public class PostulacionDTO {
     private String fotoPerfilUrl;
     private Double valoracionPromedio; // promedio de valoraciones que recibió el changuero
     private String estado;
-    private Long idChat; // 👈 nuevo
+    private Long idChat; 
 
-    // === Constructor ===
+    
     public PostulacionDTO(Long idPostulacion, Long idUsuarioChanguero, String nombreUsuario, String fotoPerfilUrl, Double valoracionPromedio, String estado, Long idChat) { // 👈 nuevo
         this.idPostulacion = idPostulacion;
         this.idUsuarioChanguero = idUsuarioChanguero;
@@ -18,10 +18,10 @@ public class PostulacionDTO {
         this.fotoPerfilUrl = fotoPerfilUrl;
         this.valoracionPromedio = valoracionPromedio;
         this.estado = estado;
-        this.idChat = idChat; // 👈 nuevo
+        this.idChat = idChat; 
     }
 
-    // === Getters y Setters ===
+    
     public Long getIdPostulacion() {
         return idPostulacion;
     }

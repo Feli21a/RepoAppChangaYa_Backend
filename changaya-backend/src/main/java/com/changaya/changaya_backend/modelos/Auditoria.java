@@ -42,10 +42,10 @@ public class Auditoria {
     @JoinColumn(name = "id_usuario")
     private Usuario usuario;
 
-    // === Constructor vacío ===
+    
     public Auditoria() {}
 
-    // === Constructor completo ===
+    
     public Auditoria(LocalDateTime fechaHora, String nombreTabla, Long idRegistroAfectado,
                      String tipoOperacion, String datosAntiguos, String datosNuevos, Usuario usuario) {
         this.fechaHora = fechaHora;
@@ -57,7 +57,7 @@ public class Auditoria {
         this.usuario = usuario;
     }
 
-    // === Getters y Setters ===
+    
     public Long getIdAuditoria() {
         return idAuditoria;
     }

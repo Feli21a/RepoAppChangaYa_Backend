@@ -17,7 +17,7 @@ public class ChangaResumenDTO {
     private LocalDateTime fechaPublicacion;
     private Long idUsuarioCreador;
 
-    // Constructor completo
+    //Constructor completo
     public ChangaResumenDTO(Long idChanga, String titulo, String descripcion, String creadorChanga, String tipoChanga, String rubro,
             String ubicacion, BigDecimal presupuesto, LocalDateTime fechaPublicacion, String estado, Long idUsuarioCreador) {
         this.idChanga = idChanga;

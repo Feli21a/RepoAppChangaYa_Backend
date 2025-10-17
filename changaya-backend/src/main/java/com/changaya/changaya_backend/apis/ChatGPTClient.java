@@ -42,15 +42,15 @@ public class ChatGPTClient {
                     .bodyToMono(String.class)
                     .block();
 
-            // 🔹 Parsear JSON para extraer solo el texto
+            //Parsear JSON
             ObjectMapper mapper = new ObjectMapper();
             JsonNode root = mapper.readTree(response);
             return root.path("choices").get(0).path("message").path("content").asText();
 
         } catch (WebClientResponseException.TooManyRequests e) {
-            return "⚠️ Error: Demasiadas peticiones a la API de OpenAI. Intenta de nuevo en unos segundos.";
+            return "Error: Demasiadas peticiones a la API de OpenAI. Intenta de nuevo en unos segundos.";
         } catch (Exception e) {
-            return "⚠️ Error inesperado: " + e.getMessage();
+            return "Error inesperado: " + e.getMessage();
         }
     }
 }

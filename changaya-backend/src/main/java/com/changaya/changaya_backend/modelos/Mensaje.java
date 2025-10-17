@@ -29,7 +29,7 @@ public class Mensaje {
     private Chat chat;
 
     @ManyToOne
-    @JoinColumn(name = "id_chat_postulacion", nullable = true) // ✅ explícito
+    @JoinColumn(name = "id_chat_postulacion", nullable = true)
     private ChatPostulacion chatPostulacion;
 
     @ManyToOne
@@ -83,7 +83,6 @@ public class Mensaje {
         this.tipoMensaje = TipoMensaje.MENSAJE;
     }
 
-    // === Getters y Setters ===
     public Long getIdMensaje() {
         return idMensaje;
     }

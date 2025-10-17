@@ -46,7 +46,6 @@ public class ChatPostulacion {
         this.activo = true;
     }
 
-    // === Getters y Setters ===
     public Long getIdChatPostulacion() {
         return idChatPostulacion;
     }

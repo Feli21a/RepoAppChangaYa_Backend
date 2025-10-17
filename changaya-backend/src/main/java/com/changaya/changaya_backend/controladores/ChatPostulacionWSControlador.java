@@ -25,7 +25,7 @@ public class ChatPostulacionWSControlador {
     @Autowired
     private ChatPostulacionServicio chatPostulacionServicio;
 
-    // 📨 Enviar mensaje a un chat temporal
+    //Enviar mensaje a un chat temporal
     @MessageMapping("/chatPostulacion/{idChatPostulacion}/send")
     public void enviarMensaje(@DestinationVariable Long idChatPostulacion, @Payload EnviarMensajeRequest request) {
         MensajeDTO mensaje = chatPostulacionServicio.enviarMensajeWebSocket(
@@ -49,24 +49,18 @@ public class ChatPostulacionWSControlador {
 
     @MessageMapping("/chatPostulacion/{idChatPostulacion}/leidos")
     public void marcarMensajesLeidos(@DestinationVariable Long idChatPostulacion, @Payload MensajeLeidoDTO request) {
-        System.out.println("👁️‍🗨️ WS recibido: marcar leídos chatPostulacion " + idChatPostulacion + " usuario " + request.getIdUsuario());
 
-        // 📦 Actualizar en BD
         List<Long> idsLeidos = chatPostulacionServicio.marcarMensajesComoLeidos(idChatPostulacion, request.getIdUsuario());
 
-        if (idsLeidos.isEmpty()) {
-            System.out.println("ℹ️ No hay mensajes para marcar como leídos");
-            return;
-        }
 
-        // 🔁 Crear DTO para enviar al frontend
+        //Crear DTO para enviar al frontend
         MensajeLeidoDTO dto = new MensajeLeidoDTO(
                 idChatPostulacion,
                 request.getIdUsuario(),
                 idsLeidos
         );
 
-        // 📡 Notificar a los dos usuarios del chat de postulación
+        //Notificar a los dos usuarios del chat de postulación
         ChatPostulacion chat = chatPostulacionServicio.obtenerChatPostulacion(idChatPostulacion);
 
         Long idCliente = chat.getPostulacion().getChangaTradicional().getChanga().getUsuario().getIdUsuario();
@@ -76,7 +70,6 @@ public class ChatPostulacionWSControlador {
         messagingTemplate.convertAndSend("/topic/chatPostulacion/resumen/" + idCliente, dto);
         messagingTemplate.convertAndSend("/topic/chatPostulacion/resumen/" + idChanguero, dto);
 
-        System.out.println("✅ Mensajes marcados como leídos en chatPostulacion " + idChatPostulacion);
     }
 
 }

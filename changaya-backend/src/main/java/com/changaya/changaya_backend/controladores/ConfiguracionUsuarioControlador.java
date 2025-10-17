@@ -14,7 +14,7 @@ public class ConfiguracionUsuarioControlador {
     @Autowired
     private ConfiguracionUsuarioServicio configuracionUsuarioServicio;
 
-    // OBTENER LA CONF
+    //OBTENER LA CONF
     @GetMapping("/{idUsuario}")
     public ResponseEntity<?> obtenerConfiguracion(@PathVariable Long idUsuario) {
         try {

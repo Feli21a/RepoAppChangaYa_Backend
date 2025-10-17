@@ -67,7 +67,7 @@ public class ValoracionServicio {
         return mapToResponseDTO(guardada);
     }
 
-    // 🔹 Registrar valoración usando IA
+    // Registrar valoración usando IA
     public ValoracionResponseDTO registrarValoracionIA(Long idEmisor, Long idReceptor, ValoracionIASolicitudDTO dtoIA) {
         Usuario emisor = usuarioRepositorio.findById(idEmisor)
                 .orElseThrow(() -> new RuntimeException("Emisor no encontrado"));
@@ -97,7 +97,7 @@ public class ValoracionServicio {
         return mapToResponseDTO(guardada);
     }
 
-    // 🔹 Listar valoraciones de un usuario
+    // Listar valoraciones de un usuario
     public List<ValoracionResponseDTO> obtenerValoracionesDeUsuario(Long idUsuario) {
         List<Valoracion> valoraciones = valoracionRepositorio.findByReceptorIdUsuario(idUsuario);
         return valoraciones.stream()
@@ -105,12 +105,12 @@ public class ValoracionServicio {
                 .collect(Collectors.toList());
     }
 
-    // 🔹 Calcular promedio
+    // Calcular promedio
     public Double calcularPromedio(Long idUsuario) {
         return valoracionRepositorio.calcularPromedioPorUsuario(idUsuario);
     }
 
-    // 🔹 Mapper
+    // Mapper
     private ValoracionResponseDTO mapToResponseDTO(Valoracion valoracion) {
         ValoracionResponseDTO dto = new ValoracionResponseDTO();
         dto.setIdValoracion(valoracion.getIdValoracion());

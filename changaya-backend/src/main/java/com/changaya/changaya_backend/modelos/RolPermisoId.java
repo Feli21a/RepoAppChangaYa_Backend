@@ -21,7 +21,6 @@ public class RolPermisoId implements Serializable {
         this.idPermiso = idPermiso;
     }
 
-    // Getters y Setters
     public Long getIdRol() {
         return idRol;
     }
@@ -38,7 +37,6 @@ public class RolPermisoId implements Serializable {
         this.idPermiso = idPermiso;
     }
 
-    // equals y hashCode para clave compuesta
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

@@ -1,9 +1,6 @@
 package com.changaya.changaya_backend.DTOs;
 
-/**
- * DTO para recibir la solicitud de confirmación de changa desde Flutter vía
- * WebSocket.
- */
+
 public class ConfirmacionRequest {
 
     private Long idRemitente;

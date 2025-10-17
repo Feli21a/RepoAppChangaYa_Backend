@@ -37,7 +37,7 @@ public class UsuarioPerfilDTO {
         this.verificado = verificado;
     }
 
-    // Getters y setters
+    
     public Long getIdUsuario() {
         return idUsuario;
     }

@@ -39,7 +39,7 @@ public class Chat {
     @Column(nullable = false)
     private Boolean activo = true;
 
-    // 👇 Relación con mensajes
+    //Relación con mensajes
     @OneToMany(mappedBy = "chat", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<Mensaje> mensajes = new ArrayList<>();
 
@@ -53,7 +53,7 @@ public class Chat {
         this.activo = true;
     }
 
-    // === Getters y Setters ===
+    
     public Long getIdChat() {
         return idChat;
     }

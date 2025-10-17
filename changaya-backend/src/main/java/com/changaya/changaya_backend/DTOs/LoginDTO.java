@@ -2,7 +2,7 @@ package com.changaya.changaya_backend.DTOs;
 
 public class LoginDTO {
 
-    private String email; // puede ser email o nombre de usuario
+    private String email; 
     private String contrasena;
 
     public LoginDTO() {}

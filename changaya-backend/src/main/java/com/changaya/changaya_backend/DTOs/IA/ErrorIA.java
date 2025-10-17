@@ -2,9 +2,9 @@ package com.changaya.changaya_backend.DTOs.IA;
 
 public class ErrorIA {
 
-    private String campo;   // titulo, descripcion, rubro
-    private String codigo;  // ej: INVALIDO_CORTO, RUBRO_INCORRECTO
-    private String mensaje; // mensaje claro para el usuario
+    private String campo;   
+    private String codigo;  
+    private String mensaje; 
 
     public String getCampo() {
         return campo;
