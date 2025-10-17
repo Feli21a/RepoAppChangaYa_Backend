@@ -3,7 +3,6 @@ package com.changaya.changaya_backend.config;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import com.changaya.changaya_backend.modelos.Rol;
 import com.changaya.changaya_backend.modelos.Rubro;
