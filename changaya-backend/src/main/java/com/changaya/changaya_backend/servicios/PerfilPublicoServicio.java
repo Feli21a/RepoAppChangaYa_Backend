@@ -30,6 +30,9 @@ public class PerfilPublicoServicio {
     @Autowired
     private ImagenRepositorio imagenRepositorio;
 
+    @Autowired
+    private EstadisticasPerfilServicio estadisticasPerfilServicio;
+
     public PerfilPublicoDTO obtenerPerfilPublico(Long idUsuario) {
         Usuario usuario = usuarioRepositorio.findById(idUsuario)
                 .orElseThrow(() -> new ResponseStatusException(
@@ -79,7 +82,9 @@ public class PerfilPublicoServicio {
                 urlImagenPerfil,
                 urlsPortafolio,
                 usuario.getRol().getNombre(),
-                usuario.getVerificado() // 👈 nuevo
+                usuario.getVerificado(),
+                estadisticasPerfilServicio.fechaRegistro(usuario),
+                estadisticasPerfilServicio.changasRealizadas(usuario)
         );
 
     }

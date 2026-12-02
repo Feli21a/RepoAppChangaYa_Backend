@@ -47,4 +47,10 @@ AND (c.usuario.idUsuario = :idUsuario OR c.changueroAsignado.idUsuario = :idUsua
 """)
     List<Changa> findChangasFinalizadasRelacionadas(@Param("idUsuario") Long idUsuario);
 
+    // Estadísticas del perfil (EstadisticasPerfilServicio): changas que hizo
+    // un changuero y changas que contrató un cliente, en un estado dado.
+    long countByChangueroAsignado_IdUsuarioAndEstado(Long idUsuario, String estado);
+
+    long countByUsuario_IdUsuarioAndEstado(Long idUsuario, String estado);
+
 }

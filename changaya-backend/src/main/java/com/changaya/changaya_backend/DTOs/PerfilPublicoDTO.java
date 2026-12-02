@@ -16,11 +16,16 @@ public class PerfilPublicoDTO {
     private String urlImagenPerfil;
     private List<String> urlsPortafolio;
     private String rol;
-    private boolean verificado; 
+    private boolean verificado;
+    private String fechaRegistro; // "aaaa-mm-dd"; null si no se guardó
+    private long changasRealizadas; // finalizadas: hechas (changuero) o contratadas (cliente)
 
     public PerfilPublicoDTO(Long idUsuario, String nombreCompleto, String nombreUsuario,
             BigDecimal promedioValoracion, String descripcion, List<String> rubros,
-            int edad, String pais, String urlImagenPerfil, List<String> urlsPortafolio, String rol, boolean verificado) {
+            int edad, String pais, String urlImagenPerfil, List<String> urlsPortafolio, String rol, boolean verificado,
+            String fechaRegistro, long changasRealizadas) {
+        this.fechaRegistro = fechaRegistro;
+        this.changasRealizadas = changasRealizadas;
         this.idUsuario = idUsuario;
         this.nombreCompleto = nombreCompleto;
         this.nombreUsuario = nombreUsuario;
@@ -130,5 +135,21 @@ public class PerfilPublicoDTO {
 
     public void setVerificado(boolean verificado) {
         this.verificado = verificado;
+    }
+
+    public String getFechaRegistro() {
+        return fechaRegistro;
+    }
+
+    public void setFechaRegistro(String fechaRegistro) {
+        this.fechaRegistro = fechaRegistro;
+    }
+
+    public long getChangasRealizadas() {
+        return changasRealizadas;
+    }
+
+    public void setChangasRealizadas(long changasRealizadas) {
+        this.changasRealizadas = changasRealizadas;
     }
 }

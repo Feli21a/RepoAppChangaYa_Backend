@@ -36,7 +36,10 @@ public class UsuarioServicio {
 
     @Autowired
     private UsuarioRubroRepositorio usuarioRubroRepositorio;
-    
+
+    @Autowired
+    private EstadisticasPerfilServicio estadisticasPerfilServicio;
+
     public UsuarioPerfilDTO obtenerPerfilPorEmail(String email) {
         Usuario usuario = usuarioRepositorio.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
@@ -96,7 +99,9 @@ public class UsuarioServicio {
                 tipoCuenta,
                 rubros,
                 urlsPortafolio,
-                usuario.getVerificado()
+                usuario.getVerificado(),
+                estadisticasPerfilServicio.fechaRegistro(usuario),
+                estadisticasPerfilServicio.changasRealizadas(usuario)
         );
     }
 
