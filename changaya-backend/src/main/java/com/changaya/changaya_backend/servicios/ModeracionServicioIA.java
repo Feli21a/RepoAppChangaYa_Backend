@@ -1,5 +1,6 @@
 package com.changaya.changaya_backend.servicios;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.changaya.changaya_backend.DTOs.IA.ErrorIA;
@@ -13,11 +14,21 @@ public class ModeracionServicioIA {
     private final ChatGPTClient chatGPTClient;
     private final ObjectMapper mapper = new ObjectMapper();
 
+    @Value("${ia.habilitada:false}")
+    private boolean iaHabilitada;
+
     public ModeracionServicioIA(ChatGPTClient chatGPTClient) {
         this.chatGPTClient = chatGPTClient;
     }
 
     public RespuestaIA validarChanga(String titulo, String descripcion, String rubro) {
+        if (!iaHabilitada) {
+            RespuestaIA aprobada = new RespuestaIA();
+            aprobada.setValido(true);
+            aprobada.setErrores(java.util.List.of());
+            return aprobada;
+        }
+
         String prompt = """
             Actúa como moderador de contenido de una aplicación de "changa" (trabajos y servicios del hogar).
 

@@ -1,5 +1,6 @@
 package com.changaya.changaya_backend.servicios;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.changaya.changaya_backend.DTOs.IA.PreguntaIARespuestaDTO;
@@ -14,15 +15,25 @@ public class ValoracionIAServicio {
     private final ChatGPTClient chatGPTClient;
     private final ObjectMapper mapper = new ObjectMapper();
 
+    /** Interruptor general de OpenAI (ver application.properties). */
+    @Value("${ia.habilitada:false}")
+    private boolean iaHabilitada;
+
     public ValoracionIAServicio(ChatGPTClient chatGPTClient) {
         this.chatGPTClient = chatGPTClient;
     }
 
     /**
      * Genera preguntas extra SOLO si alguna de las dimensiones tuvo puntaje
-     * bajo (<=2).
+     * bajo (<=2). Con la IA apagada no hay preguntas.
      */
     public PreguntaIARespuestaDTO generarPreguntasExtra(ValoracionIASolicitudDTO dto) {
+        if (!iaHabilitada) {
+            PreguntaIARespuestaDTO vacio = new PreguntaIARespuestaDTO();
+            vacio.setPreguntas(java.util.Collections.emptyList());
+            return vacio;
+        }
+
         StringBuilder negativos = new StringBuilder();
 
         // 1. Detectar dimensiones débiles (menor a 3)
@@ -87,9 +98,16 @@ public class ValoracionIAServicio {
     }
 
     
-     // Genera un resumen final de la valoración con IA.
-     
+    /**
+     * Genera los puntajes finales y un resumen de la valoración con IA. Con la
+     * IA apagada, o si OpenAI falla, se usan los puntajes que puso la persona
+     * (así la valoración se guarda igual, sin resumen).
+     */
     public ValoracionIAResultadoDTO generarValoracion(ValoracionIASolicitudDTO dto) {
+        if (!iaHabilitada) {
+            return resultadoSinIA(dto);
+        }
+
         StringBuilder extras = new StringBuilder();
         if (dto.getRespuestasExtra() != null && !dto.getRespuestasExtra().isEmpty()) {
             dto.getRespuestasExtra().forEach((k, v) -> {
@@ -134,7 +152,21 @@ public class ValoracionIAServicio {
             String raw = chatGPTClient.enviarPrompt(prompt);
             return mapper.readValue(raw, ValoracionIAResultadoDTO.class);
         } catch (Exception e) {
-            throw new RuntimeException("Error procesando resumen de IA: " + e.getMessage(), e);
+            System.err.println("⚠️ Error procesando resumen de IA, se guarda sin IA: " + e.getMessage());
+            return resultadoSinIA(dto);
         }
+    }
+
+    /** Resultado con los puntajes tal cual los puso la persona y sin resumen. */
+    private ValoracionIAResultadoDTO resultadoSinIA(ValoracionIASolicitudDTO dto) {
+        ValoracionIAResultadoDTO resultado = new ValoracionIAResultadoDTO();
+        resultado.setCalidadTrabajo(dto.getCalidadTrabajo());
+        resultado.setProfesionalismo(dto.getProfesionalismo());
+        resultado.setComunicacion(dto.getComunicacion());
+        resultado.setPuntuacion((int) Math.round(
+                (dto.getCalidadTrabajo() + dto.getProfesionalismo() + dto.getComunicacion()) / 3.0));
+        resultado.setRecomendado(dto.isRecomendado());
+        resultado.setResumenIA(null);
+        return resultado;
     }
 }
