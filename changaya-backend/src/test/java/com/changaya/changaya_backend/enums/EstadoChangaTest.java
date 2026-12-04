@@ -16,6 +16,7 @@ class EstadoChangaTest {
         assertEquals(EstadoChanga.PENDIENTE, converter.convertToEntityAttribute("PENDIENTE"));
         assertEquals(EstadoChanga.EN_CURSO, converter.convertToEntityAttribute("EN CURSO"));
         assertEquals(EstadoChanga.FINALIZADA, converter.convertToEntityAttribute("FINALIZADA"));
+        assertEquals(EstadoChanga.EXPIRADA, converter.convertToEntityAttribute("EXPIRADA"));
     }
 
     @Test

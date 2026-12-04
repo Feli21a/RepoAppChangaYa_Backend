@@ -26,6 +26,10 @@ public interface ChangaRepositorio extends JpaRepository<Changa, Long> {
     // RF55: changas en un estado cuya solicitud de finalización es anterior a la fecha.
     List<Changa> findByEstadoAndFechaSolicitudFinalizacionBefore(EstadoChanga estado, LocalDateTime limite);
 
+    // RF54: changas de un tipo (EXPRESS / TRADICIONAL) en un estado, publicadas antes de la fecha.
+    List<Changa> findByEstadoAndTipoChangaIgnoreCaseAndFechaCreacionBefore(
+            EstadoChanga estado, String tipoChanga, LocalDateTime limite);
+
     List<Changa> findByUsuarioIdUsuarioAndEstado(Long idUsuario, EstadoChanga estado);
 
     //filtrar por estado + rubro + tipo

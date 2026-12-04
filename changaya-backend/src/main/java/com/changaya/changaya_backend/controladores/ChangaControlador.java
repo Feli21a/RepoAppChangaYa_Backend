@@ -210,6 +210,17 @@ public class ChangaControlador {
         return ResponseEntity.ok(changaServicio.rechazarFinalizacion(idChanga, idUsuario));
     }
 
+    // ---------- Re-publicar (RF54) ----------
+
+    /** El dueño vuelve a publicar una changa EXPIRADA: queda ACTIVA de nuevo. */
+    @PostMapping("/{idChanga}/republicar")
+    public ResponseEntity<DetalleChangaDTO> republicarChanga(
+            @PathVariable Long idChanga,
+            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization) {
+        Long idUsuario = idUsuarioDelToken(authorization);
+        return ResponseEntity.ok(changaServicio.republicarChanga(idChanga, idUsuario));
+    }
+
     @PutMapping("/{idChanga}/editar")
     public ResponseEntity<DetalleChangaDTO> editarChanga(
             @PathVariable Long idChanga,

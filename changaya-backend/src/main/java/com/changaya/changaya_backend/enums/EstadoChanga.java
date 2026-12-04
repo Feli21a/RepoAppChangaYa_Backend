@@ -6,6 +6,7 @@ package com.changaya.changaya_backend.enums;
  * Flujo: ACTIVA → PENDIENTE (hay changuero asignado) → EN_CURSO (los dos
  * confirmaron en el chat) → PENDIENTE_CONFIRMACION (el changuero la dio por
  * terminada con evidencia, RF35) → FINALIZADA (el cliente confirmó).
+ * Desde ACTIVA puede pasar a EXPIRADA si nadie la toma a tiempo (RF54).
  *
  * En la base se guarda {@link #getValor()} (ver EstadoChangaConverter), que es
  * el mismo texto que se usaba antes del enum: así las filas viejas se leen sin
@@ -17,7 +18,10 @@ public enum EstadoChanga {
     PENDIENTE("PENDIENTE"),
     EN_CURSO("EN CURSO"),
     PENDIENTE_CONFIRMACION("PENDIENTE_CONFIRMACION"),
-    FINALIZADA("FINALIZADA");
+    FINALIZADA("FINALIZADA"),
+    // RF54: nadie la tomó a tiempo (Express 24 h, Tradicional 72 h). El dueño
+    // la puede re-publicar y vuelve a ACTIVA.
+    EXPIRADA("EXPIRADA");
 
     private final String valor;
 

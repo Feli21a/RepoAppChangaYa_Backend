@@ -2,6 +2,7 @@ package com.changaya.changaya_backend.servicios;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -17,7 +18,9 @@ import com.changaya.changaya_backend.DTOs.RegistroChangaDTO;
 import com.changaya.changaya_backend.enums.EstadoChanga;
 import com.changaya.changaya_backend.eventos.ChangaAsignadaEvent;
 import com.changaya.changaya_backend.eventos.ChangaEstadoCambiadoEvent;
+import com.changaya.changaya_backend.eventos.ChangaExpiradaEvent;
 import com.changaya.changaya_backend.eventos.ChangaPublicadaEvent;
+import com.changaya.changaya_backend.eventos.ChangaRepublicadaEvent;
 import com.changaya.changaya_backend.eventos.FinalizacionAutomaticaEvent;
 import com.changaya.changaya_backend.eventos.RecordatorioConfirmacionEvent;
 import com.changaya.changaya_backend.eventos.PostulacionCreadaEvent;
@@ -70,6 +73,13 @@ public class ChangaServicio {
 
     @Value("${changaya.confirmacion-automatica.recordatorio-horas:24}")
     private long horasRecordatorioConfirmacion = 24;
+
+    // RF54: horas que una changa puede estar ACTIVA sin que nadie la tome.
+    @Value("${changaya.expiracion.horas-express:24}")
+    private long horasExpiracionExpress = 24;
+
+    @Value("${changaya.expiracion.horas-tradicional:72}")
+    private long horasExpiracionTradicional = 72;
 
     public ChangaServicio(
             ChangaRepositorio changaRepositorio,
@@ -598,6 +608,54 @@ public class ChangaServicio {
             enviados++;
         }
         return enviados;
+    }
+
+    // ---------- Expiración automática (RF54) ----------
+
+    /**
+     * Pasa a EXPIRADA las changas ACTIVA que nadie tomó a tiempo: Express sin
+     * aceptar a las 24 h y Tradicionales sin asignar a las 72 h. La llama la
+     * tarea programada. Devuelve cuántas expiró.
+     */
+    @Transactional
+    public int expirarChangasVencidas(LocalDateTime ahora) {
+        List<Changa> vencidas = new ArrayList<>();
+        vencidas.addAll(changaRepositorio.findByEstadoAndTipoChangaIgnoreCaseAndFechaCreacionBefore(
+                EstadoChanga.ACTIVA, "EXPRESS", ahora.minusHours(horasExpiracionExpress)));
+        vencidas.addAll(changaRepositorio.findByEstadoAndTipoChangaIgnoreCaseAndFechaCreacionBefore(
+                EstadoChanga.ACTIVA, "TRADICIONAL", ahora.minusHours(horasExpiracionTradicional)));
+
+        for (Changa changa : vencidas) {
+            cambiarEstado(changa, EstadoChanga.EXPIRADA);
+            eventos.publishEvent(new ChangaExpiradaEvent(
+                    changa.getIdChanga(), idCliente(changa), changa.getTipoChanga()));
+        }
+        return vencidas.size();
+    }
+
+    /**
+     * El dueño vuelve a publicar una changa EXPIRADA: queda ACTIVA con fecha
+     * de publicación nueva (así sube en explorar y el plazo vuelve a correr).
+     * Las postulaciones que tenía (tradicional) se mantienen.
+     */
+    @Transactional
+    public DetalleChangaDTO republicarChanga(Long idChanga, Long idUsuario) {
+        Changa changa = changaRepositorio.findById(idChanga)
+                .orElseThrow(() -> new RuntimeException("Changa no encontrada"));
+
+        validarEsCliente(changa, idUsuario, "Solo quien publicó la changa puede volver a publicarla.");
+        if (changa.getEstado() != EstadoChanga.EXPIRADA) {
+            throw new ReglaNegocioException("Solo se pueden volver a publicar las changas expiradas.");
+        }
+
+        LocalDateTime ahora = LocalDateTime.now();
+        changa.setFechaCreacion(ahora);
+        changa.setFechaLimite(ahora.plusDays(20));
+        cambiarEstado(changa, EstadoChanga.ACTIVA);
+        eventos.publishEvent(new ChangaPublicadaEvent(idChanga));
+        eventos.publishEvent(new ChangaRepublicadaEvent(idChanga, idUsuario));
+
+        return obtenerDetalleChanga(idChanga);
     }
 
     private static Long idCliente(Changa changa) {

@@ -10,9 +10,14 @@ import org.springframework.stereotype.Component;
 import com.changaya.changaya_backend.servicios.ChangaServicio;
 
 /**
- * RF55: cada cierto tiempo (10 min por defecto) manda los recordatorios de
- * confirmación pendientes y cierra las changas que el cliente no confirmó a
- * tiempo. La lógica está en ChangaServicio; acá solo se dispara.
+ * Cierres automáticos de changas, cada cierto tiempo (10 min por defecto):
+ *
+ * - RF55: recordatorios de confirmación y changas que el cliente no confirmó
+ *   a tiempo (pasan a FINALIZADA).
+ * - RF54: changas que nadie tomó a tiempo (pasan a EXPIRADA).
+ *
+ * La lógica está en ChangaServicio; acá solo se dispara. Cada paso va por
+ * separado para que, si uno falla, los otros corran igual.
  */
 @Component
 public class CierreAutomaticoTarea {
@@ -30,16 +35,22 @@ public class CierreAutomaticoTarea {
             initialDelayString = "${changaya.tareas.demora-inicial-ms:60000}")
     public void ejecutar() {
         LocalDateTime ahora = LocalDateTime.now();
+        int recordatorios = correr("RF55 recordatorios", () -> changaServicio.enviarRecordatoriosConfirmacion(ahora));
+        int confirmadas = correr("RF55 confirmación", () -> changaServicio.confirmarFinalizacionesVencidas(ahora));
+        int expiradas = correr("RF54 expiración", () -> changaServicio.expirarChangasVencidas(ahora));
+        if (recordatorios + confirmadas + expiradas > 0) {
+            log.info("Cierre automático: {} recordatorio(s), {} confirmada(s) sola(s), {} expirada(s)",
+                    recordatorios, confirmadas, expiradas);
+        }
+    }
+
+    private static int correr(String paso, java.util.function.IntSupplier accion) {
         try {
-            int recordatorios = changaServicio.enviarRecordatoriosConfirmacion(ahora);
-            int cerradas = changaServicio.confirmarFinalizacionesVencidas(ahora);
-            if (recordatorios > 0 || cerradas > 0) {
-                log.info("RF55: {} recordatorio(s) de confirmación, {} changa(s) confirmada(s) automáticamente",
-                        recordatorios, cerradas);
-            }
+            return accion.getAsInt();
         } catch (RuntimeException e) {
-            // Que un error no frene las próximas ejecuciones.
-            log.error("RF55: falló la confirmación automática", e);
+            // Que un error no frene los otros pasos ni las próximas ejecuciones.
+            log.error("{}: falló", paso, e);
+            return 0;
         }
     }
 }
