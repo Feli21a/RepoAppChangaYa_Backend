@@ -17,6 +17,7 @@ import com.changaya.changaya_backend.eventos.ChangaEstadoCambiadoEvent;
 import com.changaya.changaya_backend.eventos.ChangaPublicadaEvent;
 import com.changaya.changaya_backend.eventos.PostulacionCreadaEvent;
 import com.changaya.changaya_backend.eventos.PostulacionRetiradaEvent;
+import com.changaya.changaya_backend.excepciones.ReglaNegocioException;
 import com.changaya.changaya_backend.modelos.Changa;
 import com.changaya.changaya_backend.modelos.ChangaExpress;
 import com.changaya.changaya_backend.modelos.ChangaTradicional;
@@ -91,6 +92,31 @@ public class ChangaServicio {
         changaRepositorio.save(changa);
         if (anterior != nuevo) {
             eventos.publishEvent(new ChangaEstadoCambiadoEvent(changa.getIdChanga(), anterior, nuevo));
+        }
+    }
+
+    /**
+     * RF52: solo un changuero que tenga el rubro de la changa en su perfil
+     * puede aceptarla (express) o postularse (tradicional).
+     */
+    void validarPuedeTomarChanga(Usuario usuario, Changa changa) {
+        boolean esChanguero = usuario.getRol() != null
+                && "CHANGUERO".equalsIgnoreCase(usuario.getRol().getNombre());
+        if (!esChanguero) {
+            throw new ReglaNegocioException("Solo los changueros pueden tomar changas.");
+        }
+
+        if (usuario.getIdUsuario().equals(changa.getUsuario().getIdUsuario())) {
+            throw new ReglaNegocioException("No podés tomar una changa que publicaste vos.");
+        }
+
+        Long idRubro = changa.getRubro().getIdRubro();
+        boolean tieneRubro = usuarioRubroRepositorio.findByIdUsuario_IdUsuario(usuario.getIdUsuario())
+                .stream()
+                .anyMatch(ur -> ur.getRubro() != null && idRubro.equals(ur.getRubro().getIdRubro()));
+        if (!tieneRubro) {
+            throw new ReglaNegocioException("Para tomar esta changa tenés que tener el rubro "
+                    + changa.getRubro().getNombre() + " en tu perfil.");
         }
     }
 
@@ -283,6 +309,8 @@ public class ChangaServicio {
         Usuario changuero = usuarioRepositorio.findById(idChanguero)
                 .orElseThrow(() -> new RuntimeException("Changuero no encontrado"));
 
+        validarPuedeTomarChanga(changuero, changa);
+
         // Asignar changuero y cambiar estado
         changa.setChangueroAsignado(changuero);
         cambiarEstado(changa, EstadoChanga.PENDIENTE);
@@ -300,6 +328,12 @@ public class ChangaServicio {
 
         Usuario usuario = usuarioRepositorio.findById(idUsuario)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+
+        Changa changa = changaTradicional.getChanga();
+        if (changa.getEstado() != EstadoChanga.ACTIVA) {
+            throw new ReglaNegocioException("Esta changa ya no recibe postulaciones.");
+        }
+        validarPuedeTomarChanga(usuario, changa);
 
         // Verificar si ya se postuló
         boolean yaPostulado = changaTradicional.getPostulaciones().stream()

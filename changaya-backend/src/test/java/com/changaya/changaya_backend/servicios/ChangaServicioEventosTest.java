@@ -7,6 +7,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -19,7 +20,9 @@ import com.changaya.changaya_backend.eventos.ChangaAsignadaEvent;
 import com.changaya.changaya_backend.eventos.ChangaEstadoCambiadoEvent;
 import com.changaya.changaya_backend.modelos.Changa;
 import com.changaya.changaya_backend.modelos.Rubro;
+import com.changaya.changaya_backend.modelos.Rol;
 import com.changaya.changaya_backend.modelos.Usuario;
+import com.changaya.changaya_backend.modelos.UsuarioRubro;
 import com.changaya.changaya_backend.repositorios.ChangaExpressRepositorio;
 import com.changaya.changaya_backend.repositorios.ChangaRepositorio;
 import com.changaya.changaya_backend.repositorios.ChangaTradicionalRepositorio;
@@ -33,6 +36,7 @@ class ChangaServicioEventosTest {
 
     private ChangaRepositorio changaRepositorio;
     private UsuarioRepositorio usuarioRepositorio;
+    private UsuarioRubroRepositorio usuarioRubroRepositorio;
     private ApplicationEventPublisher eventos;
     private ChangaServicio servicio;
 
@@ -43,6 +47,7 @@ class ChangaServicioEventosTest {
     void preparar() {
         changaRepositorio = mock(ChangaRepositorio.class);
         usuarioRepositorio = mock(UsuarioRepositorio.class);
+        usuarioRubroRepositorio = mock(UsuarioRubroRepositorio.class);
         eventos = mock(ApplicationEventPublisher.class);
         servicio = new ChangaServicio(
                 changaRepositorio,
@@ -53,12 +58,13 @@ class ChangaServicioEventosTest {
                 mock(PostulacionRepositorio.class),
                 mock(ValoracionServicio.class),
                 mock(ChatServicio.class),
-                mock(UsuarioRubroRepositorio.class),
+                usuarioRubroRepositorio,
                 mock(ChatPostulacionServicio.class),
                 eventos);
 
         cliente = usuario(1L);
         changuero = usuario(2L);
+        changuero.setRol(new Rol(2L, "CHANGUERO", null));
     }
 
     @Test
@@ -79,6 +85,8 @@ class ChangaServicioEventosTest {
         Changa changa = changa(20L, "EXPRESS", EstadoChanga.ACTIVA);
         when(changaRepositorio.findById(20L)).thenReturn(Optional.of(changa));
         when(usuarioRepositorio.findById(2L)).thenReturn(Optional.of(changuero));
+        when(usuarioRubroRepositorio.findByIdUsuario_IdUsuario(2L))
+                .thenReturn(List.of(new UsuarioRubro(changuero, changa.getRubro())));
 
         servicio.aceptarChangaExpress(20L, 2L);
 

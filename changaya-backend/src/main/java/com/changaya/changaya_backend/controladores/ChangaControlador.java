@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -21,6 +22,7 @@ import com.changaya.changaya_backend.DTOs.ChangaResumenDTO;
 import com.changaya.changaya_backend.DTOs.DetalleChangaDTO;
 import com.changaya.changaya_backend.DTOs.PostulacionDTO;
 import com.changaya.changaya_backend.DTOs.RegistroChangaDTO;
+import com.changaya.changaya_backend.excepciones.ReglaNegocioException;
 import com.changaya.changaya_backend.servicios.ChangaServicio;
 
 
@@ -34,6 +36,13 @@ public class ChangaControlador {
     @Autowired
     public ChangaControlador(ChangaServicio changaServicio) {
         this.changaServicio = changaServicio;
+    }
+
+    // Reglas del negocio (RF52 y siguientes): 400 con un mensaje para mostrar
+    // tal cual en la app.
+    @ExceptionHandler(ReglaNegocioException.class)
+    public ResponseEntity<Map<String, String>> manejarReglaNegocio(ReglaNegocioException e) {
+        return ResponseEntity.badRequest().body(Map.of("mensaje", e.getMessage()));
     }
 
     
