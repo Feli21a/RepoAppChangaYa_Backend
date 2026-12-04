@@ -16,7 +16,9 @@ import com.changaya.changaya_backend.DTOs.DetalleChangaDTO;
 import com.changaya.changaya_backend.DTOs.PostulacionDTO;
 import com.changaya.changaya_backend.DTOs.RegistroChangaDTO;
 import com.changaya.changaya_backend.enums.EstadoChanga;
+import com.changaya.changaya_backend.enums.MotivoCancelacion;
 import com.changaya.changaya_backend.eventos.ChangaAsignadaEvent;
+import com.changaya.changaya_backend.eventos.ChangaCanceladaPorChangueroEvent;
 import com.changaya.changaya_backend.eventos.ChangaEstadoCambiadoEvent;
 import com.changaya.changaya_backend.eventos.ChangaExpiradaEvent;
 import com.changaya.changaya_backend.eventos.ChangaPublicadaEvent;
@@ -27,6 +29,7 @@ import com.changaya.changaya_backend.eventos.ValoracionesHabilitadasEvent;
 import com.changaya.changaya_backend.eventos.PostulacionCreadaEvent;
 import com.changaya.changaya_backend.eventos.PostulacionRetiradaEvent;
 import com.changaya.changaya_backend.excepciones.ReglaNegocioException;
+import com.changaya.changaya_backend.modelos.CancelacionChanga;
 import com.changaya.changaya_backend.modelos.Changa;
 import com.changaya.changaya_backend.modelos.ChangaExpress;
 import com.changaya.changaya_backend.modelos.ChangaTradicional;
@@ -36,6 +39,7 @@ import com.changaya.changaya_backend.modelos.Postulacion;
 import com.changaya.changaya_backend.modelos.Rubro;
 import com.changaya.changaya_backend.modelos.Usuario;
 import com.changaya.changaya_backend.modelos.UsuarioRubro;
+import com.changaya.changaya_backend.repositorios.CancelacionChangaRepositorio;
 import com.changaya.changaya_backend.repositorios.ChangaExpressRepositorio;
 import com.changaya.changaya_backend.repositorios.ChangaRepositorio;
 import com.changaya.changaya_backend.repositorios.ChangaTradicionalRepositorio;
@@ -61,6 +65,7 @@ public class ChangaServicio {
     private final ChatServicio chatServicio;
     private final ChatPostulacionServicio chatPostulacionServicio;
     private final ImagenServicio imagenServicio;
+    private final CancelacionChangaRepositorio cancelacionRepositorio;
 
     // Eventos del ciclo de vida (paquete eventos/): los escucha el módulo de
     // notificaciones, estados y auditoría.
@@ -94,8 +99,10 @@ public class ChangaServicio {
             UsuarioRubroRepositorio usuarioRubroRepositorio,
             ChatPostulacionServicio chatPostulacionServicio,
             ImagenServicio imagenServicio,
+            CancelacionChangaRepositorio cancelacionRepositorio,
             ApplicationEventPublisher eventos
     ) {
+        this.cancelacionRepositorio = cancelacionRepositorio;
         this.imagenServicio = imagenServicio;
         this.changaRepositorio = changaRepositorio;
         this.usuarioRepositorio = usuarioRepositorio;
@@ -136,6 +143,12 @@ public class ChangaServicio {
 
         if (usuario.getIdUsuario().equals(changa.getUsuario().getIdUsuario())) {
             throw new ReglaNegocioException("No podés tomar una changa que publicaste vos.");
+        }
+
+        // RF13: quien la canceló no la puede volver a tomar.
+        if (changa.getIdChanga() != null && cancelacionRepositorio.existsByChanga_IdChangaAndChanguero_IdUsuario(
+                changa.getIdChanga(), usuario.getIdUsuario())) {
+            throw new ReglaNegocioException("Cancelaste esta changa antes: no la podés volver a tomar.");
         }
 
         Long idRubro = changa.getRubro().getIdRubro();
@@ -563,6 +576,83 @@ public class ChangaServicio {
         publicarValoracionesHabilitadas(changa);
 
         return obtenerDetalleChanga(idChanga);
+    }
+
+    // ---------- Cancelación por parte del changuero (RF13) ----------
+
+    /**
+     * El changuero asignado cancela una changa que tomó (todavía no la dio por
+     * terminada). Motivo predefinido obligatorio; con OTRO, detalle también.
+     *
+     * La changa se reabre (ACTIVA, sin changuero, con el plazo de expiración
+     * de nuevo desde ahora) para que la tome otro. El chat con este changuero
+     * queda cerrado como historial y él no la puede volver a tomar. En una
+     * tradicional, los demás postulantes vuelven a quedar PENDIENTE para que
+     * el cliente elija a otro.
+     */
+    @Transactional
+    public DetalleChangaDTO cancelarPorChanguero(Long idChanga, Long idUsuario, String motivo, String detalle) {
+        Changa changa = changaRepositorio.findById(idChanga)
+                .orElseThrow(() -> new RuntimeException("Changa no encontrada"));
+
+        Usuario changuero = changa.getChangueroAsignado();
+        if (changuero == null || !changuero.getIdUsuario().equals(idUsuario)) {
+            throw new ReglaNegocioException("Solo el changuero asignado puede cancelar esta changa.");
+        }
+        EstadoChanga anterior = changa.getEstado();
+        if (anterior != EstadoChanga.PENDIENTE && anterior != EstadoChanga.EN_CURSO) {
+            throw new ReglaNegocioException(anterior == EstadoChanga.PENDIENTE_CONFIRMACION
+                    ? "Ya la diste por terminada: esperá la respuesta del cliente."
+                    : "Esta changa ya no se puede cancelar.");
+        }
+
+        MotivoCancelacion motivoElegido = motivoDesdeTexto(motivo);
+        String detalleLimpio = detalle != null && !detalle.isBlank() ? detalle.trim() : null;
+        if (motivoElegido == MotivoCancelacion.OTRO && detalleLimpio == null) {
+            throw new ReglaNegocioException("Contanos el motivo de la cancelación.");
+        }
+
+        LocalDateTime ahora = LocalDateTime.now();
+        cancelacionRepositorio.save(new CancelacionChanga(
+                changa, changuero, motivoElegido, detalleLimpio, anterior, ahora));
+
+        // Cerrar el chat con este changuero (queda como historial).
+        chatServicio.deshabilitarChatPorChanga(idChanga);
+
+        // Postulaciones de la tradicional: la suya se marca CANCELADA y las
+        // demás vuelven a PENDIENTE para que el cliente pueda elegir otra.
+        if ("TRADICIONAL".equalsIgnoreCase(changa.getTipoChanga())) {
+            postulacionRepositorio.findByChangaTradicional_Changa_IdChanga(idChanga).forEach(p -> {
+                boolean esSuya = p.getUsuario().getIdUsuario().equals(idUsuario);
+                p.setEstado(esSuya ? "CANCELADA" : "PENDIENTE");
+                postulacionRepositorio.save(p);
+            });
+        }
+
+        // Reabrir la changa.
+        changa.setChangueroAsignado(null);
+        changa.setImagenEvidencia(null);
+        changa.setComentarioFinalizacion(null);
+        changa.setFechaSolicitudFinalizacion(null);
+        changa.setRecordatorioConfirmacionEnviado(false);
+        changa.setFechaCreacion(ahora);
+        cambiarEstado(changa, EstadoChanga.ACTIVA);
+
+        eventos.publishEvent(new ChangaCanceladaPorChangueroEvent(
+                idChanga, idCliente(changa), idUsuario, motivoElegido));
+
+        return obtenerDetalleChanga(idChanga);
+    }
+
+    private static MotivoCancelacion motivoDesdeTexto(String motivo) {
+        if (motivo == null || motivo.isBlank()) {
+            throw new ReglaNegocioException("Elegí un motivo para cancelar.");
+        }
+        try {
+            return MotivoCancelacion.valueOf(motivo.trim().toUpperCase());
+        } catch (IllegalArgumentException e) {
+            throw new ReglaNegocioException("El motivo elegido no es válido.");
+        }
     }
 
     // ---------- Confirmación automática (RF55) ----------

@@ -28,6 +28,7 @@ import com.changaya.changaya_backend.excepciones.ReglaNegocioException;
 import com.changaya.changaya_backend.modelos.Changa;
 import com.changaya.changaya_backend.modelos.Rubro;
 import com.changaya.changaya_backend.modelos.Usuario;
+import com.changaya.changaya_backend.repositorios.CancelacionChangaRepositorio;
 import com.changaya.changaya_backend.repositorios.ChangaExpressRepositorio;
 import com.changaya.changaya_backend.repositorios.ChangaRepositorio;
 import com.changaya.changaya_backend.repositorios.ChangaTradicionalRepositorio;
@@ -63,6 +64,7 @@ class ChangaServicioExpiracionTest {
                 mock(UsuarioRubroRepositorio.class),
                 mock(ChatPostulacionServicio.class),
                 mock(ImagenServicio.class),
+                mock(CancelacionChangaRepositorio.class),
                 eventos);
         when(changaRepositorio.save(any(Changa.class))).thenAnswer(i -> i.getArgument(0));
         when(changaRepositorio.findByEstadoAndTipoChangaIgnoreCaseAndFechaCreacionBefore(any(), any(), any()))

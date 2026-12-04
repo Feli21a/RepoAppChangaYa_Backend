@@ -27,6 +27,7 @@ import com.changaya.changaya_backend.modelos.Rol;
 import com.changaya.changaya_backend.modelos.Rubro;
 import com.changaya.changaya_backend.modelos.Usuario;
 import com.changaya.changaya_backend.modelos.UsuarioRubro;
+import com.changaya.changaya_backend.repositorios.CancelacionChangaRepositorio;
 import com.changaya.changaya_backend.repositorios.ChangaExpressRepositorio;
 import com.changaya.changaya_backend.repositorios.ChangaRepositorio;
 import com.changaya.changaya_backend.repositorios.ChangaTradicionalRepositorio;
@@ -69,6 +70,7 @@ class ChangaServicioRubroTest {
                 usuarioRubroRepositorio,
                 mock(ChatPostulacionServicio.class),
                 mock(ImagenServicio.class),
+                mock(CancelacionChangaRepositorio.class),
                 mock(ApplicationEventPublisher.class));
 
         cliente = usuario(1L, "CLIENTE");

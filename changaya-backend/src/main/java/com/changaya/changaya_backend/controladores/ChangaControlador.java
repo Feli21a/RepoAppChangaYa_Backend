@@ -1,5 +1,6 @@
 package com.changaya.changaya_backend.controladores;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -21,10 +22,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.changaya.changaya_backend.DTOs.CancelacionChangaDTO;
 import com.changaya.changaya_backend.DTOs.ChangaResumenDTO;
 import com.changaya.changaya_backend.DTOs.DetalleChangaDTO;
 import com.changaya.changaya_backend.DTOs.PostulacionDTO;
 import com.changaya.changaya_backend.DTOs.RegistroChangaDTO;
+import com.changaya.changaya_backend.enums.MotivoCancelacion;
 import com.changaya.changaya_backend.servicios.ChangaServicio;
 import com.changaya.changaya_backend.servicios.UsuarioDelTokenServicio;
 
@@ -180,6 +183,27 @@ public class ChangaControlador {
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization) {
         Long idUsuario = idUsuarioDelToken(authorization);
         return ResponseEntity.ok(changaServicio.rechazarFinalizacion(idChanga, idUsuario));
+    }
+
+    // ---------- Cancelación por parte del changuero (RF13) ----------
+
+    /** Motivos predefinidos para cancelar: [{"codigo": "...", "texto": "..."}]. */
+    @GetMapping("/motivos-cancelacion")
+    public List<Map<String, String>> motivosCancelacion() {
+        return Arrays.stream(MotivoCancelacion.values())
+                .map(m -> Map.of("codigo", m.name(), "texto", m.getTexto()))
+                .toList();
+    }
+
+    /** El changuero asignado cancela: body {"motivo": "IMPREVISTO_PERSONAL", "detalle": "..."}. */
+    @PostMapping("/{idChanga}/cancelar-changuero")
+    public ResponseEntity<DetalleChangaDTO> cancelarPorChanguero(
+            @PathVariable Long idChanga,
+            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
+            @RequestBody CancelacionChangaDTO dto) {
+        Long idUsuario = idUsuarioDelToken(authorization);
+        return ResponseEntity.ok(
+                changaServicio.cancelarPorChanguero(idChanga, idUsuario, dto.getMotivo(), dto.getDetalle()));
     }
 
     // ---------- Re-publicar (RF54) ----------

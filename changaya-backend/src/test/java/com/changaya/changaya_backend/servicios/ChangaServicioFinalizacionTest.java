@@ -28,6 +28,7 @@ import com.changaya.changaya_backend.modelos.Changa;
 import com.changaya.changaya_backend.modelos.Imagen;
 import com.changaya.changaya_backend.modelos.Rubro;
 import com.changaya.changaya_backend.modelos.Usuario;
+import com.changaya.changaya_backend.repositorios.CancelacionChangaRepositorio;
 import com.changaya.changaya_backend.repositorios.ChangaExpressRepositorio;
 import com.changaya.changaya_backend.repositorios.ChangaRepositorio;
 import com.changaya.changaya_backend.repositorios.ChangaTradicionalRepositorio;
@@ -70,6 +71,7 @@ class ChangaServicioFinalizacionTest {
                 mock(UsuarioRubroRepositorio.class),
                 mock(ChatPostulacionServicio.class),
                 imagenServicio,
+                mock(CancelacionChangaRepositorio.class),
                 eventos);
 
         changa = new Changa();
