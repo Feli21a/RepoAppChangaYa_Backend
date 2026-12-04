@@ -5,9 +5,13 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.changaya.changaya_backend.enums.EstadoChanga;
 import com.changaya.changaya_backend.enums.TipoMensaje;
+import com.changaya.changaya_backend.eventos.ChangaEstadoCambiadoEvent;
 import com.changaya.changaya_backend.modelos.Changa;
 import com.changaya.changaya_backend.modelos.Chat;
 import com.changaya.changaya_backend.modelos.ConfirmacionChanga;
@@ -30,6 +34,10 @@ public class ConfirmacionChangaServicio {
     private final UsuarioRepositorio usuarioRepo;
     private final MensajeRepositorio mensajeRepo;
     private final SimpMessagingTemplate messagingTemplate;
+
+    // Eventos del ciclo de vida (paquete eventos/).
+    @Autowired
+    private ApplicationEventPublisher eventos;
 
     public ConfirmacionChangaServicio(
             ConfirmacionChangaRepositorio confirmacionRepo,
@@ -101,8 +109,11 @@ public class ConfirmacionChangaServicio {
 
         //Si ambos confirmaron, marca como completada
         if (confirmacion.isClienteConfirmo() && confirmacion.isChangueroConfirmo()) {
-            changa.setEstado("EN CURSO");
+            EstadoChanga anterior = changa.getEstado();
+            changa.setEstado(EstadoChanga.EN_CURSO);
             changaRepo.saveAndFlush(changa);
+            eventos.publishEvent(new ChangaEstadoCambiadoEvent(
+                    changa.getIdChanga(), anterior, EstadoChanga.EN_CURSO));
             confirmacion.setCompletada(true);
             confirmacionRepo.saveAndFlush(confirmacion);
         }
@@ -161,9 +172,12 @@ public class ConfirmacionChangaServicio {
        
         Changa changa = chat.getChanga();
         if (changa != null) {
-            changa.setEstado("ACTIVA");
+            EstadoChanga anterior = changa.getEstado();
+            changa.setEstado(EstadoChanga.ACTIVA);
             changa.setChangueroAsignado(null);
             changaRepo.saveAndFlush(changa);
+            eventos.publishEvent(new ChangaEstadoCambiadoEvent(
+                    changa.getIdChanga(), anterior, EstadoChanga.ACTIVA));
         }
 
         

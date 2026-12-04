@@ -5,12 +5,15 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.changaya.changaya_backend.DTOs.ChatResumenDTO;
 import com.changaya.changaya_backend.DTOs.EnviarMensajeRequest;
 import com.changaya.changaya_backend.DTOs.MensajeDTO;
 import com.changaya.changaya_backend.enums.TipoMensaje;
+import com.changaya.changaya_backend.eventos.MensajeEnviadoEvent;
 import com.changaya.changaya_backend.modelos.Changa;
 import com.changaya.changaya_backend.modelos.Chat;
 import com.changaya.changaya_backend.modelos.Mensaje;
@@ -29,6 +32,10 @@ public class ChatServicio {
     private final UsuarioRepositorio usuarioRepositorio;
     private final SimpMessagingTemplate messagingTemplate;
 
+    // Eventos del ciclo de vida (paquete eventos/).
+    @Autowired
+    private ApplicationEventPublisher eventos;
+
     public ChatServicio(ChatRepositorio chatRepositorio,
             MensajeRepositorio mensajeRepositorio,
             UsuarioRepositorio usuarioRepositorio,
@@ -37,6 +44,15 @@ public class ChatServicio {
         this.mensajeRepositorio = mensajeRepositorio;
         this.usuarioRepositorio = usuarioRepositorio;
         this.messagingTemplate = messagingTemplate;
+    }
+
+    private void publicarMensajeEnviado(Chat chat, Usuario remitente) {
+        Usuario receptor = remitente.getIdUsuario().equals(chat.getCliente().getIdUsuario())
+                ? chat.getChanguero()
+                : chat.getCliente();
+        eventos.publishEvent(new MensajeEnviadoEvent(
+                chat.getIdChat(), remitente.getIdUsuario(), receptor.getIdUsuario(),
+                MensajeEnviadoEvent.CHAT_CHANGA));
     }
 
     //Crear chat si no existe (al asignar changuero)
@@ -82,6 +98,7 @@ public class ChatServicio {
         mensaje.setTipoMensaje(TipoMensaje.MENSAJE);
 
         Mensaje guardado = mensajeRepositorio.save(mensaje);
+        publicarMensajeEnviado(chat, remitente);
 
         String tipoChat = (guardado.getChat() != null) ? "CHANGA" : "POSTULACION";
 
@@ -118,6 +135,7 @@ public class ChatServicio {
         mensaje.setTipoMensaje(TipoMensaje.MENSAJE);
 
         Mensaje guardado = mensajeRepositorio.save(mensaje);
+        publicarMensajeEnviado(chat, remitente);
 
         //Constru manualmente el DTO (más control y compatibilidad con frontend)
         MensajeDTO dto = new MensajeDTO(

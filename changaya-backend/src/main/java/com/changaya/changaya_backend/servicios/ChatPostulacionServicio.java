@@ -4,11 +4,14 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.changaya.changaya_backend.DTOs.ChatPostulacionResumenDTO;
 import com.changaya.changaya_backend.DTOs.MensajeDTO;
 import com.changaya.changaya_backend.enums.TipoMensaje;
+import com.changaya.changaya_backend.eventos.MensajeEnviadoEvent;
 import com.changaya.changaya_backend.modelos.ChatPostulacion;
 import com.changaya.changaya_backend.modelos.Mensaje;
 import com.changaya.changaya_backend.modelos.Postulacion;
@@ -26,6 +29,10 @@ public class ChatPostulacionServicio {
     private final MensajeRepositorio mensajeRepositorio;
     private final UsuarioRepositorio usuarioRepositorio;
     private final SimpMessagingTemplate messagingTemplate;
+
+    // Eventos del ciclo de vida (paquete eventos/).
+    @Autowired
+    private ApplicationEventPublisher eventos;
 
     public ChatPostulacionServicio(
             ChatPostulacionRepositorio chatPostulacionRepositorio,
@@ -64,6 +71,14 @@ public class ChatPostulacionServicio {
         mensaje.setTipoMensaje(TipoMensaje.MENSAJE);
 
         Mensaje guardado = mensajeRepositorio.save(mensaje);
+
+        Usuario clientePostulacion = chatPostulacion.getPostulacion().getChangaTradicional().getChanga().getUsuario();
+        Usuario receptor = remitente.getIdUsuario().equals(clientePostulacion.getIdUsuario())
+                ? chatPostulacion.getPostulacion().getUsuario()
+                : clientePostulacion;
+        eventos.publishEvent(new MensajeEnviadoEvent(
+                idChatPostulacion, idRemitente, receptor.getIdUsuario(),
+                MensajeEnviadoEvent.CHAT_POSTULACION));
 
         MensajeDTO dto = new MensajeDTO(
                 guardado.getIdMensaje(),

@@ -2,6 +2,8 @@ package com.changaya.changaya_backend.servicios;
 
 import org.springframework.stereotype.Service;
 
+import com.changaya.changaya_backend.enums.EstadoChanga;
+
 import com.changaya.changaya_backend.modelos.Usuario;
 import com.changaya.changaya_backend.repositorios.ChangaRepositorio;
 
@@ -12,7 +14,7 @@ import com.changaya.changaya_backend.repositorios.ChangaRepositorio;
 @Service
 public class EstadisticasPerfilServicio {
 
-    private static final String FINALIZADA = "FINALIZADA";
+    private static final EstadoChanga FINALIZADA = EstadoChanga.FINALIZADA;
 
     private final ChangaRepositorio changaRepositorio;
 

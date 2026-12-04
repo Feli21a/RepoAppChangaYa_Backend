@@ -1,16 +1,22 @@
 package com.changaya.changaya_backend.servicios;
 
 import java.time.LocalDateTime;
-import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import com.changaya.changaya_backend.DTOs.ChangaResumenDTO;
 import com.changaya.changaya_backend.DTOs.DetalleChangaDTO;
 import com.changaya.changaya_backend.DTOs.PostulacionDTO;
 import com.changaya.changaya_backend.DTOs.RegistroChangaDTO;
+import com.changaya.changaya_backend.enums.EstadoChanga;
+import com.changaya.changaya_backend.eventos.ChangaAsignadaEvent;
+import com.changaya.changaya_backend.eventos.ChangaEstadoCambiadoEvent;
+import com.changaya.changaya_backend.eventos.ChangaPublicadaEvent;
+import com.changaya.changaya_backend.eventos.PostulacionCreadaEvent;
+import com.changaya.changaya_backend.eventos.PostulacionRetiradaEvent;
 import com.changaya.changaya_backend.modelos.Changa;
 import com.changaya.changaya_backend.modelos.ChangaExpress;
 import com.changaya.changaya_backend.modelos.ChangaTradicional;
@@ -45,6 +51,10 @@ public class ChangaServicio {
     private final ChatServicio chatServicio;
     private final ChatPostulacionServicio chatPostulacionServicio;
 
+    // Eventos del ciclo de vida (paquete eventos/): los escucha el módulo de
+    // notificaciones, estados y auditoría.
+    private final ApplicationEventPublisher eventos;
+
     public ChangaServicio(
             ChangaRepositorio changaRepositorio,
             UsuarioRepositorio usuarioRepositorio,
@@ -55,7 +65,8 @@ public class ChangaServicio {
             ValoracionServicio valoracionServicio,
             ChatServicio chatServicio,
             UsuarioRubroRepositorio usuarioRubroRepositorio,
-            ChatPostulacionServicio chatPostulacionServicio
+            ChatPostulacionServicio chatPostulacionServicio,
+            ApplicationEventPublisher eventos
     ) {
         this.changaRepositorio = changaRepositorio;
         this.usuarioRepositorio = usuarioRepositorio;
@@ -67,6 +78,36 @@ public class ChangaServicio {
         this.chatServicio = chatServicio;
         this.usuarioRubroRepositorio = usuarioRubroRepositorio;
         this.chatPostulacionServicio = chatPostulacionServicio;
+        this.eventos = eventos;
+    }
+
+    /**
+     * Único lugar donde cambia el estado de una changa en este servicio:
+     * guarda y publica ChangaEstadoCambiadoEvent.
+     */
+    private void cambiarEstado(Changa changa, EstadoChanga nuevo) {
+        EstadoChanga anterior = changa.getEstado();
+        changa.setEstado(nuevo);
+        changaRepositorio.save(changa);
+        if (anterior != nuevo) {
+            eventos.publishEvent(new ChangaEstadoCambiadoEvent(changa.getIdChanga(), anterior, nuevo));
+        }
+    }
+
+    private ChangaResumenDTO aResumen(Changa ch) {
+        return new ChangaResumenDTO(
+                ch.getIdChanga(),
+                ch.getTitulo(),
+                ch.getDescripcion(),
+                ch.getUsuario().getNombreUsuario(),
+                ch.getTipoChanga(),
+                ch.getRubro().getNombre(),
+                ch.getUbicacion(),
+                ch.getPresupuesto(),
+                ch.getFechaCreacion(),
+                ch.getEstado().getValor(),
+                ch.getUsuario().getIdUsuario()
+        );
     }
 
     @Transactional
@@ -86,7 +127,7 @@ public class ChangaServicio {
         changa.setFechaLimite(ahora.plusDays(20));
         changa.setFechaRealizacion(dto.getFechaRealizacion());
         changa.setPresupuesto(dto.getPresupuesto());
-        changa.setEstado("ACTIVA");
+        changa.setEstado(EstadoChanga.ACTIVA);
         changa.setTipoChanga(dto.getTipoChanga());
         changa.setTitulo(dto.getTitulo());
         changa.setDescripcion(dto.getDescripcion());
@@ -113,48 +154,27 @@ public class ChangaServicio {
         } else {
             throw new RuntimeException("Tipo de changa no válido: " + dto.getTipoChanga());
         }
+
+        eventos.publishEvent(new ChangaPublicadaEvent(changaGuardada.getIdChanga()));
+        eventos.publishEvent(new ChangaEstadoCambiadoEvent(
+                changaGuardada.getIdChanga(), null, EstadoChanga.ACTIVA));
     }
 
     public List<ChangaResumenDTO> listarChangasParaExploracion(String rubro, String tipo) {
-        List<Changa> changasActivas;
-
         boolean hayRubro = rubro != null && !rubro.isBlank();
         boolean hayTipo = tipo != null && !tipo.isBlank();
 
-        if (hayRubro || hayTipo) {
-            // Si no se envía rubro o tipo, se manda vacío para que el "Containing" no filtre
-            changasActivas = changaRepositorio
-                    .findDistinctByEstadoInAndRubro_NombreContainingIgnoreCaseAndTipoChangaContainingIgnoreCaseOrderByTipoChangaAscFechaCreacionDesc(
-                            Arrays.asList("ACTIVA", "EN CURSO"),
-                            hayRubro ? rubro : "",
-                            hayTipo ? tipo : ""
-                    );
-        } else {
-            // Sin filtros mostrar ACTIVA + EN CURSO
-            changasActivas = changaRepositorio
-                    .findDistinctByEstadoInAndRubro_NombreContainingIgnoreCaseAndTipoChangaContainingIgnoreCaseOrderByTipoChangaAscFechaCreacionDesc(
-                            Arrays.asList("ACTIVA", "EN CURSO"),
-                            "",
-                            ""
-                    );
-        }
+        // Sin filtros se manda "" para que el "Containing" no filtre.
+        List<Changa> changasActivas = changaRepositorio
+                .findDistinctByEstadoInAndRubro_NombreContainingIgnoreCaseAndTipoChangaContainingIgnoreCaseOrderByTipoChangaAscFechaCreacionDesc(
+                        List.of(EstadoChanga.ACTIVA, EstadoChanga.EN_CURSO),
+                        hayRubro ? rubro : "",
+                        hayTipo ? tipo : ""
+                );
 
         return changasActivas.stream()
-                .map(ch -> new ChangaResumenDTO(
-                ch.getIdChanga(),
-                ch.getTitulo(),
-                ch.getDescripcion(),
-                ch.getUsuario().getNombreUsuario(),
-                ch.getTipoChanga(),
-                ch.getRubro().getNombre(),
-                ch.getUbicacion(),
-                ch.getPresupuesto(),
-                ch.getFechaCreacion(),
-                ch.getEstado(),
-                ch.getUsuario().getIdUsuario()
-        ))
+                .map(this::aResumen)
                 .collect(Collectors.toList());
-
     }
 
     public List<ChangaResumenDTO> listarChangasSugeridasPorRubros(Long idUsuario) {
@@ -173,59 +193,25 @@ public class ChangaServicio {
 
         List<Changa> changas = changaRepositorio
                 .findDistinctByEstadoInAndRubro_NombreInAndUsuario_IdUsuarioNot(
-                        List.of("ACTIVA"),
+                        List.of(EstadoChanga.ACTIVA),
                         nombresRubros,
                         idUsuario
                 );
 
         return changas.stream()
-                .map(ch -> new ChangaResumenDTO(
-                ch.getIdChanga(),
-                ch.getTitulo(),
-                ch.getDescripcion(),
-                ch.getUsuario().getNombreUsuario(),
-                ch.getTipoChanga(),
-                ch.getRubro().getNombre(),
-                ch.getUbicacion(),
-                ch.getPresupuesto(),
-                ch.getFechaCreacion(),
-                ch.getEstado(),
-                ch.getUsuario().getIdUsuario()
-        ))
+                .map(this::aResumen)
                 .toList();
     }
 
     public ChangaResumenDTO obtenerChangaEnCurso(Long idUsuario) {
         List<Changa> changas = changaRepositorio.findChangasActivasPorUsuario(idUsuario);
 
-        // Si no hay changas activas o en curso
-        if (changas.isEmpty()) {
-            return null;
-        }
-
-        //por fecha de ceración
-        Changa ch = changas.stream()
+        // La más reciente.
+        return changas.stream()
                 .sorted((a, b) -> b.getFechaCreacion().compareTo(a.getFechaCreacion()))
                 .findFirst()
+                .map(this::aResumen)
                 .orElse(null);
-
-        if (ch == null) {
-            return null;
-        }
-
-        return new ChangaResumenDTO(
-                ch.getIdChanga(),
-                ch.getTitulo(),
-                ch.getDescripcion(),
-                ch.getUsuario().getNombreUsuario(),
-                ch.getTipoChanga(),
-                ch.getRubro().getNombre(),
-                ch.getUbicacion(),
-                ch.getPresupuesto(),
-                ch.getFechaCreacion(),
-                ch.getEstado(),
-                ch.getUsuario().getIdUsuario()
-        );
     }
 
     public DetalleChangaDTO obtenerDetalleChanga(Long idChanga) {
@@ -240,7 +226,6 @@ public class ChangaServicio {
                 ? "Distancia aproximada disponible"
                 : "Distancia no disponible";
 
-        
         Chat chat = chatServicio.crearChatSiNoExiste(changa);
         Long idChat = chat != null ? chat.getIdChat() : null;
 
@@ -257,48 +242,23 @@ public class ChangaServicio {
                 cliente.getNombreUsuario(),
                 fotoUrl,
                 distancia,
-                changa.getEstado(),
+                changa.getEstado().getValor(),
                 changa.getFechaCreacion(),
                 idChat
         );
-
     }
 
     public List<ChangaResumenDTO> listarChangasPorUsuario(Long idUsuario) {
         return changaRepositorio.findByUsuarioIdUsuario(idUsuario)
                 .stream()
-                .map(ch -> new ChangaResumenDTO(
-                ch.getIdChanga(),
-                ch.getTitulo(),
-                ch.getDescripcion(),
-                ch.getUsuario().getNombreUsuario(),
-                ch.getTipoChanga(),
-                ch.getRubro().getNombre(),
-                ch.getUbicacion(),
-                ch.getPresupuesto(),
-                ch.getFechaCreacion(),
-                ch.getEstado(),
-                ch.getUsuario().getIdUsuario()
-        ))
+                .map(this::aResumen)
                 .collect(Collectors.toList());
     }
 
     public List<ChangaResumenDTO> listarTodasChangas() {
         return changaRepositorio.findAll()
                 .stream()
-                .map(ch -> new ChangaResumenDTO(
-                ch.getIdChanga(),
-                ch.getTitulo(),
-                ch.getDescripcion(),
-                ch.getUsuario().getNombreUsuario(),
-                ch.getTipoChanga(),
-                ch.getRubro().getNombre(),
-                ch.getUbicacion(),
-                ch.getPresupuesto(),
-                ch.getFechaCreacion(),
-                ch.getEstado(),
-                ch.getUsuario().getIdUsuario()
-        ))
+                .map(this::aResumen)
                 .collect(Collectors.toList());
     }
 
@@ -312,7 +272,7 @@ public class ChangaServicio {
             throw new RuntimeException("La changa no es de tipo EXPRESS");
         }
 
-        if (!"ACTIVA".equalsIgnoreCase(changa.getEstado())) {
+        if (changa.getEstado() != EstadoChanga.ACTIVA) {
             throw new RuntimeException("La changa no está disponible para aceptación");
         }
 
@@ -325,8 +285,9 @@ public class ChangaServicio {
 
         // Asignar changuero y cambiar estado
         changa.setChangueroAsignado(changuero);
-        changa.setEstado("PENDIENTE");
-        changaRepositorio.save(changa);
+        cambiarEstado(changa, EstadoChanga.PENDIENTE);
+        eventos.publishEvent(new ChangaAsignadaEvent(
+                idChanga, changa.getUsuario().getIdUsuario(), idChanguero));
 
         return obtenerDetalleChanga(idChanga);
     }
@@ -355,6 +316,7 @@ public class ChangaServicio {
         );
 
         postulacionRepositorio.save(postulacion);
+        eventos.publishEvent(new PostulacionCreadaEvent(idChanga, idUsuario));
     }
 
     @Transactional
@@ -393,7 +355,7 @@ public class ChangaServicio {
         ChangaTradicional changaTradicional = postulacion.getChangaTradicional();
         Changa changa = changaTradicional.getChanga();
 
-        if (!"ACTIVA".equalsIgnoreCase(changa.getEstado())) {
+        if (changa.getEstado() != EstadoChanga.ACTIVA) {
             throw new RuntimeException("La changa no está disponible para asignación");
         }
 
@@ -411,10 +373,13 @@ public class ChangaServicio {
 
         //changa queda en estado PENDIENTE (no en curso todavía)
         changa.setChangueroAsignado(postulacion.getUsuario());
-        changa.setEstado("PENDIENTE");
-        changaRepositorio.save(changa);
+        cambiarEstado(changa, EstadoChanga.PENDIENTE);
+        eventos.publishEvent(new ChangaAsignadaEvent(
+                changa.getIdChanga(),
+                changa.getUsuario().getIdUsuario(),
+                postulacion.getUsuario().getIdUsuario()));
 
-//Eliminar todos los chats temporales de postulación
+        //Eliminar todos los chats temporales de postulación
         chatPostulacionServicio.eliminarChatsDePostulaciones(changaTradicional.getIdChangaTradicional());
         // Crear el chat automáticamente
         chatServicio.crearChatSiNoExiste(changa);
@@ -435,6 +400,7 @@ public class ChangaServicio {
         }
 
         postulacionRepositorio.delete(postulacion);
+        eventos.publishEvent(new PostulacionRetiradaEvent(idChanga, idUsuario));
     }
 
     @Transactional
@@ -442,12 +408,11 @@ public class ChangaServicio {
         Changa changa = changaRepositorio.findById(idChanga)
                 .orElseThrow(() -> new RuntimeException("Changa no encontrada"));
 
-        if (!"PENDIENTE".equalsIgnoreCase(changa.getEstado())) {
+        if (changa.getEstado() != EstadoChanga.PENDIENTE) {
             throw new RuntimeException("La changa no está en estado pendiente");
         }
 
-        changa.setEstado("EN CURSO");
-        changaRepositorio.save(changa);
+        cambiarEstado(changa, EstadoChanga.EN_CURSO);
 
         return obtenerDetalleChanga(changa.getIdChanga());
     }
@@ -457,12 +422,11 @@ public class ChangaServicio {
         Changa changa = changaRepositorio.findById(idChanga)
                 .orElseThrow(() -> new RuntimeException("Changa no encontrada"));
 
-        if (!"EN CURSO".equalsIgnoreCase(changa.getEstado())) {
+        if (changa.getEstado() != EstadoChanga.EN_CURSO) {
             throw new RuntimeException("Solo se pueden finalizar changas en curso");
         }
 
-        changa.setEstado("FINALIZADA");
-        changaRepositorio.save(changa);
+        cambiarEstado(changa, EstadoChanga.FINALIZADA);
 
         chatServicio.deshabilitarChatPorChanga(idChanga);
     }

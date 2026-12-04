@@ -3,6 +3,8 @@ package com.changaya.changaya_backend.modelos;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+import com.changaya.changaya_backend.enums.EstadoChanga;
+
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
@@ -48,8 +50,9 @@ public class Changa {
 
     private BigDecimal presupuesto;
 
+    // Se guarda como texto ("EN CURSO", etc.) con EstadoChangaConverter.
     @Column(nullable = false)
-    private String estado;
+    private EstadoChanga estado;
 
     @Column(name = "tipo_changa", nullable = false)
     private String tipoChanga;
@@ -131,11 +134,11 @@ public class Changa {
         this.presupuesto = presupuesto;
     }
 
-    public String getEstado() {
+    public EstadoChanga getEstado() {
         return estado;
     }
 
-    public void setEstado(String estado) {
+    public void setEstado(EstadoChanga estado) {
         this.estado = estado;
     }
 

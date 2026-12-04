@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import com.changaya.changaya_backend.DTOs.IA.ValoracionIAResultadoDTO;
@@ -13,6 +14,7 @@ import com.changaya.changaya_backend.DTOs.IA.ValoracionIASolicitudDTO;
 import com.changaya.changaya_backend.DTOs.ValoracionPendienteDTO;
 import com.changaya.changaya_backend.DTOs.ValoracionRequestDTO;
 import com.changaya.changaya_backend.DTOs.ValoracionResponseDTO;
+import com.changaya.changaya_backend.eventos.ValoracionRecibidaEvent;
 import com.changaya.changaya_backend.modelos.Changa;
 import com.changaya.changaya_backend.modelos.Usuario;
 import com.changaya.changaya_backend.modelos.Valoracion;
@@ -29,6 +31,10 @@ public class ValoracionServicio {
 
     @Autowired
     private ChangaRepositorio changaRepositorio;
+
+    // Eventos del ciclo de vida (paquete eventos/).
+    @Autowired
+    private ApplicationEventPublisher eventos;
 
     @Autowired
     public ValoracionServicio(
@@ -64,6 +70,8 @@ public class ValoracionServicio {
         );
 
         Valoracion guardada = valoracionRepositorio.save(valoracion);
+        eventos.publishEvent(new ValoracionRecibidaEvent(
+                guardada.getIdValoracion(), receptor.getIdUsuario()));
         return mapToResponseDTO(guardada);
     }
 
@@ -94,6 +102,8 @@ public class ValoracionServicio {
         );
 
         Valoracion guardada = valoracionRepositorio.save(valoracion);
+        eventos.publishEvent(new ValoracionRecibidaEvent(
+                guardada.getIdValoracion(), receptor.getIdUsuario()));
         return mapToResponseDTO(guardada);
     }
 
