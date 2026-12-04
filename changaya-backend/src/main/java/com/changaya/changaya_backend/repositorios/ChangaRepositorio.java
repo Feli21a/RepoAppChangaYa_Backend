@@ -1,5 +1,6 @@
 package com.changaya.changaya_backend.repositorios;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -21,6 +22,9 @@ public interface ChangaRepositorio extends JpaRepository<Changa, Long> {
     List<Changa> findByTipoChanga(String tipoChanga);
 
     List<Changa> findByEstado(EstadoChanga estado);
+
+    // RF55: changas en un estado cuya solicitud de finalización es anterior a la fecha.
+    List<Changa> findByEstadoAndFechaSolicitudFinalizacionBefore(EstadoChanga estado, LocalDateTime limite);
 
     List<Changa> findByUsuarioIdUsuarioAndEstado(Long idUsuario, EstadoChanga estado);
 

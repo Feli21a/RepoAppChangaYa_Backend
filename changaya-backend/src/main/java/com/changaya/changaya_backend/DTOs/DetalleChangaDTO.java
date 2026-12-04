@@ -171,6 +171,25 @@ public class DetalleChangaDTO {
     private String urlEvidencia;
     private String comentarioFinalizacion;
     private LocalDateTime fechaSolicitudFinalizacion;
+    // RF55: si el cliente no responde antes de esta fecha, se confirma sola.
+    private LocalDateTime fechaLimiteConfirmacion;
+    private boolean finalizadaAutomaticamente;
+
+    public LocalDateTime getFechaLimiteConfirmacion() {
+        return fechaLimiteConfirmacion;
+    }
+
+    public void setFechaLimiteConfirmacion(LocalDateTime fechaLimiteConfirmacion) {
+        this.fechaLimiteConfirmacion = fechaLimiteConfirmacion;
+    }
+
+    public boolean isFinalizadaAutomaticamente() {
+        return finalizadaAutomaticamente;
+    }
+
+    public void setFinalizadaAutomaticamente(boolean finalizadaAutomaticamente) {
+        this.finalizadaAutomaticamente = finalizadaAutomaticamente;
+    }
 
     public Long getIdChangueroAsignado() {
         return idChangueroAsignado;

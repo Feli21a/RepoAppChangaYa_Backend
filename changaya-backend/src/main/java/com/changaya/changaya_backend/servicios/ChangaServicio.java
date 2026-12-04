@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -17,6 +18,8 @@ import com.changaya.changaya_backend.enums.EstadoChanga;
 import com.changaya.changaya_backend.eventos.ChangaAsignadaEvent;
 import com.changaya.changaya_backend.eventos.ChangaEstadoCambiadoEvent;
 import com.changaya.changaya_backend.eventos.ChangaPublicadaEvent;
+import com.changaya.changaya_backend.eventos.FinalizacionAutomaticaEvent;
+import com.changaya.changaya_backend.eventos.RecordatorioConfirmacionEvent;
 import com.changaya.changaya_backend.eventos.PostulacionCreadaEvent;
 import com.changaya.changaya_backend.eventos.PostulacionRetiradaEvent;
 import com.changaya.changaya_backend.excepciones.ReglaNegocioException;
@@ -58,6 +61,15 @@ public class ChangaServicio {
     // Eventos del ciclo de vida (paquete eventos/): los escucha el módulo de
     // notificaciones, estados y auditoría.
     private final ApplicationEventPublisher eventos;
+
+    // RF55: horas que tiene el cliente para confirmar antes de que se cierre
+    // sola, y a las cuántas horas se manda el recordatorio. Por campo (no por
+    // constructor) para que los tests armen el servicio sin Spring.
+    @Value("${changaya.confirmacion-automatica.horas:48}")
+    private long horasConfirmacionAutomatica = 48;
+
+    @Value("${changaya.confirmacion-automatica.recordatorio-horas:24}")
+    private long horasRecordatorioConfirmacion = 24;
 
     public ChangaServicio(
             ChangaRepositorio changaRepositorio,
@@ -291,6 +303,12 @@ public class ChangaServicio {
         }
         detalle.setComentarioFinalizacion(changa.getComentarioFinalizacion());
         detalle.setFechaSolicitudFinalizacion(changa.getFechaSolicitudFinalizacion());
+        if (changa.getEstado() == EstadoChanga.PENDIENTE_CONFIRMACION
+                && changa.getFechaSolicitudFinalizacion() != null) {
+            detalle.setFechaLimiteConfirmacion(
+                    changa.getFechaSolicitudFinalizacion().plusHours(horasConfirmacionAutomatica));
+        }
+        detalle.setFinalizadaAutomaticamente(changa.isFinalizadaAutomaticamente());
 
         return detalle;
     }
@@ -510,6 +528,7 @@ public class ChangaServicio {
         changa.setImagenEvidencia(imagen);
         changa.setComentarioFinalizacion(comentarioLimpio);
         changa.setFechaSolicitudFinalizacion(LocalDateTime.now());
+        changa.setRecordatorioConfirmacionEnviado(false);
         cambiarEstado(changa, EstadoChanga.PENDIENTE_CONFIRMACION);
 
         return obtenerDetalleChanga(idChanga);
@@ -527,10 +546,66 @@ public class ChangaServicio {
         }
 
         changa.setFechaFinalizacion(LocalDateTime.now());
+        changa.setFinalizadaAutomaticamente(false);
         cambiarEstado(changa, EstadoChanga.FINALIZADA);
         chatServicio.deshabilitarChatPorChanga(idChanga);
 
         return obtenerDetalleChanga(idChanga);
+    }
+
+    // ---------- Confirmación automática (RF55) ----------
+
+    /**
+     * Da por finalizadas las changas que esperan la confirmación del cliente
+     * desde hace más de las horas configuradas (48 por defecto). La llama la
+     * tarea programada. Devuelve cuántas cerró.
+     */
+    @Transactional
+    public int confirmarFinalizacionesVencidas(LocalDateTime ahora) {
+        LocalDateTime limite = ahora.minusHours(horasConfirmacionAutomatica);
+        List<Changa> vencidas = changaRepositorio.findByEstadoAndFechaSolicitudFinalizacionBefore(
+                EstadoChanga.PENDIENTE_CONFIRMACION, limite);
+
+        for (Changa changa : vencidas) {
+            changa.setFechaFinalizacion(ahora);
+            changa.setFinalizadaAutomaticamente(true);
+            cambiarEstado(changa, EstadoChanga.FINALIZADA);
+            chatServicio.deshabilitarChatPorChanga(changa.getIdChanga());
+            eventos.publishEvent(new FinalizacionAutomaticaEvent(
+                    changa.getIdChanga(), idCliente(changa), idChanguero(changa)));
+        }
+        return vencidas.size();
+    }
+
+    /**
+     * Publica un recordatorio (una sola vez por solicitud) para las changas que
+     * llevan más de las horas de recordatorio (24 por defecto) sin respuesta.
+     */
+    @Transactional
+    public int enviarRecordatoriosConfirmacion(LocalDateTime ahora) {
+        LocalDateTime limite = ahora.minusHours(horasRecordatorioConfirmacion);
+        List<Changa> pendientes = changaRepositorio.findByEstadoAndFechaSolicitudFinalizacionBefore(
+                EstadoChanga.PENDIENTE_CONFIRMACION, limite);
+
+        int enviados = 0;
+        for (Changa changa : pendientes) {
+            if (changa.isRecordatorioConfirmacionEnviado()) continue;
+            changa.setRecordatorioConfirmacionEnviado(true);
+            changaRepositorio.save(changa);
+            eventos.publishEvent(new RecordatorioConfirmacionEvent(
+                    changa.getIdChanga(), idCliente(changa), idChanguero(changa),
+                    changa.getFechaSolicitudFinalizacion().plusHours(horasConfirmacionAutomatica)));
+            enviados++;
+        }
+        return enviados;
+    }
+
+    private static Long idCliente(Changa changa) {
+        return changa.getUsuario() != null ? changa.getUsuario().getIdUsuario() : null;
+    }
+
+    private static Long idChanguero(Changa changa) {
+        return changa.getChangueroAsignado() != null ? changa.getChangueroAsignado().getIdUsuario() : null;
     }
 
     /**
@@ -551,6 +626,7 @@ public class ChangaServicio {
         changa.setImagenEvidencia(null);
         changa.setComentarioFinalizacion(null);
         changa.setFechaSolicitudFinalizacion(null);
+        changa.setRecordatorioConfirmacionEnviado(false);
         cambiarEstado(changa, EstadoChanga.EN_CURSO);
 
         return obtenerDetalleChanga(idChanga);

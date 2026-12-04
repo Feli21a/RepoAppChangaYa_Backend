@@ -200,6 +200,31 @@ public class Changa {
     @Column(name = "fecha_finalizacion")
     private LocalDateTime fechaFinalizacion;
 
+    // RF55: si ya se mandó el recordatorio de "confirmá la changa". Boolean
+    // (no boolean) porque las filas viejas quedan con la columna en null.
+    @Column(name = "recordatorio_confirmacion_enviado")
+    private Boolean recordatorioConfirmacionEnviado;
+
+    // true solo si la confirmó el sistema por vencimiento (RF55), no el cliente.
+    @Column(name = "finalizada_automaticamente")
+    private Boolean finalizadaAutomaticamente;
+
+    public boolean isRecordatorioConfirmacionEnviado() {
+        return Boolean.TRUE.equals(recordatorioConfirmacionEnviado);
+    }
+
+    public void setRecordatorioConfirmacionEnviado(boolean enviado) {
+        this.recordatorioConfirmacionEnviado = enviado;
+    }
+
+    public boolean isFinalizadaAutomaticamente() {
+        return Boolean.TRUE.equals(finalizadaAutomaticamente);
+    }
+
+    public void setFinalizadaAutomaticamente(boolean automatica) {
+        this.finalizadaAutomaticamente = automatica;
+    }
+
     public Imagen getImagenEvidencia() {
         return imagenEvidencia;
     }
