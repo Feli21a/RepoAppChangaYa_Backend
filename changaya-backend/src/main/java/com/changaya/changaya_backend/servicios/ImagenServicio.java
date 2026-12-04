@@ -103,6 +103,24 @@ public class ImagenServicio {
         return Optional.empty();
     }
 
+    /**
+     * Evidencia de que una changa se terminó (RF35): la sube el changuero
+     * asignado. Queda a su nombre, con tipo EVIDENCIA.
+     */
+    public Imagen subirImagenEvidencia(Usuario changuero, MultipartFile archivo, String descripcion)
+            throws IOException {
+        Map<?, ?> resultado = cloudinary.uploader().upload(archivo.getBytes(), ObjectUtils.emptyMap());
+
+        Imagen imagen = new Imagen();
+        imagen.setUrl(resultado.get("secure_url").toString());
+        imagen.setDescripcion(descripcion);
+        imagen.setFechaSubida(LocalDateTime.now());
+        imagen.setUsuario(changuero);
+        imagen.setTipo(TipoImagen.EVIDENCIA);
+
+        return imagenRepositorio.save(imagen);
+    }
+
     //Extraer el publicId desde la URL
     private String extraerPublicId(String url) {
         try {

@@ -160,4 +160,63 @@ public class DetalleChangaDTO {
     public void setIdChat(Long idChat) {
         this.idChat = idChat;
     }
+
+    // ---------- Finalización (RF35) ----------
+    // Datos para el panel de changa en curso: quién la está haciendo y, si el
+    // changuero ya la dio por terminada, la evidencia que mandó.
+
+    private Long idChangueroAsignado;
+    private String nombreChangueroAsignado;
+    private String fotoChangueroAsignadoUrl;
+    private String urlEvidencia;
+    private String comentarioFinalizacion;
+    private LocalDateTime fechaSolicitudFinalizacion;
+
+    public Long getIdChangueroAsignado() {
+        return idChangueroAsignado;
+    }
+
+    public void setIdChangueroAsignado(Long idChangueroAsignado) {
+        this.idChangueroAsignado = idChangueroAsignado;
+    }
+
+    public String getNombreChangueroAsignado() {
+        return nombreChangueroAsignado;
+    }
+
+    public void setNombreChangueroAsignado(String nombreChangueroAsignado) {
+        this.nombreChangueroAsignado = nombreChangueroAsignado;
+    }
+
+    public String getFotoChangueroAsignadoUrl() {
+        return fotoChangueroAsignadoUrl;
+    }
+
+    public void setFotoChangueroAsignadoUrl(String fotoChangueroAsignadoUrl) {
+        this.fotoChangueroAsignadoUrl = fotoChangueroAsignadoUrl;
+    }
+
+    public String getUrlEvidencia() {
+        return urlEvidencia;
+    }
+
+    public void setUrlEvidencia(String urlEvidencia) {
+        this.urlEvidencia = urlEvidencia;
+    }
+
+    public String getComentarioFinalizacion() {
+        return comentarioFinalizacion;
+    }
+
+    public void setComentarioFinalizacion(String comentarioFinalizacion) {
+        this.comentarioFinalizacion = comentarioFinalizacion;
+    }
+
+    public LocalDateTime getFechaSolicitudFinalizacion() {
+        return fechaSolicitudFinalizacion;
+    }
+
+    public void setFechaSolicitudFinalizacion(LocalDateTime fechaSolicitudFinalizacion) {
+        this.fechaSolicitudFinalizacion = fechaSolicitudFinalizacion;
+    }
 }

@@ -1,11 +1,13 @@
 package com.changaya.changaya_backend.servicios;
 
+import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.changaya.changaya_backend.DTOs.ChangaResumenDTO;
 import com.changaya.changaya_backend.DTOs.DetalleChangaDTO;
@@ -51,6 +53,7 @@ public class ChangaServicio {
     private final ValoracionServicio valoracionServicio;
     private final ChatServicio chatServicio;
     private final ChatPostulacionServicio chatPostulacionServicio;
+    private final ImagenServicio imagenServicio;
 
     // Eventos del ciclo de vida (paquete eventos/): los escucha el módulo de
     // notificaciones, estados y auditoría.
@@ -67,8 +70,10 @@ public class ChangaServicio {
             ChatServicio chatServicio,
             UsuarioRubroRepositorio usuarioRubroRepositorio,
             ChatPostulacionServicio chatPostulacionServicio,
+            ImagenServicio imagenServicio,
             ApplicationEventPublisher eventos
     ) {
+        this.imagenServicio = imagenServicio;
         this.changaRepositorio = changaRepositorio;
         this.usuarioRepositorio = usuarioRepositorio;
         this.rubroRepositorio = rubroRepositorio;
@@ -255,7 +260,7 @@ public class ChangaServicio {
         Chat chat = chatServicio.crearChatSiNoExiste(changa);
         Long idChat = chat != null ? chat.getIdChat() : null;
 
-        return new DetalleChangaDTO(
+        DetalleChangaDTO detalle = new DetalleChangaDTO(
                 changa.getIdChanga(),
                 changa.getTitulo(),
                 changa.getDescripcion(),
@@ -272,6 +277,22 @@ public class ChangaServicio {
                 changa.getFechaCreacion(),
                 idChat
         );
+
+        // Panel de changa en curso (RF60) y finalización (RF35).
+        Usuario changuero = changa.getChangueroAsignado();
+        if (changuero != null) {
+            detalle.setIdChangueroAsignado(changuero.getIdUsuario());
+            detalle.setNombreChangueroAsignado(changuero.getNombreUsuario());
+            detalle.setFotoChangueroAsignadoUrl(
+                    changuero.getImagenPerfil() != null ? changuero.getImagenPerfil().getUrl() : null);
+        }
+        if (changa.getImagenEvidencia() != null) {
+            detalle.setUrlEvidencia(changa.getImagenEvidencia().getUrl());
+        }
+        detalle.setComentarioFinalizacion(changa.getComentarioFinalizacion());
+        detalle.setFechaSolicitudFinalizacion(changa.getFechaSolicitudFinalizacion());
+
+        return detalle;
     }
 
     public List<ChangaResumenDTO> listarChangasPorUsuario(Long idUsuario) {
@@ -451,18 +472,94 @@ public class ChangaServicio {
         return obtenerDetalleChanga(changa.getIdChanga());
     }
 
+    // ---------- Finalización con evidencia (RF35) ----------
+
+    /**
+     * El changuero asignado da la changa por terminada con una foto. Queda
+     * PENDIENTE_CONFIRMACION hasta que el cliente confirme (o la rechace).
+     */
     @Transactional
-    public void finalizarChanga(Long idChanga) {
+    public DetalleChangaDTO solicitarFinalizacion(Long idChanga, Long idUsuario,
+            MultipartFile evidencia, String comentario) {
         Changa changa = changaRepositorio.findById(idChanga)
                 .orElseThrow(() -> new RuntimeException("Changa no encontrada"));
 
+        Usuario changuero = changa.getChangueroAsignado();
+        if (changuero == null || !changuero.getIdUsuario().equals(idUsuario)) {
+            throw new ReglaNegocioException("Solo el changuero asignado puede dar por terminada la changa.");
+        }
         if (changa.getEstado() != EstadoChanga.EN_CURSO) {
-            throw new RuntimeException("Solo se pueden finalizar changas en curso");
+            throw new ReglaNegocioException("Solo se puede dar por terminada una changa en curso.");
+        }
+        if (evidencia == null || evidencia.isEmpty()) {
+            throw new ReglaNegocioException("Mandá una foto del trabajo terminado.");
+        }
+        String tipoArchivo = evidencia.getContentType();
+        if (tipoArchivo != null && !tipoArchivo.startsWith("image/")) {
+            throw new ReglaNegocioException("La evidencia tiene que ser una foto.");
         }
 
-        cambiarEstado(changa, EstadoChanga.FINALIZADA);
+        String comentarioLimpio = comentario != null && !comentario.isBlank() ? comentario.trim() : null;
+        Imagen imagen;
+        try {
+            imagen = imagenServicio.subirImagenEvidencia(changuero, evidencia, comentarioLimpio);
+        } catch (IOException e) {
+            throw new ReglaNegocioException("No se pudo subir la foto. Probá de nuevo.");
+        }
 
+        changa.setImagenEvidencia(imagen);
+        changa.setComentarioFinalizacion(comentarioLimpio);
+        changa.setFechaSolicitudFinalizacion(LocalDateTime.now());
+        cambiarEstado(changa, EstadoChanga.PENDIENTE_CONFIRMACION);
+
+        return obtenerDetalleChanga(idChanga);
+    }
+
+    /** El cliente confirma que la changa se hizo: queda FINALIZADA y se cierra el chat. */
+    @Transactional
+    public DetalleChangaDTO confirmarFinalizacion(Long idChanga, Long idUsuario) {
+        Changa changa = changaRepositorio.findById(idChanga)
+                .orElseThrow(() -> new RuntimeException("Changa no encontrada"));
+
+        validarEsCliente(changa, idUsuario, "Solo quien publicó la changa puede confirmar que terminó.");
+        if (changa.getEstado() != EstadoChanga.PENDIENTE_CONFIRMACION) {
+            throw new ReglaNegocioException("El changuero todavía no dio por terminada esta changa.");
+        }
+
+        changa.setFechaFinalizacion(LocalDateTime.now());
+        cambiarEstado(changa, EstadoChanga.FINALIZADA);
         chatServicio.deshabilitarChatPorChanga(idChanga);
+
+        return obtenerDetalleChanga(idChanga);
+    }
+
+    /**
+     * El cliente dice que todavía no terminó: vuelve a EN_CURSO para que el
+     * changuero la termine y mande otra evidencia. La foto anterior queda
+     * guardada como imagen, pero deja de estar asociada.
+     */
+    @Transactional
+    public DetalleChangaDTO rechazarFinalizacion(Long idChanga, Long idUsuario) {
+        Changa changa = changaRepositorio.findById(idChanga)
+                .orElseThrow(() -> new RuntimeException("Changa no encontrada"));
+
+        validarEsCliente(changa, idUsuario, "Solo quien publicó la changa puede responder.");
+        if (changa.getEstado() != EstadoChanga.PENDIENTE_CONFIRMACION) {
+            throw new ReglaNegocioException("Esta changa no está esperando tu confirmación.");
+        }
+
+        changa.setImagenEvidencia(null);
+        changa.setComentarioFinalizacion(null);
+        changa.setFechaSolicitudFinalizacion(null);
+        cambiarEstado(changa, EstadoChanga.EN_CURSO);
+
+        return obtenerDetalleChanga(idChanga);
+    }
+
+    private void validarEsCliente(Changa changa, Long idUsuario, String mensaje) {
+        if (!changa.getUsuario().getIdUsuario().equals(idUsuario)) {
+            throw new ReglaNegocioException(mensaje);
+        }
     }
 
     @Transactional

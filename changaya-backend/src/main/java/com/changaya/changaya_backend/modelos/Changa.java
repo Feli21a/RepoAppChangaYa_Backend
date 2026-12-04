@@ -181,4 +181,54 @@ public class Changa {
     public void setObservaciones(String observaciones) {
         this.observaciones = observaciones;
     }
+
+    // ---------- Finalización con evidencia (RF35) ----------
+    // El changuero la da por terminada con una foto (queda
+    // PENDIENTE_CONFIRMACION) y el cliente la confirma (FINALIZADA).
+
+    @ManyToOne
+    @JoinColumn(name = "id_imagen_evidencia", nullable = true)
+    private Imagen imagenEvidencia;
+
+    @Column(name = "comentario_finalizacion", columnDefinition = "TEXT")
+    private String comentarioFinalizacion;
+
+    // Cuándo el changuero pidió la confirmación (RF55 la cierra sola a las 48 h).
+    @Column(name = "fecha_solicitud_finalizacion")
+    private LocalDateTime fechaSolicitudFinalizacion;
+
+    @Column(name = "fecha_finalizacion")
+    private LocalDateTime fechaFinalizacion;
+
+    public Imagen getImagenEvidencia() {
+        return imagenEvidencia;
+    }
+
+    public void setImagenEvidencia(Imagen imagenEvidencia) {
+        this.imagenEvidencia = imagenEvidencia;
+    }
+
+    public String getComentarioFinalizacion() {
+        return comentarioFinalizacion;
+    }
+
+    public void setComentarioFinalizacion(String comentarioFinalizacion) {
+        this.comentarioFinalizacion = comentarioFinalizacion;
+    }
+
+    public LocalDateTime getFechaSolicitudFinalizacion() {
+        return fechaSolicitudFinalizacion;
+    }
+
+    public void setFechaSolicitudFinalizacion(LocalDateTime fechaSolicitudFinalizacion) {
+        this.fechaSolicitudFinalizacion = fechaSolicitudFinalizacion;
+    }
+
+    public LocalDateTime getFechaFinalizacion() {
+        return fechaFinalizacion;
+    }
+
+    public void setFechaFinalizacion(LocalDateTime fechaFinalizacion) {
+        this.fechaFinalizacion = fechaFinalizacion;
+    }
 }

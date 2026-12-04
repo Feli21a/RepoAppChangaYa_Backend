@@ -4,7 +4,9 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -14,9 +16,12 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.changaya.changaya_backend.DTOs.ChangaResumenDTO;
 import com.changaya.changaya_backend.DTOs.DetalleChangaDTO;
@@ -24,6 +29,9 @@ import com.changaya.changaya_backend.DTOs.PostulacionDTO;
 import com.changaya.changaya_backend.DTOs.RegistroChangaDTO;
 import com.changaya.changaya_backend.excepciones.ReglaNegocioException;
 import com.changaya.changaya_backend.servicios.ChangaServicio;
+import com.changaya.changaya_backend.servicios.JWTServicio;
+
+import io.jsonwebtoken.Claims;
 
 
 @RestController
@@ -32,10 +40,36 @@ import com.changaya.changaya_backend.servicios.ChangaServicio;
 public class ChangaControlador {
 
     private final ChangaServicio changaServicio;
+    private final JWTServicio jwtServicio;
 
     @Autowired
-    public ChangaControlador(ChangaServicio changaServicio) {
+    public ChangaControlador(ChangaServicio changaServicio, JWTServicio jwtServicio) {
         this.changaServicio = changaServicio;
+        this.jwtServicio = jwtServicio;
+    }
+
+    /**
+     * Id del usuario que hace el pedido, sacado del token (claim "id").
+     *
+     * /api/changas/** está en permitAll y el filtro JWT no lo procesa, así
+     * que los endpoints nuevos leen el token acá. Sin token válido: 401.
+     */
+    private Long idUsuarioDelToken(String authorization) {
+        if (authorization == null || !authorization.startsWith("Bearer ")) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Falta el token");
+        }
+        try {
+            Claims claims = jwtServicio.validarTokenYObtenerClaims(authorization.substring(7));
+            Number id = claims.get("id", Number.class);
+            if (id == null) {
+                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Token sin id de usuario");
+            }
+            return id.longValue();
+        } catch (ResponseStatusException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Token inválido");
+        }
     }
 
     // Reglas del negocio (RF52 y siguientes): 400 con un mensaje para mostrar
@@ -142,6 +176,38 @@ public class ChangaControlador {
     @PostMapping("/{idChanga}/iniciar")
     public ResponseEntity<DetalleChangaDTO> iniciarChanga(@PathVariable Long idChanga) {
         return ResponseEntity.ok(changaServicio.iniciarChanga(idChanga));
+    }
+
+    // ---------- Finalización con evidencia (RF35) ----------
+
+    /** El changuero asignado la da por terminada con una foto (multipart "evidencia"). */
+    @PostMapping(value = "/{idChanga}/finalizar", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<DetalleChangaDTO> finalizarChanga(
+            @PathVariable Long idChanga,
+            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
+            @RequestParam("evidencia") MultipartFile evidencia,
+            @RequestParam(value = "comentario", required = false) String comentario) {
+        Long idUsuario = idUsuarioDelToken(authorization);
+        return ResponseEntity.ok(
+                changaServicio.solicitarFinalizacion(idChanga, idUsuario, evidencia, comentario));
+    }
+
+    /** El cliente confirma que la changa se hizo: FINALIZADA. */
+    @PostMapping("/{idChanga}/confirmar-finalizacion")
+    public ResponseEntity<DetalleChangaDTO> confirmarFinalizacion(
+            @PathVariable Long idChanga,
+            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization) {
+        Long idUsuario = idUsuarioDelToken(authorization);
+        return ResponseEntity.ok(changaServicio.confirmarFinalizacion(idChanga, idUsuario));
+    }
+
+    /** El cliente dice que todavía no terminó: vuelve a EN CURSO. */
+    @PostMapping("/{idChanga}/rechazar-finalizacion")
+    public ResponseEntity<DetalleChangaDTO> rechazarFinalizacion(
+            @PathVariable Long idChanga,
+            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization) {
+        Long idUsuario = idUsuarioDelToken(authorization);
+        return ResponseEntity.ok(changaServicio.rechazarFinalizacion(idChanga, idUsuario));
     }
 
     @PutMapping("/{idChanga}/editar")

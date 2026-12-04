@@ -68,6 +68,7 @@ class ChangaServicioRubroTest {
                 mock(ChatServicio.class),
                 usuarioRubroRepositorio,
                 mock(ChatPostulacionServicio.class),
+                mock(ImagenServicio.class),
                 mock(ApplicationEventPublisher.class));
 
         cliente = usuario(1L, "CLIENTE");
