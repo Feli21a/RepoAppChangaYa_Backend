@@ -10,7 +10,6 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -21,17 +20,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.server.ResponseStatusException;
 
 import com.changaya.changaya_backend.DTOs.ChangaResumenDTO;
 import com.changaya.changaya_backend.DTOs.DetalleChangaDTO;
 import com.changaya.changaya_backend.DTOs.PostulacionDTO;
 import com.changaya.changaya_backend.DTOs.RegistroChangaDTO;
-import com.changaya.changaya_backend.excepciones.ReglaNegocioException;
 import com.changaya.changaya_backend.servicios.ChangaServicio;
-import com.changaya.changaya_backend.servicios.JWTServicio;
+import com.changaya.changaya_backend.servicios.UsuarioDelTokenServicio;
 
-import io.jsonwebtoken.Claims;
 
 
 @RestController
@@ -40,43 +36,19 @@ import io.jsonwebtoken.Claims;
 public class ChangaControlador {
 
     private final ChangaServicio changaServicio;
-    private final JWTServicio jwtServicio;
+    private final UsuarioDelTokenServicio usuarioDelToken;
 
     @Autowired
-    public ChangaControlador(ChangaServicio changaServicio, JWTServicio jwtServicio) {
+    public ChangaControlador(ChangaServicio changaServicio, UsuarioDelTokenServicio usuarioDelToken) {
         this.changaServicio = changaServicio;
-        this.jwtServicio = jwtServicio;
+        this.usuarioDelToken = usuarioDelToken;
     }
 
-    /**
-     * Id del usuario que hace el pedido, sacado del token (claim "id").
-     *
-     * /api/changas/** está en permitAll y el filtro JWT no lo procesa, así
-     * que los endpoints nuevos leen el token acá. Sin token válido: 401.
-     */
+    // Los endpoints nuevos toman al usuario del token (sin token válido: 401).
+    // Las ReglaNegocioException se responden 400 con {"mensaje"} en
+    // excepciones/ManejadorReglaNegocio.
     private Long idUsuarioDelToken(String authorization) {
-        if (authorization == null || !authorization.startsWith("Bearer ")) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Falta el token");
-        }
-        try {
-            Claims claims = jwtServicio.validarTokenYObtenerClaims(authorization.substring(7));
-            Number id = claims.get("id", Number.class);
-            if (id == null) {
-                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Token sin id de usuario");
-            }
-            return id.longValue();
-        } catch (ResponseStatusException e) {
-            throw e;
-        } catch (Exception e) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Token inválido");
-        }
-    }
-
-    // Reglas del negocio (RF52 y siguientes): 400 con un mensaje para mostrar
-    // tal cual en la app.
-    @ExceptionHandler(ReglaNegocioException.class)
-    public ResponseEntity<Map<String, String>> manejarReglaNegocio(ReglaNegocioException e) {
-        return ResponseEntity.badRequest().body(Map.of("mensaje", e.getMessage()));
+        return usuarioDelToken.idUsuario(authorization);
     }
 
     

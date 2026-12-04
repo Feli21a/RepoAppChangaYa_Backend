@@ -23,6 +23,7 @@ import com.changaya.changaya_backend.eventos.ChangaPublicadaEvent;
 import com.changaya.changaya_backend.eventos.ChangaRepublicadaEvent;
 import com.changaya.changaya_backend.eventos.FinalizacionAutomaticaEvent;
 import com.changaya.changaya_backend.eventos.RecordatorioConfirmacionEvent;
+import com.changaya.changaya_backend.eventos.ValoracionesHabilitadasEvent;
 import com.changaya.changaya_backend.eventos.PostulacionCreadaEvent;
 import com.changaya.changaya_backend.eventos.PostulacionRetiradaEvent;
 import com.changaya.changaya_backend.excepciones.ReglaNegocioException;
@@ -559,6 +560,7 @@ public class ChangaServicio {
         changa.setFinalizadaAutomaticamente(false);
         cambiarEstado(changa, EstadoChanga.FINALIZADA);
         chatServicio.deshabilitarChatPorChanga(idChanga);
+        publicarValoracionesHabilitadas(changa);
 
         return obtenerDetalleChanga(idChanga);
     }
@@ -581,6 +583,7 @@ public class ChangaServicio {
             changa.setFinalizadaAutomaticamente(true);
             cambiarEstado(changa, EstadoChanga.FINALIZADA);
             chatServicio.deshabilitarChatPorChanga(changa.getIdChanga());
+            publicarValoracionesHabilitadas(changa);
             eventos.publishEvent(new FinalizacionAutomaticaEvent(
                     changa.getIdChanga(), idCliente(changa), idChanguero(changa)));
         }
@@ -656,6 +659,12 @@ public class ChangaServicio {
         eventos.publishEvent(new ChangaRepublicadaEvent(idChanga, idUsuario));
 
         return obtenerDetalleChanga(idChanga);
+    }
+
+    // RF51: al finalizar, cliente y changuero se pueden valorar entre sí.
+    private void publicarValoracionesHabilitadas(Changa changa) {
+        eventos.publishEvent(new ValoracionesHabilitadasEvent(
+                changa.getIdChanga(), idCliente(changa), idChanguero(changa)));
     }
 
     private static Long idCliente(Changa changa) {

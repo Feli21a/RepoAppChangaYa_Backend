@@ -3,14 +3,18 @@ package com.changaya.changaya_backend.controladores;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.changaya.changaya_backend.DTOs.IA.PreguntaIARespuestaDTO;
 import com.changaya.changaya_backend.DTOs.IA.ValoracionIAResultadoDTO;
@@ -19,6 +23,7 @@ import com.changaya.changaya_backend.DTOs.ValoracionPendienteDTO;
 import com.changaya.changaya_backend.DTOs.ValoracionRequestDTO;
 import com.changaya.changaya_backend.DTOs.ValoracionResponseDTO;
 import com.changaya.changaya_backend.servicios.ValoracionIAServicio;
+import com.changaya.changaya_backend.servicios.UsuarioDelTokenServicio;
 import com.changaya.changaya_backend.servicios.ValoracionServicio;
 
 @RestController
@@ -28,16 +33,23 @@ public class ValoracionControlador {
 
     private final ValoracionServicio valoracionServicio;
     private final ValoracionIAServicio valoracionIAServicio;
+    private final UsuarioDelTokenServicio usuarioDelToken;
 
     @Autowired
-    public ValoracionControlador(ValoracionServicio valoracionServicio, ValoracionIAServicio valoracionIAServicio) {
+    public ValoracionControlador(ValoracionServicio valoracionServicio, ValoracionIAServicio valoracionIAServicio,
+            UsuarioDelTokenServicio usuarioDelToken) {
         this.valoracionServicio = valoracionServicio;
         this.valoracionIAServicio = valoracionIAServicio;
+        this.usuarioDelToken = usuarioDelToken;
     }
 
     
     @PostMapping("/manual")
-    public ResponseEntity<ValoracionResponseDTO> crearValoracionManual(@RequestBody ValoracionRequestDTO dto) {
+    // RF51: quien valora sale del token, no del body.
+    public ResponseEntity<ValoracionResponseDTO> crearValoracionManual(
+            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
+            @RequestBody ValoracionRequestDTO dto) {
+        dto.setIdEmisor(usuarioDelToken.idUsuario(authorization));
         return ResponseEntity.ok(valoracionServicio.registrarValoracionManual(dto));
     }
 
@@ -72,9 +84,14 @@ public class ValoracionControlador {
     public ResponseEntity<ValoracionResponseDTO> crearValoracionIA(
             @PathVariable Long idEmisor,
             @PathVariable Long idReceptor,
+            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
             @RequestBody ValoracionIASolicitudDTO dto) {
-
-        return ResponseEntity.ok(valoracionServicio.registrarValoracionIA(idEmisor, idReceptor, dto));
+        // RF51: el emisor del path tiene que ser el del token (no se valora en nombre de otro).
+        Long idDelToken = usuarioDelToken.idUsuario(authorization);
+        if (!idDelToken.equals(idEmisor)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "No podés valorar en nombre de otra persona");
+        }
+        return ResponseEntity.ok(valoracionServicio.registrarValoracionIA(idDelToken, idReceptor, dto));
     }
 
 }

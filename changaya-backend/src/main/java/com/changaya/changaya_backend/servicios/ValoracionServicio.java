@@ -14,7 +14,9 @@ import com.changaya.changaya_backend.DTOs.IA.ValoracionIASolicitudDTO;
 import com.changaya.changaya_backend.DTOs.ValoracionPendienteDTO;
 import com.changaya.changaya_backend.DTOs.ValoracionRequestDTO;
 import com.changaya.changaya_backend.DTOs.ValoracionResponseDTO;
+import com.changaya.changaya_backend.enums.EstadoChanga;
 import com.changaya.changaya_backend.eventos.ValoracionRecibidaEvent;
+import com.changaya.changaya_backend.excepciones.ReglaNegocioException;
 import com.changaya.changaya_backend.modelos.Changa;
 import com.changaya.changaya_backend.modelos.Usuario;
 import com.changaya.changaya_backend.modelos.Valoracion;
@@ -54,6 +56,7 @@ public class ValoracionServicio {
 
         Changa changa = changaRepositorio.findById(dto.getIdChanga())
                 .orElseThrow(() -> new RuntimeException("Changa no encontrada"));
+        validarPuedeValorar(changa, emisor.getIdUsuario(), receptor.getIdUsuario());
 
         Valoracion valoracion = new Valoracion(
                 changa,
@@ -83,6 +86,9 @@ public class ValoracionServicio {
                 .orElseThrow(() -> new RuntimeException("Receptor no encontrado"));
         Changa changa = changaRepositorio.findById(dtoIA.getIdChanga())
                 .orElseThrow(() -> new RuntimeException("Changa no encontrada"));
+
+        // Se valida antes de llamar a la IA: no gastar una consulta en algo que no va.
+        validarPuedeValorar(changa, emisor.getIdUsuario(), receptor.getIdUsuario());
 
         // Pedimos a la IA los puntajes
         ValoracionIAResultadoDTO resultadoIA = valoracionIAServicio.generarValoracion(dtoIA);
@@ -118,6 +124,30 @@ public class ValoracionServicio {
     // Calcular promedio
     public Double calcularPromedio(Long idUsuario) {
         return valoracionRepositorio.calcularPromedioPorUsuario(idUsuario);
+    }
+
+    /**
+     * RF51: valoraciones bilaterales. El cliente valora al changuero y el
+     * changuero al cliente, una sola vez por changa cada uno, y solo cuando la
+     * changa está FINALIZADA.
+     */
+    void validarPuedeValorar(Changa changa, Long idEmisor, Long idReceptor) {
+        if (changa.getEstado() != EstadoChanga.FINALIZADA) {
+            throw new ReglaNegocioException("Vas a poder valorar cuando la changa esté finalizada.");
+        }
+
+        Usuario changuero = changa.getChangueroAsignado();
+        Long idCliente = changa.getUsuario() != null ? changa.getUsuario().getIdUsuario() : null;
+        Long idChanguero = changuero != null ? changuero.getIdUsuario() : null;
+        boolean clienteAChanguero = idEmisor.equals(idCliente) && idReceptor.equals(idChanguero);
+        boolean changueroACliente = idEmisor.equals(idChanguero) && idReceptor.equals(idCliente);
+        if (!clienteAChanguero && !changueroACliente) {
+            throw new ReglaNegocioException("Solo se pueden valorar entre sí quienes hicieron la changa.");
+        }
+
+        if (valoracionRepositorio.existeValoracionEntreUsuarios(changa.getIdChanga(), idEmisor, idReceptor)) {
+            throw new ReglaNegocioException("Ya valoraste esta changa.");
+        }
     }
 
     // Mapper

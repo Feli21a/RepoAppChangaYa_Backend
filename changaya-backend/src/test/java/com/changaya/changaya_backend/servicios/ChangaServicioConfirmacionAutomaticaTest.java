@@ -25,6 +25,7 @@ import com.changaya.changaya_backend.enums.EstadoChanga;
 import com.changaya.changaya_backend.eventos.ChangaEstadoCambiadoEvent;
 import com.changaya.changaya_backend.eventos.FinalizacionAutomaticaEvent;
 import com.changaya.changaya_backend.eventos.RecordatorioConfirmacionEvent;
+import com.changaya.changaya_backend.eventos.ValoracionesHabilitadasEvent;
 import com.changaya.changaya_backend.modelos.Changa;
 import com.changaya.changaya_backend.modelos.Rubro;
 import com.changaya.changaya_backend.modelos.Usuario;
@@ -108,6 +109,7 @@ class ChangaServicioConfirmacionAutomaticaTest {
         verify(eventos).publishEvent(new ChangaEstadoCambiadoEvent(
                 10L, EstadoChanga.PENDIENTE_CONFIRMACION, EstadoChanga.FINALIZADA));
         verify(eventos).publishEvent(new FinalizacionAutomaticaEvent(10L, CLIENTE, CHANGUERO));
+        verify(eventos).publishEvent(new ValoracionesHabilitadasEvent(10L, CLIENTE, CHANGUERO));
     }
 
     @Test
@@ -158,6 +160,8 @@ class ChangaServicioConfirmacionAutomaticaTest {
 
         assertEquals(EstadoChanga.FINALIZADA, changa.getEstado());
         assertFalse(changa.isFinalizadaAutomaticamente());
+        // RF51: al finalizar se habilitan las valoraciones de los dos lados.
+        verify(eventos).publishEvent(new ValoracionesHabilitadasEvent(10L, CLIENTE, CHANGUERO));
     }
 
     private static Usuario usuario(Long id) {
