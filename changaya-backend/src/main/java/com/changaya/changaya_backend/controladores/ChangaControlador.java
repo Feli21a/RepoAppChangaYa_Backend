@@ -66,19 +66,33 @@ public class ChangaControlador {
     }
 
     
-    //Endpoint para explorar changas activas, ordenadas por tipo y fecha
+    // Explorar changas activas. RF28: si llega lat/lon (GPS de la app) o un
+    // token de un usuario con ubicación guardada, se ordenan por cercanía y
+    // cada una trae distanciaKm; si no, por tipo y fecha como antes.
     @GetMapping("/explorar")
     public ResponseEntity<List<ChangaResumenDTO>> explorarChangas(
             @RequestParam(required = false) String rubro,
-            @RequestParam(required = false) String tipo) {
+            @RequestParam(required = false) String tipo,
+            @RequestParam(required = false) Double lat,
+            @RequestParam(required = false) Double lon,
+            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization) {
 
-        List<ChangaResumenDTO> changas = changaServicio.listarChangasParaExploracion(rubro, tipo);
+        double[] ref = changaServicio.puntoDeReferencia(lat, lon, usuarioDelToken.idUsuarioOpcional(authorization));
+        List<ChangaResumenDTO> changas = changaServicio.listarChangasParaExploracion(rubro, tipo, ref);
         return ResponseEntity.ok(changas);
     }
 
+    // RF28: la ubicación exacta solo va al cliente y al changuero asignado
+    // (según el token); el resto la recibe aproximada.
     @GetMapping("/detalle/{id}")
-    public ResponseEntity<DetalleChangaDTO> obtenerDetalleChanga(@PathVariable Long id) {
-        DetalleChangaDTO detalle = changaServicio.obtenerDetalleChanga(id);
+    public ResponseEntity<DetalleChangaDTO> obtenerDetalleChanga(
+            @PathVariable Long id,
+            @RequestParam(required = false) Double lat,
+            @RequestParam(required = false) Double lon,
+            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization) {
+        Long idUsuario = usuarioDelToken.idUsuarioOpcional(authorization);
+        double[] ref = changaServicio.puntoDeReferencia(lat, lon, idUsuario);
+        DetalleChangaDTO detalle = changaServicio.obtenerDetalleChangaPara(id, idUsuario, ref);
         return ResponseEntity.ok(detalle);
     }
 

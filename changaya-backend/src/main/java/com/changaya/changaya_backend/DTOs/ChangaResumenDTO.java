@@ -121,4 +121,35 @@ public class ChangaResumenDTO {
     public void setIdUsuarioCreador(Long idUsuarioCreador) {
         this.idUsuarioCreador = idUsuarioCreador;
     }
+    // RF28: en los listados la ubicación va siempre aproximada (GeoUtil.aproximar).
+    // Se cargan con setters para no cambiar el constructor de arriba.
+    private Double latitudAproximada;
+    private Double longitudAproximada;
+    // Distancia en km desde quien pide (null si no se sabe dónde está).
+    private Double distanciaKm;
+
+    public Double getLatitudAproximada() {
+        return latitudAproximada;
+    }
+
+    public void setLatitudAproximada(Double latitudAproximada) {
+        this.latitudAproximada = latitudAproximada;
+    }
+
+    public Double getLongitudAproximada() {
+        return longitudAproximada;
+    }
+
+    public void setLongitudAproximada(Double longitudAproximada) {
+        this.longitudAproximada = longitudAproximada;
+    }
+
+    public Double getDistanciaKm() {
+        return distanciaKm;
+    }
+
+    public void setDistanciaKm(Double distanciaKm) {
+        this.distanciaKm = distanciaKm;
+    }
+
 }

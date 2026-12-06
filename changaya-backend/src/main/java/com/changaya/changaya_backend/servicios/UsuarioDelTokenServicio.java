@@ -40,4 +40,20 @@ public class UsuarioDelTokenServicio {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Token inválido");
         }
     }
+
+    /**
+     * Como {@link #idUsuario}, pero para endpoints públicos que solo cambian
+     * algo si saben quién pide (RF28: ubicación exacta, distancia). Sin token o
+     * con token inválido devuelve null en vez de 401.
+     */
+    public Long idUsuarioOpcional(String authorization) {
+        if (authorization == null || authorization.isBlank()) {
+            return null;
+        }
+        try {
+            return idUsuario(authorization);
+        } catch (ResponseStatusException e) {
+            return null;
+        }
+    }
 }

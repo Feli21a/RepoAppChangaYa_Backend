@@ -326,4 +326,41 @@ public class Usuario {
         this.valoracionesRecibidas = valoracionesRecibidas;
     }
 
+    // RF28: última ubicación conocida del usuario. La app la manda sola al
+    // abrirse (PUT /api/usuarios/ubicacion) si dio permiso de GPS; si no, null.
+    // Juan: es la que usa RF38 para ver qué changueros están dentro del radio.
+    // Es privada: no la devuelvas en ningún DTO público.
+    @Column(name = "latitud")
+    private Double latitud;
+
+    @Column(name = "longitud")
+    private Double longitud;
+
+    @Column(name = "ubicacion_actualizada")
+    private LocalDateTime ubicacionActualizada;
+
+    public Double getLatitud() {
+        return latitud;
+    }
+
+    public void setLatitud(Double latitud) {
+        this.latitud = latitud;
+    }
+
+    public Double getLongitud() {
+        return longitud;
+    }
+
+    public void setLongitud(Double longitud) {
+        this.longitud = longitud;
+    }
+
+    public LocalDateTime getUbicacionActualizada() {
+        return ubicacionActualizada;
+    }
+
+    public void setUbicacionActualizada(LocalDateTime ubicacionActualizada) {
+        this.ubicacionActualizada = ubicacionActualizada;
+    }
+
 }

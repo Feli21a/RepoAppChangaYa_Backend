@@ -238,4 +238,43 @@ public class DetalleChangaDTO {
     public void setFechaSolicitudFinalizacion(LocalDateTime fechaSolicitudFinalizacion) {
         this.fechaSolicitudFinalizacion = fechaSolicitudFinalizacion;
     }
+    // RF28: exacta solo para el cliente y el changuero asignado; para el resto,
+    // aproximada (ubicacionExacta = false).
+    private Double latitud;
+    private Double longitud;
+    private boolean ubicacionExacta;
+    private Double distanciaKm;
+
+    public Double getLatitud() {
+        return latitud;
+    }
+
+    public void setLatitud(Double latitud) {
+        this.latitud = latitud;
+    }
+
+    public Double getLongitud() {
+        return longitud;
+    }
+
+    public void setLongitud(Double longitud) {
+        this.longitud = longitud;
+    }
+
+    public boolean isUbicacionExacta() {
+        return ubicacionExacta;
+    }
+
+    public void setUbicacionExacta(boolean ubicacionExacta) {
+        this.ubicacionExacta = ubicacionExacta;
+    }
+
+    public Double getDistanciaKm() {
+        return distanciaKm;
+    }
+
+    public void setDistanciaKm(Double distanciaKm) {
+        this.distanciaKm = distanciaKm;
+    }
+
 }

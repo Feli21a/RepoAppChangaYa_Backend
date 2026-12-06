@@ -3,6 +3,7 @@ package com.changaya.changaya_backend.servicios;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -47,6 +48,7 @@ import com.changaya.changaya_backend.repositorios.PostulacionRepositorio;
 import com.changaya.changaya_backend.repositorios.RubroRepositorio;
 import com.changaya.changaya_backend.repositorios.UsuarioRepositorio;
 import com.changaya.changaya_backend.repositorios.UsuarioRubroRepositorio;
+import com.changaya.changaya_backend.utiles.GeoUtil;
 
 import jakarta.transaction.Transactional;
 
@@ -162,7 +164,7 @@ public class ChangaServicio {
     }
 
     private ChangaResumenDTO aResumen(Changa ch) {
-        return new ChangaResumenDTO(
+        ChangaResumenDTO dto = new ChangaResumenDTO(
                 ch.getIdChanga(),
                 ch.getTitulo(),
                 ch.getDescripcion(),
@@ -175,6 +177,52 @@ public class ChangaServicio {
                 ch.getEstado().getValor(),
                 ch.getUsuario().getIdUsuario()
         );
+        // RF28: en los listados, siempre aproximada.
+        dto.setLatitudAproximada(GeoUtil.aproximar(ch.getLatitud()));
+        dto.setLongitudAproximada(GeoUtil.aproximar(ch.getLongitud()));
+        return dto;
+    }
+
+    /**
+     * RF28: resumen con la ubicación aproximada y, si se sabe dónde está quien
+     * pide (ref = {lat, lon}), la distancia en km. Nunca lleva la exacta.
+     */
+    private ChangaResumenDTO aResumen(Changa ch, double[] ref) {
+        ChangaResumenDTO dto = aResumen(ch);
+        if (ref != null) {
+            dto.setDistanciaKm(GeoUtil.distanciaKm(ref[0], ref[1], ch.getLatitud(), ch.getLongitud()));
+        }
+        return dto;
+    }
+
+    /**
+     * RF28: punto desde el que se miden las distancias. Primero el que manda la
+     * app (GPS de este momento); si no vino, la última ubicación guardada del
+     * usuario del token. Devuelve null si no hay ninguna.
+     */
+    public double[] puntoDeReferencia(Double lat, Double lon, Long idUsuario) {
+        if (GeoUtil.valida(lat, lon)) {
+            return new double[] { lat, lon };
+        }
+        if (idUsuario == null) {
+            return null;
+        }
+        return usuarioRepositorio.findById(idUsuario)
+                .filter(u -> GeoUtil.valida(u.getLatitud(), u.getLongitud()))
+                .map(u -> new double[] { u.getLatitud(), u.getLongitud() })
+                .orElse(null);
+    }
+
+    /** RF28: copia las coordenadas del DTO a la changa (si vinieron). */
+    private static void aplicarUbicacion(Changa changa, RegistroChangaDTO dto) {
+        if (dto.getLatitud() == null && dto.getLongitud() == null) {
+            return; // Cliente viejo: se deja como estaba.
+        }
+        if (!GeoUtil.valida(dto.getLatitud(), dto.getLongitud())) {
+            throw new ReglaNegocioException("La ubicación marcada en el mapa no es válida.");
+        }
+        changa.setLatitud(dto.getLatitud());
+        changa.setLongitud(dto.getLongitud());
     }
 
     @Transactional
@@ -200,6 +248,7 @@ public class ChangaServicio {
         changa.setDescripcion(dto.getDescripcion());
         changa.setUbicacion(dto.getUbicacion());
         changa.setObservaciones(dto.getObservaciones());
+        aplicarUbicacion(changa, dto);
 
         Changa changaGuardada = changaRepositorio.save(changa);
 
@@ -228,6 +277,15 @@ public class ChangaServicio {
     }
 
     public List<ChangaResumenDTO> listarChangasParaExploracion(String rubro, String tipo) {
+        return listarChangasParaExploracion(rubro, tipo, null);
+    }
+
+    /**
+     * RF28: Explorar. Con punto de referencia ({lat, lon}) se ordena de la más
+     * cercana a la más lejana; las que no tienen ubicación van al final, en el
+     * orden de siempre (tipo y fecha). Sin referencia, queda el orden de siempre.
+     */
+    public List<ChangaResumenDTO> listarChangasParaExploracion(String rubro, String tipo, double[] ref) {
         boolean hayRubro = rubro != null && !rubro.isBlank();
         boolean hayTipo = tipo != null && !tipo.isBlank();
 
@@ -239,9 +297,15 @@ public class ChangaServicio {
                         hayTipo ? tipo : ""
                 );
 
-        return changasActivas.stream()
-                .map(this::aResumen)
-                .collect(Collectors.toList());
+        List<ChangaResumenDTO> resumenes = changasActivas.stream()
+                .map(ch -> aResumen(ch, ref))
+                .collect(Collectors.toCollection(ArrayList::new));
+        if (ref != null) {
+            // sort es estable: a igual distancia (o sin distancia) queda el orden previo.
+            resumenes.sort(Comparator.comparing(ChangaResumenDTO::getDistanciaKm,
+                    Comparator.nullsLast(Comparator.naturalOrder())));
+        }
+        return resumenes;
     }
 
     public List<ChangaResumenDTO> listarChangasSugeridasPorRubros(Long idUsuario) {
@@ -265,8 +329,13 @@ public class ChangaServicio {
                         idUsuario
                 );
 
+        // RF28: distancia desde la última ubicación del changuero (el orden por
+        // cercanía + rubro es RF62).
+        double[] ref = GeoUtil.valida(changuero.getLatitud(), changuero.getLongitud())
+                ? new double[] { changuero.getLatitud(), changuero.getLongitud() }
+                : null;
         return changas.stream()
-                .map(this::aResumen)
+                .map(ch -> aResumen(ch, ref))
                 .toList();
     }
 
@@ -334,6 +403,36 @@ public class ChangaServicio {
         }
         detalle.setFinalizadaAutomaticamente(changa.isFinalizadaAutomaticamente());
 
+        // RF28: este método lo usan las acciones (aceptar, asignar, finalizar…),
+        // que siempre responden al cliente o al changuero asignado: va la exacta.
+        // El GET público pasa por obtenerDetalleChangaPara, que la oculta.
+        detalle.setLatitud(changa.getLatitud());
+        detalle.setLongitud(changa.getLongitud());
+        detalle.setUbicacionExacta(true);
+
+        return detalle;
+    }
+
+    /**
+     * RF28: detalle visto por {@code idUsuario} (null si no mandó token). La
+     * ubicación exacta solo la ven el cliente y el changuero asignado; el resto
+     * ve la aproximada. Con {@code ref} ({lat, lon}) se suma la distancia.
+     */
+    public DetalleChangaDTO obtenerDetalleChangaPara(Long idChanga, Long idUsuario, double[] ref) {
+        DetalleChangaDTO detalle = obtenerDetalleChanga(idChanga);
+        Double lat = detalle.getLatitud();
+        Double lon = detalle.getLongitud();
+        if (ref != null) {
+            detalle.setDistanciaKm(GeoUtil.distanciaKm(ref[0], ref[1], lat, lon));
+        }
+        boolean participa = idUsuario != null
+                && (idUsuario.equals(detalle.getIdUsuario())
+                        || idUsuario.equals(detalle.getIdChangueroAsignado()));
+        if (!participa) {
+            detalle.setLatitud(GeoUtil.aproximar(lat));
+            detalle.setLongitud(GeoUtil.aproximar(lon));
+            detalle.setUbicacionExacta(false);
+        }
         return detalle;
     }
 
@@ -641,7 +740,8 @@ public class ChangaServicio {
         eventos.publishEvent(new ChangaCanceladaPorChangueroEvent(
                 idChanga, idCliente(changa), idUsuario, motivoElegido));
 
-        return obtenerDetalleChanga(idChanga);
+        // Ya no participa: ve la ubicación aproximada, como cualquiera.
+        return obtenerDetalleChangaPara(idChanga, idUsuario, null);
     }
 
     private static MotivoCancelacion motivoDesdeTexto(String motivo) {
@@ -811,6 +911,7 @@ public class ChangaServicio {
         changa.setPresupuesto(dto.getPresupuesto());
         changa.setObservaciones(dto.getObservaciones());
         changa.setFechaRealizacion(dto.getFechaRealizacion());
+        aplicarUbicacion(changa, dto);
 
         changaRepositorio.save(changa);
 
