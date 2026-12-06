@@ -15,6 +15,7 @@ public class CedulaValidador implements ConstraintValidator<CedulaValida, String
         if (cedula == null) return false;
         cedula = cedula.replaceAll("[^0-9]", "");
         if (cedula.length() < 7 || cedula.length() > 8) return false;
+        if (cedula.matches("0+")) return false; // "0000000" da 0 y pasaría
 
         int[] mult = {2, 9, 8, 7, 6, 3, 4};
         int total = 0;

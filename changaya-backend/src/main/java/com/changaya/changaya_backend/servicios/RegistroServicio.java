@@ -3,9 +3,11 @@ package com.changaya.changaya_backend.servicios;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.Period;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -25,6 +27,7 @@ import com.changaya.changaya_backend.repositorios.RubroRepositorio;
 import com.changaya.changaya_backend.repositorios.UsuarioChangueroRepositorio;
 import com.changaya.changaya_backend.repositorios.UsuarioRepositorio;
 import com.changaya.changaya_backend.repositorios.UsuarioRubroRepositorio;
+import com.changaya.changaya_backend.validadores.CedulaValidador;
 
 @Service
 public class RegistroServicio {
@@ -67,8 +70,8 @@ public class RegistroServicio {
         if (!dto.isTerminosAceptados()) {
             throw new RuntimeException("Debes aceptar los términos y condiciones.");
         }
+        dto.setCedula(validarDatosPersonales(dto.getCedula(), dto.getEmail(), dto.getFechaNacimiento()));
 
-        
         if (usuarioRepositorio.existsByCedula(dto.getCedula())) {
             throw new RuntimeException("La cédula ya está registrada.");
         }
@@ -138,6 +141,7 @@ public class RegistroServicio {
             if (!dto.isTerminosAceptados()) {
                 throw new RuntimeException("Debes aceptar los términos y condiciones.");
             }
+            dto.setCedula(validarDatosPersonales(dto.getCedula(), dto.getEmail(), dto.getFechaNacimiento()));
             if (usuarioRepositorio.existsByCedula(dto.getCedula())) {
                 throw new RuntimeException("La cédula ya está registrada.");
             }
@@ -218,5 +222,37 @@ public class RegistroServicio {
     
     public String registrarChanguero(RegistroChangueroDTO dto) {
         return registrarChanguero(dto, false);
+    }
+
+    private static final Pattern EMAIL = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
+
+    /**
+     * Revisa lo mismo que la app antes de registrar, por si alguien llama a la
+     * API directo:
+     * <ul>
+     *   <li>cédula uruguaya válida (dígito verificador);</li>
+     *   <li>correo con formato válido;</li>
+     *   <li>mayor de 18 años.</li>
+     * </ul>
+     * Devuelve la cédula solo con números ("1.234.567-2" pasa a "12345672"),
+     * así no se registra dos veces la misma cédula escrita de distinta forma.
+     */
+    static String validarDatosPersonales(String cedula, String email, String fechaNacimiento) {
+        if (!CedulaValidador.validarCedulaUruguaya(cedula)) {
+            throw new RuntimeException("La cédula no es válida.");
+        }
+        if (email == null || !EMAIL.matcher(email.trim()).matches()) {
+            throw new RuntimeException("El correo electrónico no es válido.");
+        }
+        LocalDate nacimiento;
+        try {
+            nacimiento = LocalDate.parse(fechaNacimiento, DateTimeFormatter.ofPattern("d/M/yyyy"));
+        } catch (RuntimeException e) {
+            throw new RuntimeException("La fecha de nacimiento no es válida.");
+        }
+        if (Period.between(nacimiento, LocalDate.now()).getYears() < 18) {
+            throw new RuntimeException("Tenés que ser mayor de edad para registrarte.");
+        }
+        return cedula.replaceAll("[^0-9]", "");
     }
 }
