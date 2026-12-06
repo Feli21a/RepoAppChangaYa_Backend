@@ -3,7 +3,6 @@ package com.changaya.changaya_backend.servicios;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import com.changaya.changaya_backend.DTOs.IA.ErrorIA;
 import com.changaya.changaya_backend.DTOs.IA.RespuestaIA;
 import com.changaya.changaya_backend.apis.ChatGPTClient;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -12,21 +11,24 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 public class ModeracionServicioIA {
 
     private final ChatGPTClient chatGPTClient;
+    private final ModeracionReglasServicio reglas;
     private final ObjectMapper mapper = new ObjectMapper();
 
     @Value("${ia.habilitada:false}")
     private boolean iaHabilitada;
 
-    public ModeracionServicioIA(ChatGPTClient chatGPTClient) {
+    public ModeracionServicioIA(ChatGPTClient chatGPTClient, ModeracionReglasServicio reglas) {
         this.chatGPTClient = chatGPTClient;
+        this.reglas = reglas;
     }
 
     public RespuestaIA validarChanga(String titulo, String descripcion, String rubro) {
-        if (!iaHabilitada) {
-            RespuestaIA aprobada = new RespuestaIA();
-            aprobada.setValido(true);
-            aprobada.setErrores(java.util.List.of());
-            return aprobada;
+        // Primero las reglas de respaldo (gratis): insultos, título corto y rubro
+        // que claramente no corresponde. Si fallan, no hace falta llamar a la IA.
+        // Con la IA apagada son la única validación (antes se aprobaba todo).
+        RespuestaIA porReglas = reglas.validar(titulo, descripcion, rubro);
+        if (!porReglas.isValido() || !iaHabilitada) {
+            return porReglas;
         }
 
         String prompt = """
@@ -99,19 +101,10 @@ public class ModeracionServicioIA {
         try {
             return mapper.readValue(rawResponse, RespuestaIA.class);
         } catch (Exception e) {
-            // Si la IA no devuelve JSON válido, devolvemos error controlado
-            RespuestaIA fallback = new RespuestaIA();
-            fallback.setValido(false);
-            fallback.setErrores(java.util.List.of(
-                    new ErrorIA() {
-                {
-                    setCampo("general");
-                    setCodigo("IA_PARSE_ERROR");
-                    setMensaje("Error procesando la respuesta de la IA");
-                }
-            }
-            ));
-            return fallback;
+            // OpenAI falló (sin crédito, demasiados pedidos, caído) o no devolvió
+            // JSON: quedan las reglas, que ya pasaron. Antes se bloqueaba la
+            // publicación con "Error procesando la respuesta de la IA".
+            return porReglas;
         }
 
     }

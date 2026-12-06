@@ -3,6 +3,7 @@ package com.changaya.changaya_backend.servicios;
 import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -70,7 +71,7 @@ public class SugerenciaRubroServicio {
                     "windows", "software", "monitor*", "teclado*")),
             Map.entry("mudanzas", List.of("mudanza*", "mudar*", "mudo", "flete*", "traslado*",
                     "trasladar*", "camion*", "acarreo*")),
-            Map.entry("limpieza", List.of("limpi*", "aspirar", "vidrios", "ventanas", "planchar",
+            Map.entry("limpieza", List.of("limpi*", "lavar", "lavado", "aspirar", "vidrios", "ventanas", "planchar",
                     "desinfect*", "barrer", "trapear")),
             Map.entry("ninera", List.of("ninera*", "nino", "ninos", "nina", "ninas", "hijo", "hijos",
                     "hija", "hijas", "bebe", "bebes", "babysitter", "guarderia*")),
@@ -103,9 +104,9 @@ public class SugerenciaRubroServicio {
         Rubro mejor = null;
         int mejorPuntaje = 0;
         boolean empate = false;
-        for (Rubro rubro : rubros) {
-            List<String> claves = clavesDe(rubro);
-            int puntaje = 2 * coincidencias(palabrasTitulo, claves) + coincidencias(palabrasDescripcion, claves);
+        for (Map.Entry<Rubro, Integer> entrada : puntajes(rubros, titulo, descripcion).entrySet()) {
+            Rubro rubro = entrada.getKey();
+            int puntaje = entrada.getValue();
             if (puntaje > mejorPuntaje) {
                 mejor = rubro;
                 mejorPuntaje = puntaje;
@@ -118,6 +119,19 @@ public class SugerenciaRubroServicio {
             return Optional.empty();
         }
         return Optional.of(mejor);
+    }
+
+    /** Puntos de cada rubro (en el orden de la lista). También lo usan las reglas de moderación. */
+    static Map<Rubro, Integer> puntajes(List<Rubro> rubros, String titulo, String descripcion) {
+        List<String> palabrasTitulo = palabras(titulo);
+        List<String> palabrasDescripcion = palabras(descripcion);
+        Map<Rubro, Integer> resultado = new LinkedHashMap<>();
+        for (Rubro rubro : rubros) {
+            List<String> claves = clavesDe(rubro);
+            resultado.put(rubro,
+                    2 * coincidencias(palabrasTitulo, claves) + coincidencias(palabrasDescripcion, claves));
+        }
+        return resultado;
     }
 
     private static List<String> clavesDe(Rubro rubro) {
@@ -135,7 +149,7 @@ public class SugerenciaRubroServicio {
         return propias;
     }
 
-    private static int coincidencias(List<String> palabras, List<String> claves) {
+    static int coincidencias(List<String> palabras, List<String> claves) {
         int total = 0;
         for (String palabra : palabras) {
             for (String clave : claves) {
@@ -160,7 +174,7 @@ public class SugerenciaRubroServicio {
         return sinTildes.trim();
     }
 
-    private static List<String> palabras(String texto) {
+    static List<String> palabras(String texto) {
         return Arrays.stream(normalizar(texto).split("[^a-z0-9]+"))
                 .filter(p -> !p.isBlank())
                 .toList();
