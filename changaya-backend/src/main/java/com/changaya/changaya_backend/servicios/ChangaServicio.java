@@ -286,6 +286,18 @@ public class ChangaServicio {
      * orden de siempre (tipo y fecha). Sin referencia, queda el orden de siempre.
      */
     public List<ChangaResumenDTO> listarChangasParaExploracion(String rubro, String tipo, double[] ref) {
+        return listarChangasParaExploracion(rubro, null, tipo, ref);
+    }
+
+    /**
+     * RF18: además de un [rubro] (búsqueda parcial, como siempre) se puede pedir
+     * una lista de [rubros] exactos: queda la changa si su rubro es cualquiera
+     * de ellos. Vacía o null = sin filtro de rubros.
+     */
+    public List<ChangaResumenDTO> listarChangasParaExploracion(String rubro, List<String> rubros,
+            String tipo, double[] ref) {
+        List<String> elegidos = rubros == null ? List.of()
+                : rubros.stream().filter(r -> r != null && !r.isBlank()).map(String::trim).toList();
         boolean hayRubro = rubro != null && !rubro.isBlank();
         boolean hayTipo = tipo != null && !tipo.isBlank();
 
@@ -298,6 +310,8 @@ public class ChangaServicio {
                 );
 
         List<ChangaResumenDTO> resumenes = changasActivas.stream()
+                .filter(ch -> elegidos.isEmpty() || elegidos.stream()
+                        .anyMatch(r -> r.equalsIgnoreCase(ch.getRubro().getNombre())))
                 .map(ch -> aResumen(ch, ref))
                 .collect(Collectors.toCollection(ArrayList::new));
         if (ref != null) {

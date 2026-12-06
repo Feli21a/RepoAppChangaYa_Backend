@@ -122,6 +122,23 @@ class ChangaServicioGeolocalizacionTest {
     }
 
     @Test
+    void filtraPorVariosRubros() {
+        Changa plomeria = changa(10L, null, null);
+        Changa jardineria = changa(11L, null, null);
+        jardineria.getRubro().setNombre("Jardinería");
+        Changa pintura = changa(12L, null, null);
+        pintura.getRubro().setNombre("Pintura");
+        explorarDevuelve(plomeria, jardineria, pintura);
+
+        List<ChangaResumenDTO> lista = servicio.listarChangasParaExploracion(
+                null, List.of("plomería", "Pintura"), null, null);
+        assertEquals(List.of(10L, 12L), lista.stream().map(ChangaResumenDTO::getIdChanga).toList());
+
+        // Sin lista: no filtra.
+        assertEquals(3, servicio.listarChangasParaExploracion(null, List.of(), null, null).size());
+    }
+
+    @Test
     void sinPuntoDeReferenciaQuedaElOrdenDeSiempre() {
         explorarDevuelve(changa(10L, -34.8833, -56.0500), changa(12L, -34.9058, -56.1913));
 

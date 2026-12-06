@@ -66,19 +66,21 @@ public class ChangaControlador {
     }
 
     
+    // RF18: rubros=Plomería,Jardinería filtra por varios rubros (exactos).
     // Explorar changas activas. RF28: si llega lat/lon (GPS de la app) o un
     // token de un usuario con ubicación guardada, se ordenan por cercanía y
     // cada una trae distanciaKm; si no, por tipo y fecha como antes.
     @GetMapping("/explorar")
     public ResponseEntity<List<ChangaResumenDTO>> explorarChangas(
             @RequestParam(required = false) String rubro,
+            @RequestParam(required = false) List<String> rubros,
             @RequestParam(required = false) String tipo,
             @RequestParam(required = false) Double lat,
             @RequestParam(required = false) Double lon,
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization) {
 
         double[] ref = changaServicio.puntoDeReferencia(lat, lon, usuarioDelToken.idUsuarioOpcional(authorization));
-        List<ChangaResumenDTO> changas = changaServicio.listarChangasParaExploracion(rubro, tipo, ref);
+        List<ChangaResumenDTO> changas = changaServicio.listarChangasParaExploracion(rubro, rubros, tipo, ref);
         return ResponseEntity.ok(changas);
     }
 
