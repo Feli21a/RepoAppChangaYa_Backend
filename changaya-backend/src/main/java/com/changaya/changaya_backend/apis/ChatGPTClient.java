@@ -22,13 +22,17 @@ public class ChatGPTClient {
     @Value("${openai.api.url}")
     private String apiUrl;
 
+    /** Modelo de OpenAI. Se cambia con la variable OPENAI_MODELO, sin tocar código. */
+    @Value("${openai.modelo:gpt-4o-mini}")
+    private String modelo;
+
     public ChatGPTClient(WebClient.Builder webClientBuilder) {
         this.webClient = webClientBuilder.build();
     }
 
     public String enviarPrompt(String prompt) {
         Map<String, Object> request = Map.of(
-                "model", "gpt-3.5-turbo",
+                "model", modelo,
                 "messages", List.of(Map.of("role", "user", "content", prompt)),
                 "max_tokens", 200
         );
