@@ -108,27 +108,30 @@ public class UsuarioServicio {
     public List<UsuarioListaDTO> obtenerTodos() {
         List<Usuario> usuarios = usuarioRepositorio.findAll();
 
-        return usuarios.stream().map(usuario -> {
-            String nombreRol = usuario.getRol().getNombre();
-            String tipoCuenta = (nombreRol != null && nombreRol.equalsIgnoreCase("CHANGUERO"))
-                    ? "Changuero"
-                    : "Cliente";
+        return usuarios.stream().map(this::aListaDTO).toList();
+    }
 
-            String urlFoto = imagenRepositorio
-                    .findByUsuarioIdUsuarioAndTipo(usuario.getIdUsuario(), TipoImagen.PERFIL)
-                    .stream()
-                    .findFirst()
-                    .map(imagen -> imagen.getUrl())
-                    .orElse("https://cdn-icons-png.flaticon.com/512/149/149071.png");
+    /** Datos para mostrar a un usuario en una lista (buscador, RF21 bloqueados). */
+    public UsuarioListaDTO aListaDTO(Usuario usuario) {
+        String nombreRol = usuario.getRol() != null ? usuario.getRol().getNombre() : null;
+        String tipoCuenta = (nombreRol != null && nombreRol.equalsIgnoreCase("CHANGUERO"))
+                ? "Changuero"
+                : "Cliente";
 
-            return new UsuarioListaDTO(
-                    usuario.getIdUsuario(),
-                    usuario.getNombre() + " " + usuario.getApellido(),
-                    usuario.getNombreUsuario(),
-                    tipoCuenta,
-                    urlFoto
-            );
-        }).toList();
+        String urlFoto = imagenRepositorio
+                .findByUsuarioIdUsuarioAndTipo(usuario.getIdUsuario(), TipoImagen.PERFIL)
+                .stream()
+                .findFirst()
+                .map(imagen -> imagen.getUrl())
+                .orElse("https://cdn-icons-png.flaticon.com/512/149/149071.png");
+
+        return new UsuarioListaDTO(
+                usuario.getIdUsuario(),
+                usuario.getNombre() + " " + usuario.getApellido(),
+                usuario.getNombreUsuario(),
+                tipoCuenta,
+                urlFoto
+        );
     }
    
     @Transactional

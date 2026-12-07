@@ -58,6 +58,7 @@ class NotificacionEventosListenerTest {
     private UsuarioRubroRepositorio usuarioRubros;
     private ValoracionRepositorio valoraciones;
     private ChatRepositorio chats;
+    private BloqueoServicio bloqueos;
     private NotificacionEventosListener listener;
 
     private Usuario cliente;
@@ -73,8 +74,9 @@ class NotificacionEventosListenerTest {
         usuarioRubros = mock(UsuarioRubroRepositorio.class);
         valoraciones = mock(ValoracionRepositorio.class);
         chats = mock(ChatRepositorio.class);
+        bloqueos = mock(BloqueoServicio.class);
         listener = new NotificacionEventosListener(notificaciones, changas, usuarios, usuarioRubros,
-                valoraciones, chats, mock(ChatPostulacionRepositorio.class));
+                valoraciones, chats, mock(ChatPostulacionRepositorio.class), bloqueos);
 
         cliente = usuario(CLIENTE, "Valentina");
         changuero = usuario(CHANGUERO, "Martín");
@@ -231,6 +233,46 @@ class NotificacionEventosListenerTest {
 
         verify(notificaciones, never()).notificar(any(), any(), any(), any(), any());
         verify(notificaciones, never()).notificar(any(), any(), any(), any(), isNull(), any());
+    }
+
+    // ---------- RF21: bloqueos ----------
+
+    @Test
+    void entreBloqueadosNoSeAvisaPostulacionNiMensaje() {
+        when(bloqueos.estaBloqueado(CLIENTE, CHANGUERO)).thenReturn(true);
+        when(bloqueos.estaBloqueado(CHANGUERO, CLIENTE)).thenReturn(true);
+        Chat chat = mock(Chat.class);
+        when(chat.getChanga()).thenReturn(changa);
+        when(chats.findById(12L)).thenReturn(Optional.of(chat));
+
+        listener.alPostularse(new PostulacionCreadaEvent(CHANGA, CHANGUERO));
+        listener.alEnviarMensaje(new MensajeEnviadoEvent(12L, CLIENTE, CHANGUERO, MensajeEnviadoEvent.CHAT_CHANGA));
+
+        verifyNoInteractions(notificaciones);
+    }
+
+    @Test
+    void changaNuevaNoLeLlegaAUnChangueroBloqueadoConQuienPublica() {
+        when(usuarioRubros.findByIdRubro(plomero)).thenReturn(List.of(
+                new UsuarioRubro(changuero, plomero),
+                new UsuarioRubro(usuario(OTRO_CHANGUERO, "Diego"), plomero)));
+        when(bloqueos.estaBloqueado(CHANGUERO, CLIENTE)).thenReturn(true);
+
+        listener.alPublicar(new ChangaPublicadaEvent(CHANGA));
+
+        verify(notificaciones, never()).notificar(eq(CHANGUERO), any(), anyString(), anyString(), anyLong());
+        verify(notificaciones).notificar(eq(OTRO_CHANGUERO), eq(TipoNotificacion.CHANGA_NUEVA), anyString(),
+                anyString(), eq(CHANGA));
+    }
+
+    @Test
+    void unaChangaYaAsignadaSeSigueAvisandoAunqueSeBloqueen() {
+        when(bloqueos.estaBloqueado(any(), any())).thenReturn(true);
+
+        listener.alCambiarEstado(new ChangaEstadoCambiadoEvent(CHANGA, EstadoChanga.PENDIENTE, EstadoChanga.EN_CURSO));
+
+        verify(notificaciones).notificar(eq(CLIENTE), eq(TipoNotificacion.CHANGA_EN_CURSO), anyString(),
+                anyString(), eq(CHANGA));
     }
 
     private static Usuario usuario(Long id, String nombre) {
