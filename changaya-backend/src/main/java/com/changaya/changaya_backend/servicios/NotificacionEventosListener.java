@@ -46,6 +46,11 @@ import com.changaya.changaya_backend.repositorios.ValoracionRepositorio;
  * Para no repetir avisos: los cambios de estado que ya tienen un evento propio
  * (asignada, cancelada, expirada, finalizada) se avisan desde ese evento, y
  * {@link #alCambiarEstado} solo cubre los que no lo tienen.
+ *
+ * RF21: entre usuarios bloqueados no se avisa lo que hace uno al otro
+ * (postulaciones, mensajes, valoraciones, changas nuevas). Lo de una changa ya
+ * asignada entre los dos (estados, finalización) se sigue avisando, porque
+ * bloquear no la cancela.
  */
 @Component
 public class NotificacionEventosListener {
@@ -60,11 +65,12 @@ public class NotificacionEventosListener {
     private final ValoracionRepositorio valoracionRepositorio;
     private final ChatRepositorio chatRepositorio;
     private final ChatPostulacionRepositorio chatPostulacionRepositorio;
+    private final BloqueoServicio bloqueos;
 
     public NotificacionEventosListener(NotificacionServicio notificaciones, ChangaRepositorio changaRepositorio,
             UsuarioRepositorio usuarioRepositorio, UsuarioRubroRepositorio usuarioRubroRepositorio,
             ValoracionRepositorio valoracionRepositorio, ChatRepositorio chatRepositorio,
-            ChatPostulacionRepositorio chatPostulacionRepositorio) {
+            ChatPostulacionRepositorio chatPostulacionRepositorio, BloqueoServicio bloqueos) {
         this.notificaciones = notificaciones;
         this.changaRepositorio = changaRepositorio;
         this.usuarioRepositorio = usuarioRepositorio;
@@ -72,6 +78,7 @@ public class NotificacionEventosListener {
         this.valoracionRepositorio = valoracionRepositorio;
         this.chatRepositorio = chatRepositorio;
         this.chatPostulacionRepositorio = chatPostulacionRepositorio;
+        this.bloqueos = bloqueos;
     }
 
     // ---------- Postulaciones ----------
@@ -81,6 +88,9 @@ public class NotificacionEventosListener {
     public void alPostularse(PostulacionCreadaEvent e) {
         seguro("postulación creada", () -> {
             Changa changa = changa(e.idChanga());
+            if (bloqueos.estaBloqueado(idCliente(changa), e.idChanguero())) {
+                return;
+            }
             notificaciones.notificar(idCliente(changa), TipoNotificacion.POSTULACION_NUEVA,
                     "Nueva postulación",
                     nombre(e.idChanguero()) + " se postuló a «" + changa.getTitulo() + "».",
@@ -93,6 +103,9 @@ public class NotificacionEventosListener {
     public void alRetirarPostulacion(PostulacionRetiradaEvent e) {
         seguro("postulación retirada", () -> {
             Changa changa = changa(e.idChanga());
+            if (bloqueos.estaBloqueado(idCliente(changa), e.idChanguero())) {
+                return;
+            }
             notificaciones.notificar(idCliente(changa), TipoNotificacion.POSTULACION_RETIRADA,
                     "Retiraron una postulación",
                     nombre(e.idChanguero()) + " retiró su postulación a «" + changa.getTitulo() + "».",
@@ -231,6 +244,10 @@ public class NotificacionEventosListener {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void alRecibirValoracion(ValoracionRecibidaEvent e) {
         seguro("valoración recibida", () -> valoracionRepositorio.findById(e.idValoracion()).ifPresent(v -> {
+            Long idEmisor = v.getEmisor() != null ? v.getEmisor().getIdUsuario() : null;
+            if (bloqueos.estaBloqueado(e.idReceptor(), idEmisor)) {
+                return;
+            }
             Changa changa = v.getChanga();
             String porChanga = changa != null ? " por «" + changa.getTitulo() + "»" : "";
             notificaciones.notificar(e.idReceptor(), TipoNotificacion.VALORACION_RECIBIDA,
@@ -247,7 +264,8 @@ public class NotificacionEventosListener {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void alEnviarMensaje(MensajeEnviadoEvent e) {
         seguro("mensaje enviado", () -> {
-            if (e.idReceptor() == null || Objects.equals(e.idReceptor(), e.idEmisor())) {
+            if (e.idReceptor() == null || Objects.equals(e.idReceptor(), e.idEmisor())
+                    || bloqueos.estaBloqueado(e.idReceptor(), e.idEmisor())) {
                 return;
             }
             boolean esPostulacion = MensajeEnviadoEvent.CHAT_POSTULACION.equals(e.tipoChat());
@@ -293,6 +311,7 @@ public class NotificacionEventosListener {
                     .map(Usuario::getIdUsuario)
                     .filter(id -> !id.equals(idCliente))
                     .distinct()
+                    .filter(id -> !bloqueos.estaBloqueado(id, idCliente)) // RF21
                     .forEach(id -> notificaciones.notificar(id, TipoNotificacion.CHANGA_NUEVA, titulo, texto,
                             changa.getIdChanga()));
         });
