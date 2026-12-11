@@ -7,6 +7,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -72,6 +73,12 @@ public class ChangaServicio {
     // Eventos del ciclo de vida (paquete eventos/): los escucha el módulo de
     // notificaciones, estados y auditoría.
     private final ApplicationEventPublisher eventos;
+
+    // RF21 (módulo de Juan): entre usuarios bloqueados no se puede postular,
+    // aceptar ni elegir. Por campo para que los tests armen el servicio sin
+    // Spring; si queda en null, no se verifica.
+    @Autowired
+    private BloqueoServicio bloqueoServicio;
 
     // RF55: horas que tiene el cliente para confirmar antes de que se cierre
     // sola, y a las cuántas horas se manda el recordatorio. Por campo (no por
@@ -464,6 +471,13 @@ public class ChangaServicio {
                 .collect(Collectors.toList());
     }
 
+    /** RF21: corta con el mensaje neutro si alguno de los dos bloqueó al otro. */
+    private void verificarNoBloqueados(Long idA, Long idB) {
+        if (bloqueoServicio != null) {
+            bloqueoServicio.verificarNoBloqueados(idA, idB);
+        }
+    }
+
     //Changa EXPRESS - Aceptar Changa
     @Transactional
     public DetalleChangaDTO aceptarChangaExpress(Long idChanga, Long idChanguero) {
@@ -486,6 +500,7 @@ public class ChangaServicio {
                 .orElseThrow(() -> new RuntimeException("Changuero no encontrado"));
 
         validarPuedeTomarChanga(changuero, changa);
+        verificarNoBloqueados(changa.getUsuario().getIdUsuario(), idChanguero);
 
         // Asignar changuero y cambiar estado
         changa.setChangueroAsignado(changuero);
@@ -510,6 +525,7 @@ public class ChangaServicio {
             throw new ReglaNegocioException("Esta changa ya no recibe postulaciones.");
         }
         validarPuedeTomarChanga(usuario, changa);
+        verificarNoBloqueados(changa.getUsuario().getIdUsuario(), idUsuario);
 
         // Verificar si ya se postuló
         boolean yaPostulado = changaTradicional.getPostulaciones().stream()
@@ -568,6 +584,7 @@ public class ChangaServicio {
         if (changa.getEstado() != EstadoChanga.ACTIVA) {
             throw new RuntimeException("La changa no está disponible para asignación");
         }
+        verificarNoBloqueados(changa.getUsuario().getIdUsuario(), postulacion.getUsuario().getIdUsuario());
 
         postulacion.setEstado("ACEPTADA");
         postulacionRepositorio.save(postulacion);

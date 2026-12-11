@@ -38,9 +38,6 @@ se deja el punto de conexión y se anota acá.
 ### Puntos de conexión que esperan a Juan
 
 - **RF20 (denuncias):** en la app, la hoja para cancelar una changa (`hoja_cancelar_changa.dart`) tiene "Denunciar a [cliente]" marcado como *Próximamente*; se conecta a `modal_denuncia.dart`. En el back, `ChangaCanceladaPorChangueroEvent` trae el motivo por si sirve.
-- **RF21 (bloqueos, rama `feature/RF21-bloqueos`):** ya existe `BloqueoServicio`. Falta llamarlo al postularse, al aceptar una express, al elegir un postulante y al mandar mensajes:
-  - `bloqueoServicio.verificarNoBloqueados(idA, idB)` corta con 400 y el mensaje neutro "No podés interactuar con este usuario.";
-  - `estaBloqueado(idA, idB)` devuelve `boolean`, si preferís decidir vos qué hacer;
-  - mira los dos sentidos, y bloquear no cancela una changa ya asignada.
+- **RF21 (bloqueos): hecho.** `BloqueoServicio.verificarNoBloqueados` corta al postularse, al aceptar una express, al elegir un postulante y al escribir en el chat de postulación. El chat de la changa sigue abierto mientras la changa está en marcha, porque bloquear no la cancela. Los errores del chat por WebSocket le llegan a quien escribió por `/topic/errores/{idUsuario}` con `{"mensaje"}`.
 - **RF40 (premium):** RF43 y RF44 (Felipe, Sprint 11) lo usan.
 - **Seguridad (Sprint 13):** hoy `SeguridadConfig` deja `/api/**` en `permitAll`. Cerrarlo afecta los endpoints de los dos, así que se hace coordinado.
