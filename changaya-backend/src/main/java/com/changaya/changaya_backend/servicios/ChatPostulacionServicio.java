@@ -34,6 +34,11 @@ public class ChatPostulacionServicio {
     @Autowired
     private ApplicationEventPublisher eventos;
 
+    // RF21 (módulo de Juan): entre bloqueados no se escribe en el chat de
+    // postulación. Null en los tests que arman el servicio a mano.
+    @Autowired
+    private BloqueoServicio bloqueoServicio;
+
     public ChatPostulacionServicio(
             ChatPostulacionRepositorio chatPostulacionRepositorio,
             MensajeRepositorio mensajeRepositorio,
@@ -66,6 +71,13 @@ public class ChatPostulacionServicio {
 
         Usuario remitente = usuarioRepositorio.findById(idRemitente)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+
+        if (bloqueoServicio != null) {
+            Postulacion postulacion = chatPostulacion.getPostulacion();
+            bloqueoServicio.verificarNoBloqueados(
+                    postulacion.getChangaTradicional().getChanga().getUsuario().getIdUsuario(),
+                    postulacion.getUsuario().getIdUsuario());
+        }
 
         Mensaje mensaje = new Mensaje(chatPostulacion, remitente, contenido, "ENTREGADO");
         mensaje.setTipoMensaje(TipoMensaje.MENSAJE);

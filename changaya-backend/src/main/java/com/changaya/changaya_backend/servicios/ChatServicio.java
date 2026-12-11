@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import com.changaya.changaya_backend.DTOs.ChatResumenDTO;
 import com.changaya.changaya_backend.DTOs.EnviarMensajeRequest;
 import com.changaya.changaya_backend.DTOs.MensajeDTO;
+import com.changaya.changaya_backend.enums.EstadoChanga;
 import com.changaya.changaya_backend.enums.TipoMensaje;
 import com.changaya.changaya_backend.eventos.MensajeEnviadoEvent;
 import com.changaya.changaya_backend.modelos.Changa;
@@ -36,6 +37,10 @@ public class ChatServicio {
     @Autowired
     private ApplicationEventPublisher eventos;
 
+    // RF21 (módulo de Juan). Null en los tests que arman el servicio a mano.
+    @Autowired
+    private BloqueoServicio bloqueoServicio;
+
     public ChatServicio(ChatRepositorio chatRepositorio,
             MensajeRepositorio mensajeRepositorio,
             UsuarioRepositorio usuarioRepositorio,
@@ -44,6 +49,29 @@ public class ChatServicio {
         this.mensajeRepositorio = mensajeRepositorio;
         this.usuarioRepositorio = usuarioRepositorio;
         this.messagingTemplate = messagingTemplate;
+    }
+
+    /**
+     * RF21: entre bloqueados no se mandan mensajes, salvo mientras la changa
+     * del chat sigue en marcha: bloquear no la cancela, y la tienen que poder
+     * coordinar hasta terminarla.
+     */
+    private void verificarPuedeEscribir(Chat chat) {
+        if (bloqueoServicio == null || changaEnMarcha(chat.getChanga())) {
+            return;
+        }
+        bloqueoServicio.verificarNoBloqueados(
+                chat.getCliente().getIdUsuario(), chat.getChanguero().getIdUsuario());
+    }
+
+    static boolean changaEnMarcha(Changa changa) {
+        if (changa == null) {
+            return false;
+        }
+        EstadoChanga estado = changa.getEstado();
+        return estado == EstadoChanga.PENDIENTE
+                || estado == EstadoChanga.EN_CURSO
+                || estado == EstadoChanga.PENDIENTE_CONFIRMACION;
     }
 
     private void publicarMensajeEnviado(Chat chat, Usuario remitente) {
@@ -93,6 +121,7 @@ public class ChatServicio {
         if (!remitente.equals(chat.getCliente()) && !remitente.equals(chat.getChanguero())) {
             throw new RuntimeException("Usuario no autorizado en este chat");
         }
+        verificarPuedeEscribir(chat);
 
         Mensaje mensaje = new Mensaje(chat, remitente, request.getContenido(), "ENTREGADO");
         mensaje.setTipoMensaje(TipoMensaje.MENSAJE);
@@ -130,6 +159,7 @@ public class ChatServicio {
         if (!remitente.equals(chat.getCliente()) && !remitente.equals(chat.getChanguero())) {
             throw new RuntimeException("Usuario no autorizado en este chat");
         }
+        verificarPuedeEscribir(chat);
 
         Mensaje mensaje = new Mensaje(chat, remitente, contenido, "ENTREGADO");
         mensaje.setTipoMensaje(TipoMensaje.MENSAJE);

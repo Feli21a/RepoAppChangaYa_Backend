@@ -1,6 +1,7 @@
 package com.changaya.changaya_backend.controladores;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.messaging.handler.annotation.DestinationVariable;
@@ -12,6 +13,7 @@ import org.springframework.stereotype.Controller;
 import com.changaya.changaya_backend.DTOs.EnviarMensajeRequest;
 import com.changaya.changaya_backend.DTOs.MensajeDTO;
 import com.changaya.changaya_backend.DTOs.MensajeLeidoDTO;
+import com.changaya.changaya_backend.excepciones.ReglaNegocioException;
 import com.changaya.changaya_backend.modelos.Chat;
 import com.changaya.changaya_backend.servicios.ChatServicio;
 
@@ -27,7 +29,16 @@ public class ChatWebSocketControlador {
     // Endpoint WebSocket
     @MessageMapping("/chat/{idChat}/send")
     public void recibirMensaje(@DestinationVariable Long idChat, @Payload EnviarMensajeRequest request) {
-        MensajeDTO mensajeGuardado = chatServicio.enviarMensajeWebSocket(idChat, request.getIdRemitente(), request.getContenido());
+        MensajeDTO mensajeGuardado;
+        try {
+            mensajeGuardado = chatServicio.enviarMensajeWebSocket(idChat, request.getIdRemitente(), request.getContenido());
+        } catch (ReglaNegocioException e) {
+            // Por WebSocket no hay respuesta HTTP: el motivo va solo a quien
+            // escribió (RF21, entre otros), para que la app lo muestre.
+            messagingTemplate.convertAndSend("/topic/errores/" + request.getIdRemitente(),
+                    Map.of("mensaje", e.getMessage()));
+            return;
+        }
 
         //Publicar a todos los suscriptores del chat
         messagingTemplate.convertAndSend("/topic/chat/" + idChat, mensajeGuardado);
