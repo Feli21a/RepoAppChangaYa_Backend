@@ -58,9 +58,13 @@ public class ValoracionControlador {
         return ResponseEntity.ok(valoracionServicio.obtenerValoracionesDeUsuario(idUsuario));
     }
 
+    // Sin valoraciones, AVG da null y la respuesta salía con el cuerpo vacío,
+    // que la app no puede leer como número: se responde 0.0. El servicio sigue
+    // devolviendo null porque los postulantes lo usan para "Sin valoraciones".
     @GetMapping("/{idUsuario}/promedio")
     public ResponseEntity<Double> obtenerPromedio(@PathVariable Long idUsuario) {
-        return ResponseEntity.ok(valoracionServicio.calcularPromedio(idUsuario));
+        Double promedio = valoracionServicio.calcularPromedio(idUsuario);
+        return ResponseEntity.ok(promedio != null ? promedio : 0.0);
     }
 
     @GetMapping("/pendientes/{idUsuario}")
